@@ -53,7 +53,7 @@ public class ComponentVendorsHandler
             var processChildren = true;
 
             if(shouldEdit(attrsMap)) {
-                processChildren = editOrCreate(attrsMap, CoreSpecFactory.getComponentVendorSpec(),
+                processChildren = editOrCreate(attrsMap, CoreSpecFactory.getComponentVendorUniversalSpec(),
                         CoreFormFactory.getEditComponentVendorForm(), coreService::editComponentVendor,
                         CoreFormFactory.getCreateComponentVendorForm(), coreService::createComponentVendor,
                         ExecutionErrors.UnknownComponentVendorName).successful();

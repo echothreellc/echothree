@@ -17,12 +17,11 @@
 package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.DeleteComponentVendorForm;
+import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -31,6 +30,7 @@ import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
 import java.util.List;
 import javax.enterprise.context.Dependent;
+import javax.inject.Inject;
 
 @Dependent
 public class DeleteComponentVendorCommand
@@ -48,10 +48,15 @@ public class DeleteComponentVendorCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
     
+    @Inject
+    ComponentVendorLogic componentVendorLogic;
+
     /** Creates a new instance of DeleteComponentVendorCommand */
     public DeleteComponentVendorCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -59,13 +64,10 @@ public class DeleteComponentVendorCommand
     
     @Override
     protected BaseResult execute() {
-        var componentVendorName = form.getComponentVendorName();
-        var componentVendor = componentControl.getComponentVendorByNameForUpdate(componentVendorName);
-        
-        if(componentVendor != null) {
-            componentControl.deleteComponentVendor(componentVendor, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
+        var componentVendor = componentVendorLogic.getComponentVendorByUniversalSpecForUpdate(this, form);
+
+        if(!hasExecutionErrors()) {
+            componentVendorLogic.deleteComponentVendor(this, componentVendor, getPartyPK());
         }
         
         return null;

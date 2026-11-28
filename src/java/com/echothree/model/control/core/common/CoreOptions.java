@@ -59,6 +59,8 @@ public interface CoreOptions {
     String CacheEntryIncludeCacheEntryDependencies = "CacheEntryIncludeCacheEntryDependencies";
 
     String ApplicationIncludeUuid = "ApplicationIncludeUuid";
+
+    String ComponentVendorIncludeUuid = "ComponentVendorIncludeUuid";
     
     String AppearanceIncludeTextDecorations = "AppearanceIncludeTextDecorations";
     String AppearanceIncludeTextTransformations = "AppearanceIncludeTextTransformations";

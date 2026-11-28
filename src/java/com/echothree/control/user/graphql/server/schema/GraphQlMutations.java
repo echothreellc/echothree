@@ -5275,13 +5275,15 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteComponentVendor(final DataFetchingEnvironment env,
-            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName) {
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
             var commandForm = CoreUtil.getHome().getDeleteComponentVendorForm();
 
             commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setUuid(id);
 
             var commandResult = CoreUtil.getHome().deleteComponentVendor(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
@@ -5295,15 +5297,17 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject editComponentVendor(final DataFetchingEnvironment env,
-            @GraphQLName("originalComponentVendorName") @GraphQLNonNull final String originalComponentVendorName,
+            @GraphQLName("originalComponentVendorName") final String originalComponentVendorName,
+            @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("componentVendorName") final String componentVendorName,
             @GraphQLName("description") final String description) {
         var mutationResultObject = new MutationResultWithIdObject();
 
         try {
-            var spec = CoreUtil.getHome().getComponentVendorSpec();
+            var spec = CoreUtil.getHome().getComponentVendorUniversalSpec();
 
             spec.setComponentVendorName(originalComponentVendorName);
+            spec.setUuid(id);
 
             var commandForm = CoreUtil.getHome().getEditComponentVendorForm();
 
