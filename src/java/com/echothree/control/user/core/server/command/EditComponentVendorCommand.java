@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.edit.ComponentVendorEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditComponentVendorResult;
-import com.echothree.control.user.core.common.spec.ComponentVendorSpec;
+import com.echothree.control.user.core.common.spec.ComponentVendorUniversalSpec;
 import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
@@ -38,7 +38,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditComponentVendorCommand
-        extends BaseEditCommand<ComponentVendorSpec, ComponentVendorEdit, EditComponentVendorResult, ComponentVendor, ComponentVendor> {
+        extends BaseEditCommand<ComponentVendorUniversalSpec, ComponentVendorEdit, EditComponentVendorResult, ComponentVendor, ComponentVendor> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -53,7 +53,9 @@ public class EditComponentVendorCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -82,7 +84,7 @@ public class EditComponentVendorCommand
 
     @Override
     public ComponentVendor getEntity(EditComponentVendorResult result) {
-        var componentVendor = componentVendorLogic.getComponentVendorByName(this, spec.getComponentVendorName(),
+        var componentVendor = componentVendorLogic.getComponentVendorByUniversalSpec(this, spec,
                 editModeToEntityPermission(editMode));
 
         if(componentVendor != null) {

@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.common.edit.ComponentVendorEdit;
 import com.echothree.control.user.core.common.form.EditComponentVendorForm;
 import com.echothree.control.user.core.common.result.EditComponentVendorResult;
-import com.echothree.control.user.core.common.spec.ComponentVendorSpec;
+import com.echothree.control.user.core.common.spec.ComponentVendorUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ComponentVendorSpec, ComponentVendorEdit, EditComponentVendorForm, EditComponentVendorResult> {
+        extends MainBaseEditAction<EditActionForm, ComponentVendorUniversalSpec, ComponentVendorEdit, EditComponentVendorForm, EditComponentVendorResult> {
     
     @Override
-    protected ComponentVendorSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ComponentVendorUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getComponentVendorSpec();
+        var spec = CoreUtil.getHome().getComponentVendorUniversalSpec();
         
         spec.setComponentVendorName(findParameter(request, ParameterConstants.ORIGINAL_COMPONENT_VENDOR_NAME, actionForm.getOriginalComponentVendorName()));
         
@@ -75,7 +75,8 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditComponentVendorResult result, ComponentVendorSpec spec, ComponentVendorEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditComponentVendorResult result,
+            ComponentVendorUniversalSpec spec, ComponentVendorEdit edit) {
         actionForm.setOriginalComponentVendorName(spec.getComponentVendorName());
         actionForm.setComponentVendorName(edit.getComponentVendorName());
         actionForm.setDescription(edit.getDescription());

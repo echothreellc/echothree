@@ -83,15 +83,19 @@ public class ComponentVendorSteps implements En {
                     persona.deleteComponentVendorForm = null;
                 });
 
-        When("the user identifies the component vendor {string} to delete by {string}",
-                (String componentVendorName, String identifier) -> {
+        When("the user identifies the component vendor {string} to {word} by {string}",
+                (String componentVendorName, String operation, String identifier) -> {
                     var persona = CurrentPersona.persona;
-                    var deleteComponentVendorForm = persona.deleteComponentVendorForm;
+                    var componentVendorSpec = switch(operation) {
+                        case "edit" -> persona.componentVendorSpec;
+                        case "delete" -> persona.deleteComponentVendorForm;
+                        default -> throw new IllegalArgumentException(operation);
+                    };
 
-                    assertThat(deleteComponentVendorForm).isNotNull();
+                    assertThat(componentVendorSpec).isNotNull();
 
                     switch(identifier) {
-                        case "Name" -> deleteComponentVendorForm.setComponentVendorName(componentVendorName);
+                        case "Name" -> componentVendorSpec.setComponentVendorName(componentVendorName);
                         case "Uuid", "EntityRef" -> {
                             var core = CoreUtil.getHome();
                             var getComponentVendorForm = core.getGetComponentVendorForm();
@@ -109,9 +113,9 @@ public class ComponentVendorSteps implements En {
 
                             if("Uuid".equals(identifier)) {
                                 assertThat(entityInstance.getUuid()).isNotNull();
-                                deleteComponentVendorForm.setUuid(entityInstance.getUuid());
+                                componentVendorSpec.setUuid(entityInstance.getUuid());
                             } else {
-                                deleteComponentVendorForm.setEntityRef(entityInstance.getEntityRef());
+                                componentVendorSpec.setEntityRef(entityInstance.getEntityRef());
                             }
                         }
                         default -> throw new IllegalArgumentException(identifier);
@@ -126,7 +130,7 @@ public class ComponentVendorSteps implements En {
                     assertThat(persona.deleteComponentVendorForm).isNull();
                     assertThat(persona.componentVendorSpec).isNull();
 
-                    persona.componentVendorSpec = CoreUtil.getHome().getComponentVendorSpec();
+                    persona.componentVendorSpec = CoreUtil.getHome().getComponentVendorUniversalSpec();
                 });
 
         When("the user begins editing the component vendor",
