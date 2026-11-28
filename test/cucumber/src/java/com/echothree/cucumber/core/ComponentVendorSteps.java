@@ -19,8 +19,10 @@ package com.echothree.cucumber.core;
 import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.cucumber.util.command.LastCommandResult;
 import com.echothree.cucumber.util.persona.CurrentPersona;
+import com.echothree.model.control.core.common.CoreOptions;
 import com.echothree.util.common.command.EditMode;
 import io.cucumber.java8.En;
+import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ComponentVendorSteps implements En {
@@ -81,6 +83,41 @@ public class ComponentVendorSteps implements En {
                     persona.deleteComponentVendorForm = null;
                 });
 
+        When("the user identifies the component vendor {string} to delete by {string}",
+                (String componentVendorName, String identifier) -> {
+                    var persona = CurrentPersona.persona;
+                    var deleteComponentVendorForm = persona.deleteComponentVendorForm;
+
+                    assertThat(deleteComponentVendorForm).isNotNull();
+
+                    switch(identifier) {
+                        case "Name" -> deleteComponentVendorForm.setComponentVendorName(componentVendorName);
+                        case "Uuid", "EntityRef" -> {
+                            var core = CoreUtil.getHome();
+                            var getComponentVendorForm = core.getGetComponentVendorForm();
+
+                            getComponentVendorForm.setComponentVendorName(componentVendorName);
+                            if("Uuid".equals(identifier)) {
+                                getComponentVendorForm.setOptions(Set.of(CoreOptions.ComponentVendorIncludeUuid));
+                            }
+
+                            var commandResult = core.getComponentVendor(persona.userVisitPK, getComponentVendorForm);
+
+                            assertThat(commandResult.getHasErrors()).isFalse();
+
+                            var entityInstance = commandResult.getExecutionResult().getResult().getComponentVendor().getEntityInstance();
+
+                            if("Uuid".equals(identifier)) {
+                                assertThat(entityInstance.getUuid()).isNotNull();
+                                deleteComponentVendorForm.setUuid(entityInstance.getUuid());
+                            } else {
+                                deleteComponentVendorForm.setEntityRef(entityInstance.getEntityRef());
+                            }
+                        }
+                        default -> throw new IllegalArgumentException(identifier);
+                    }
+                });
+
         When("the user begins specifying a component vendor to edit",
                 () -> {
                     var persona = CurrentPersona.persona;
@@ -107,11 +144,10 @@ public class ComponentVendorSteps implements En {
                     var commandResult = CoreUtil.getHome().editComponentVendor(persona.userVisitPK, commandForm);
                     LastCommandResult.commandResult = commandResult;
 
-                    var executionResult = commandResult.getExecutionResult();
-                    var result = executionResult.getResult();
-
-                    if(!executionResult.getHasErrors()) {
-                        persona.componentVendorEdit = result.getEdit();
+                    if(commandResult.getHasErrors()) {
+                        persona.componentVendorSpec = null;
+                    } else {
+                        persona.componentVendorEdit = commandResult.getExecutionResult().getResult().getEdit();
                     }
                 });
 
