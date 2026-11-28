@@ -5275,13 +5275,15 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteComponentVendor(final DataFetchingEnvironment env,
-            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName) {
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
             var commandForm = CoreUtil.getHome().getDeleteComponentVendorForm();
 
             commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setUuid(id);
 
             var commandResult = CoreUtil.getHome().deleteComponentVendor(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);

@@ -18,17 +18,14 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.ComponentVendorEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
-import com.echothree.control.user.core.common.form.EditComponentVendorForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditComponentVendorResult;
 import com.echothree.control.user.core.common.spec.ComponentVendorSpec;
+import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseEditCommand;
@@ -37,6 +34,7 @@ import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
 import java.util.List;
 import javax.enterprise.context.Dependent;
+import javax.inject.Inject;
 
 @Dependent
 public class EditComponentVendorCommand
@@ -64,6 +62,9 @@ public class EditComponentVendorCommand
         );
     }
     
+    @Inject
+    ComponentVendorLogic componentVendorLogic;
+
     /** Creates a new instance of EditComponentVendorCommand */
     public EditComponentVendorCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -81,19 +82,11 @@ public class EditComponentVendorCommand
 
     @Override
     public ComponentVendor getEntity(EditComponentVendorResult result) {
-        ComponentVendor componentVendor;
-        var componentVendorName = spec.getComponentVendorName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            componentVendor = componentControl.getComponentVendorByName(componentVendorName);
-        } else { // EditMode.UPDATE
-            componentVendor = componentControl.getComponentVendorByNameForUpdate(componentVendorName);
-        }
+        var componentVendor = componentVendorLogic.getComponentVendorByName(this, spec.getComponentVendorName(),
+                editModeToEntityPermission(editMode));
 
         if(componentVendor != null) {
             result.setComponentVendor(componentControl.getComponentVendorTransfer(getUserVisit(), componentVendor));
-        } else {
-            addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
         }
 
         return componentVendor;
@@ -118,24 +111,18 @@ public class EditComponentVendorCommand
     }
 
     @Override
-    public void canUpdate(ComponentVendor componentVendor) {
-        var componentVendorName = edit.getComponentVendorName();
-        var duplicateComponentVendor = componentControl.getComponentVendorByName(componentVendorName);
+    public void canEdit(ComponentVendor componentVendor) {
+        componentVendorLogic.checkComponentVendorCanBeModified(this, componentVendor);
+    }
 
-        if(duplicateComponentVendor != null && !componentVendor.equals(duplicateComponentVendor)) {
-            addExecutionError(ExecutionErrors.DuplicateComponentVendorName.name(), componentVendorName);
-        }
+    @Override
+    public void canUpdate(ComponentVendor componentVendor) {
+        componentVendorLogic.validateComponentVendorUpdate(this, componentVendor, edit.getComponentVendorName());
     }
 
     @Override
     public void doUpdate(ComponentVendor componentVendor) {
-        var componentVendorDetailValue = componentControl.getComponentVendorDetailValueForUpdate(componentVendor);
-
-        componentVendorDetailValue.setComponentVendorName(edit.getComponentVendorName());
-        componentVendorDetailValue.setDescription(edit.getDescription());
-
-        componentControl.updateComponentVendorFromValue(componentVendorDetailValue, getPartyPK());
-
+        componentVendorLogic.updateComponentVendor(componentVendor, edit.getComponentVendorName(), edit.getDescription(), getPartyPK());
     }
     
 }

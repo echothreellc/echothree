@@ -18,12 +18,11 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateComponentVendorForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
+import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -32,6 +31,7 @@ import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
 import java.util.List;
 import javax.enterprise.context.Dependent;
+import javax.inject.Inject;
 
 @Dependent
 public class CreateComponentVendorCommand
@@ -54,6 +54,9 @@ public class CreateComponentVendorCommand
         );
     }
     
+    @Inject
+    ComponentVendorLogic componentVendorLogic;
+
     /** Creates a new instance of CreateComponentVendorCommand */
     public CreateComponentVendorCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -62,16 +65,7 @@ public class CreateComponentVendorCommand
     @Override
     protected BaseResult execute() {
         var result = CoreResultFactory.getCreateComponentVendorResult();
-        var componentVendorName = form.getComponentVendorName();
-        var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
-        
-        if(componentVendor == null) {
-            var description = form.getDescription();
-
-            componentVendor = componentControl.createComponentVendor(componentVendorName, description, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.DuplicateComponentVendorName.name(), componentVendorName);
-        }
+        var componentVendor = componentVendorLogic.createComponentVendor(this, form.getComponentVendorName(), form.getDescription(), getPartyPK());
 
         if(componentVendor != null) {
             var basePK = componentVendor.getPrimaryKey();
