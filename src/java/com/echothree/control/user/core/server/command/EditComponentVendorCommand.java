@@ -114,7 +114,7 @@ public class EditComponentVendorCommand
 
     @Override
     public void canEdit(ComponentVendor componentVendor) {
-        componentVendorLogic.checkComponentVendorCanBeModified(this, componentVendor);
+        componentVendorLogic.checkComponentVendorCanBeEdited(this, componentVendor, getPartyTypeName());
     }
 
     @Override

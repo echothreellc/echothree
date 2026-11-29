@@ -54,7 +54,8 @@ public class CreateEntityInstanceCommand
 
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null)
+                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null),
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
         );
     }
 
@@ -76,7 +77,10 @@ public class CreateEntityInstanceCommand
         EntityInstance entityInstance = null;
 
         if(!hasExecutionErrors()) {
-            entityInstance = entityInstanceLogic.createEntityInstance(this, entityType, getPartyPK());
+            var description = form.getDescription();
+            var language = description == null ? null : getPreferredLanguage();
+
+            entityInstance = entityInstanceLogic.createEntityInstance(this, entityType, language, description, getPartyPK());
         }
 
         if(entityInstance != null) {

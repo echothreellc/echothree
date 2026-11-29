@@ -17,8 +17,10 @@
 package com.echothree.cucumber.core;
 
 import com.echothree.control.user.core.common.CoreUtil;
+import com.echothree.control.user.core.common.result.GetEntityInstanceDescriptionResult;
 import com.echothree.cucumber.util.command.LastCommandResult;
 import com.echothree.cucumber.util.persona.CurrentPersona;
+import com.echothree.util.common.command.EditMode;
 import io.cucumber.java8.En;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -141,6 +143,126 @@ public class EntityInstanceSteps implements En {
                     assertThat(createEntityInstanceForm != null && lastEntityTypeName != null).isTrue();
 
                     createEntityInstanceForm.setEntityTypeName(lastEntityTypeName);
+                });
+
+        When("the user sets the entity instance's description to {string}",
+                (String description) -> {
+                    var createEntityInstanceForm = CurrentPersona.persona.createEntityInstanceForm;
+
+                    assertThat(createEntityInstanceForm).isNotNull();
+                    createEntityInstanceForm.setDescription(description);
+                });
+
+        When("the user edits the last entity instance's description to {string}",
+                (String description) -> {
+                    var persona = CurrentPersona.persona;
+                    var coreService = CoreUtil.getHome();
+                    var spec = coreService.getUniversalEntitySpec();
+                    var commandForm = coreService.getEditEntityInstanceForm();
+
+                    spec.setEntityRef(persona.lastEntityRef);
+                    commandForm.setSpec(spec);
+                    commandForm.setEditMode(EditMode.LOCK);
+
+                    var commandResult = coreService.editEntityInstance(persona.userVisitPK, commandForm);
+
+                    if(!commandResult.hasErrors()) {
+                        var edit = commandResult.getExecutionResult().getResult().getEdit();
+
+                        edit.setDescription(description);
+                        commandForm.setEdit(edit);
+                        commandForm.setEditMode(EditMode.UPDATE);
+                        commandResult = coreService.editEntityInstance(persona.userVisitPK, commandForm);
+                    }
+
+                    LastCommandResult.commandResult = commandResult;
+                });
+
+        When("the user adds the {string} description {string} to the last entity instance",
+                (String languageIsoName, String description) -> {
+                    var persona = CurrentPersona.persona;
+                    var coreService = CoreUtil.getHome();
+                    var commandForm = coreService.getCreateEntityInstanceDescriptionForm();
+
+                    commandForm.setEntityRef(persona.lastEntityRef);
+                    commandForm.setLanguageIsoName(languageIsoName);
+                    commandForm.setDescription(description);
+
+                    LastCommandResult.commandResult = coreService.createEntityInstanceDescription(persona.userVisitPK, commandForm);
+                });
+
+        When("the user reviews the {string} description of the last entity instance",
+                (String languageIsoName) -> {
+                    var persona = CurrentPersona.persona;
+                    var coreService = CoreUtil.getHome();
+                    var commandForm = coreService.getGetEntityInstanceDescriptionForm();
+
+                    commandForm.setEntityRef(persona.lastEntityRef);
+                    commandForm.setLanguageIsoName(languageIsoName);
+
+                    LastCommandResult.commandResult = coreService.getEntityInstanceDescription(persona.userVisitPK, commandForm);
+                });
+
+        Then("the entity instance description should be {string}",
+                (String description) -> {
+                    var commandResult = LastCommandResult.commandResult;
+
+                    assertThat(commandResult.hasErrors()).isFalse();
+                    var result = (GetEntityInstanceDescriptionResult)commandResult.getExecutionResult().getResult();
+
+                    assertThat(result.getEntityInstanceDescription().getDescription()).isEqualTo(description);
+                });
+
+        Then("the last entity instance should have {int} descriptions",
+                (Integer expectedCount) -> {
+                    var persona = CurrentPersona.persona;
+                    var coreService = CoreUtil.getHome();
+                    var commandForm = coreService.getGetEntityInstanceDescriptionsForm();
+
+                    commandForm.setEntityRef(persona.lastEntityRef);
+
+                    var commandResult = coreService.getEntityInstanceDescriptions(persona.userVisitPK, commandForm);
+
+                    assertThat(commandResult.hasErrors()).isFalse();
+                    assertThat(commandResult.getExecutionResult().getResult().getEntityInstanceDescriptions()).hasSize(expectedCount);
+                });
+
+        When("the user edits the {string} description of the last entity instance to {string}",
+                (String languageIsoName, String description) -> {
+                    var persona = CurrentPersona.persona;
+                    var coreService = CoreUtil.getHome();
+                    var spec = coreService.getEntityInstanceDescriptionSpec();
+                    var commandForm = coreService.getEditEntityInstanceDescriptionForm();
+
+                    spec.setEntityRef(persona.lastEntityRef);
+                    spec.setLanguageIsoName(languageIsoName);
+                    commandForm.setSpec(spec);
+                    commandForm.setEditMode(EditMode.LOCK);
+
+                    var commandResult = coreService.editEntityInstanceDescription(persona.userVisitPK, commandForm);
+
+                    if(!commandResult.hasErrors()) {
+                        var edit = commandResult.getExecutionResult().getResult().getEdit();
+
+                        edit.setDescription(description);
+                        commandForm.setEdit(edit);
+                        commandForm.setEditMode(EditMode.UPDATE);
+                        commandResult = coreService.editEntityInstanceDescription(persona.userVisitPK, commandForm);
+                    }
+
+                    LastCommandResult.commandResult = commandResult;
+                });
+
+        When("the user deletes the {string} description of the last entity instance",
+                (String languageIsoName) -> {
+                    var persona = CurrentPersona.persona;
+                    var coreService = CoreUtil.getHome();
+                    var commandForm = coreService.getDeleteEntityInstanceDescriptionForm();
+
+                    commandForm.setEntityRef(persona.lastEntityRef);
+                    commandForm.setLanguageIsoName(languageIsoName);
+
+                    LastCommandResult.commandResult = coreService.deleteEntityInstanceDescription(persona.userVisitPK, commandForm);
                 });
 
         When("the user sets the entity instance's entity instance to the last entity instance added",

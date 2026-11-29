@@ -23,6 +23,7 @@ import com.echothree.model.control.core.server.control.ComponentControl;
 import com.echothree.model.control.core.server.control.CoreControl;
 import com.echothree.model.control.core.server.control.EntityAliasControl;
 import com.echothree.model.control.core.server.control.EntityAttributeGroupControl;
+import com.echothree.model.control.core.server.control.EntityInstanceControl;
 import com.echothree.model.control.core.server.control.EntityTypeControl;
 import com.echothree.model.control.core.server.control.MimeTypeControl;
 import com.echothree.model.control.forum.common.ForumConstants;
@@ -225,6 +226,11 @@ public class EntityDescriptionUtils {
 
                     description = entityAttributeGroup == null ? null : entityAttributeGroupControl.getBestEntityAttributeGroupDescription(entityAttributeGroup, getLanguage(userVisit));
                 }
+            } else {
+                var entityInstanceControl = Session.getModelController(EntityInstanceControl.class);
+                var entityInstanceDescription = entityInstanceControl.getBestEntityInstanceDescription(entityInstance, getLanguage(userVisit));
+
+                description = entityInstanceDescription == null ? null : entityInstanceDescription.getDescription();
             }
         }
 

@@ -16,6 +16,7 @@
 
 package com.echothree.model.control.core.server.graphql;
 
+import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.server.control.AppearanceControl;
 import com.echothree.model.control.core.server.control.EntityInstanceControl;
 import com.echothree.model.control.core.server.control.EntityLockControl;
@@ -27,6 +28,8 @@ import com.echothree.model.control.graphql.server.graphql.count.CountingDataConn
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.control.user.server.control.UserControl;
+import com.echothree.model.data.core.common.EntityInstanceDescriptionConstants;
 import com.echothree.model.data.core.common.EventConstants;
 import com.echothree.model.data.core.server.entity.EntityInstance;
 import com.echothree.util.server.persistence.EntityDescriptionUtils;
@@ -143,6 +146,56 @@ public class EntityInstanceObject
         var userVisit = BaseGraphQl.getUserVisit(env);
 
         return EntityDescriptionUtils.getInstance().getDescription(userVisit, entityInstance);
+    }
+
+    private boolean supportsEntityInstanceDescriptions() {
+        var componentVendorName = entityInstance.getEntityType().getLastDetail().getComponentVendor()
+                .getLastDetail().getComponentVendorName();
+
+        return !ComponentVendors.ECHO_THREE.name().equals(componentVendorName);
+    }
+
+    @GraphQLField
+    @GraphQLDescription("entity instance description in the preferred or default language")
+    public EntityInstanceDescriptionObject getEntityInstanceDescription(final DataFetchingEnvironment env) {
+        EntityInstanceDescriptionObject result = null;
+
+        if(CoreSecurityUtils.getHasEntityInstanceDescriptionAccess(env) && supportsEntityInstanceDescriptions()) {
+            var entityInstanceControl = Session.getModelController(EntityInstanceControl.class);
+            var userControl = Session.getModelController(UserControl.class);
+            var language = userControl.getPreferredLanguageFromUserVisit(BaseGraphQl.getUserVisit(env));
+            var entityInstanceDescription = entityInstanceControl.getBestEntityInstanceDescription(entityInstance, language);
+
+            if(entityInstanceDescription != null) {
+                result = new EntityInstanceDescriptionObject(entityInstanceDescription);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("entity instance descriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<EntityInstanceDescriptionObject> getEntityInstanceDescriptions(final DataFetchingEnvironment env) {
+        CountingPaginatedData<EntityInstanceDescriptionObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasEntityInstanceDescriptionsAccess(env) && supportsEntityInstanceDescriptions()) {
+            var entityInstanceControl = Session.getModelController(EntityInstanceControl.class);
+            var totalCount = entityInstanceControl.countEntityInstanceDescriptionsByEntityInstance(entityInstance);
+
+            try(var objectLimiter = new ObjectLimiter(env, EntityInstanceDescriptionConstants.COMPONENT_VENDOR_NAME,
+                    EntityInstanceDescriptionConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var entityInstanceDescriptions = entityInstanceControl.getEntityInstanceDescriptionsByEntityInstance(entityInstance).stream()
+                        .map(EntityInstanceDescriptionObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, entityInstanceDescriptions);
+            }
+        }
+
+        return result;
     }
 
     @GraphQLField
