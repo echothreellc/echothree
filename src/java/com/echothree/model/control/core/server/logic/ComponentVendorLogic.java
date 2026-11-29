@@ -24,6 +24,7 @@ import com.echothree.model.control.core.common.exception.InvalidParameterCountEx
 import com.echothree.model.control.core.common.exception.ProtectedComponentVendorException;
 import com.echothree.model.control.core.common.exception.UnknownComponentVendorNameException;
 import com.echothree.model.control.core.server.control.ComponentControl;
+import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.persistence.BasePK;
@@ -128,13 +129,23 @@ public class ComponentVendorLogic
         return canBeModified;
     }
 
+    public void checkComponentVendorCanBeEdited(final ExecutionErrorAccumulator eea, final ComponentVendor componentVendor,
+            final String partyTypeName) {
+        if(!PartyTypes.UTILITY.name().equals(partyTypeName)) {
+            checkComponentVendorCanBeModified(eea, componentVendor);
+        }
+    }
+
     public void validateComponentVendorUpdate(final ExecutionErrorAccumulator eea, final ComponentVendor componentVendor,
             final String componentVendorName) {
-        var duplicateComponentVendor = componentControl.getComponentVendorByName(componentVendorName);
+        if(!componentVendor.getLastDetail().getComponentVendorName().equals(componentVendorName)
+                && checkComponentVendorCanBeModified(eea, componentVendor)) {
+            var duplicateComponentVendor = componentControl.getComponentVendorByName(componentVendorName);
 
-        if(duplicateComponentVendor != null && !componentVendor.equals(duplicateComponentVendor)) {
-            handleExecutionError(DuplicateComponentVendorNameException.class, eea, ExecutionErrors.DuplicateComponentVendorName.name(),
-                    componentVendorName);
+            if(duplicateComponentVendor != null && !componentVendor.equals(duplicateComponentVendor)) {
+                handleExecutionError(DuplicateComponentVendorNameException.class, eea, ExecutionErrors.DuplicateComponentVendorName.name(),
+                        componentVendorName);
+            }
         }
     }
 
