@@ -10577,6 +10577,114 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createPartyEntityType(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("confirmDelete") @GraphQLNonNull final String confirmDelete,
+            @GraphQLName("confirmRemove") @GraphQLNonNull final String confirmRemove) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var commandForm = partyService.getCreatePartyEntityTypeForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setConfirmDelete(confirmDelete);
+            commandForm.setConfirmRemove(confirmRemove);
+
+            mutationResultObject.setCommandResult(partyService.createPartyEntityType(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editPartyEntityType(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("confirmDelete") final String confirmDelete,
+            @GraphQLName("confirmRemove") final String confirmRemove) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = partyService.getPartyEntityTypeSpec();
+
+            spec.setPartyName(partyName);
+            spec.setComponentVendorName(componentVendorName);
+            spec.setEntityTypeName(entityTypeName);
+
+            var commandForm = partyService.getEditPartyEntityTypeForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = partyService.editPartyEntityType(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var edit = commandResult.getExecutionResult().getResult().getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                if(arguments.containsKey("confirmDelete")) {
+                    edit.setConfirmDelete(confirmDelete);
+                }
+                if(arguments.containsKey("confirmRemove")) {
+                    edit.setConfirmRemove(confirmRemove);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = partyService.editPartyEntityType(userVisitPK, commandForm);
+
+                if(commandResult.hasValidationErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    partyService.editPartyEntityType(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deletePartyEntityType(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var commandForm = partyService.getDeletePartyEntityTypeForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+
+            mutationResultObject.setCommandResult(partyService.deletePartyEntityType(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createVendorType(final DataFetchingEnvironment env,
             @GraphQLName("vendorTypeName") @GraphQLNonNull final String vendorTypeName,
             @GraphQLName("defaultTermName") final String defaultTermName,
