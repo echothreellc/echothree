@@ -15,6 +15,10 @@
     <module>
         <ejb>commons-codec.jar</ejb>
     </module>
+
+    <module>
+        <ejb>commonmark.jar</ejb>
+    </module>
     
     <module>
         <ejb>guava.jar</ejb>

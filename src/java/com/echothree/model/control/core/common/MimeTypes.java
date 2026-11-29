@@ -24,6 +24,7 @@ public enum MimeTypes {
     IMAGE_PNG("image/png"),
     MESSAGE_RFC822("message/rfc822"),
     TEXT_HTML("text/html"),
+    TEXT_MARKDOWN("text/markdown"),
     TEXT_PLAIN("text/plain"),
     TEXT_X_MARKUP("text/x-markup"),
     TEXT_X_TEXTILE("text/x-textile");

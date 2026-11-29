@@ -233,6 +233,8 @@ public class StringUtils {
             return value;
         } else if(mimeTypeName.equals(MimeTypes.TEXT_PLAIN.mimeTypeName())) {
             return "<pre>" + HtmlEscapers.htmlEscaper().escape(value) + "</pre>";
+        } else if(mimeTypeName.equals(MimeTypes.TEXT_MARKDOWN.mimeTypeName())) {
+            return MarkdownUtils.getInstance().filter(value);
         } else if(mimeTypeName.equals(MimeTypes.TEXT_X_MARKUP.mimeTypeName())) {
             return MarkupUtils.getInstance().filter(value);
         } else if(mimeTypeName.equals(MimeTypes.TEXT_X_TEXTILE.mimeTypeName())) {
