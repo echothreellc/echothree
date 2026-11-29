@@ -299,7 +299,6 @@ public class DatabaseDefinitionParser
             String attrName = null;
             String attrType = null;
             String attrMaxLength = null;
-            String attrSequenceSource = null;
             var attrNullAllowed = false;
             String attrDescription = null;
             String attrDestinationTable = null;
@@ -314,8 +313,6 @@ public class DatabaseDefinitionParser
                     attrType = attrs.getValue(i);
                 else if(attrs.getQName(i).equals("maxLength"))
                     attrMaxLength = attrs.getValue(i);
-                else if(attrs.getQName(i).equals("sequenceSource"))
-                    attrSequenceSource = attrs.getValue(i);
                 else if(attrs.getQName(i).equals("nullAllowed"))
                     attrNullAllowed = attrs.getValue(i).equals("true");
                 else if(attrs.getQName(i).equals("description"))
@@ -330,7 +327,7 @@ public class DatabaseDefinitionParser
             
             if(attrName != null && attrType != null) {
                 try {
-                    currentTable.addColumn(attrName, attrType, attrMaxLength, attrSequenceSource, attrNullAllowed, attrDescription,
+                    currentTable.addColumn(attrName, attrType, attrMaxLength, attrNullAllowed, attrDescription,
                             attrDestinationTable, attrDestinationColumn, attrOnParentDelete);
                 } catch (Exception e) {
                     throw new SAXException(e);
