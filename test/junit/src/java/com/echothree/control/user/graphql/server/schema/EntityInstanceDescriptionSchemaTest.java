@@ -75,6 +75,19 @@ public class EntityInstanceDescriptionSchemaTest {
     }
 
     @Test
+    public void editEntityInstanceRequiresAnIdAndAcceptsAnOptionalDescription() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+        var edit = mutation.getFieldDefinition("editEntityInstance");
+        var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
+
+        assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("id").getType());
+        assertEquals("ID", GraphQLTypeUtil.unwrapAll(input.getFieldDefinition("id").getType()).getName());
+        assertFalse(input.getFieldDefinition("description").getType() instanceof GraphQLNonNull);
+        assertNull(input.getFieldDefinition("entityRef"));
+        assertNull(input.getFieldDefinition("languageIsoName"));
+    }
+
+    @Test
     public void mutationsExposeRequiredIdentifiersAndDescriptionInput() {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
 
