@@ -55,6 +55,16 @@
                     </c:otherwise>
                 </c:choose>
             </display:column>
+            <display:column titleKey="columnTitle.confirmRemove">
+                <c:choose>
+                    <c:when test="${partyEntityType.confirmRemove}">
+                        <fmt:message key="phrase.yes" />
+                    </c:when>
+                    <c:otherwise>
+                        <fmt:message key="phrase.no" />
+                    </c:otherwise>
+                </c:choose>
+            </display:column>
             <et:hasSecurityRole securityRoles="PartyEntityType.Edit:PartyEntityType.Delete">
                 <display:column>
                     <et:hasSecurityRole securityRole="PartyEntityType.Edit">

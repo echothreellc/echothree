@@ -55,7 +55,8 @@ public class CreatePartyEntityTypeCommand
                 new FieldDefinition("PartyName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null),
-                new FieldDefinition("ConfirmDelete", FieldType.BOOLEAN, true, null, null)
+                new FieldDefinition("ConfirmDelete", FieldType.BOOLEAN, true, null, null),
+                new FieldDefinition("ConfirmRemove", FieldType.BOOLEAN, true, null, null)
         );
     }
 
@@ -92,8 +93,9 @@ public class CreatePartyEntityTypeCommand
 
                         if(partyEntityType == null) {
                             var confirmDelete = Boolean.valueOf(form.getConfirmDelete());
+                            var confirmRemove = Boolean.valueOf(form.getConfirmRemove());
 
-                            partyEntityTypeControl.createPartyEntityType(party, entityType, confirmDelete, getPartyPK());
+                            partyEntityTypeControl.createPartyEntityType(party, entityType, confirmDelete, confirmRemove, getPartyPK());
                         } else {
                             addExecutionError(ExecutionErrors.DuplicatePartyEntityType.name());
                         }

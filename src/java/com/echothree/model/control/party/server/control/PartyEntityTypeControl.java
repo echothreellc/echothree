@@ -63,8 +63,8 @@ public class PartyEntityTypeControl
     @Inject
     PartyEntityTypeTransferCache partyEntityTypeTransferCache;
 
-    public PartyEntityType createPartyEntityType(Party party, EntityType entityType, Boolean confirmDelete, BasePK createdBy) {
-        var partyEntityType = partyEntityTypeFactory.create(party, entityType, confirmDelete, session.getStartTime(), Session.MAX_TIME);
+    public PartyEntityType createPartyEntityType(Party party, EntityType entityType, Boolean confirmDelete, Boolean confirmRemove, BasePK createdBy) {
+        var partyEntityType = partyEntityTypeFactory.create(party, entityType, confirmDelete, confirmRemove, session.getStartTime(), Session.MAX_TIME);
 
         sendEvent(party.getPrimaryKey(), EventTypes.MODIFY, partyEntityType.getPrimaryKey(), EventTypes.CREATE, createdBy);
 
@@ -180,8 +180,9 @@ public class PartyEntityTypeControl
             var partyPK = partyEntityType.getPartyPK(); // Not updated
             var entityTypePK = partyEntityType.getEntityTypePK(); // Not updated
             var confirmDelete = partyEntityTypeValue.getConfirmDelete();
+            var confirmRemove = partyEntityTypeValue.getConfirmRemove();
 
-            partyEntityType = partyEntityTypeFactory.create(partyPK, entityTypePK, confirmDelete, session.getStartTime(), Session.MAX_TIME);
+            partyEntityType = partyEntityTypeFactory.create(partyPK, entityTypePK, confirmDelete, confirmRemove, session.getStartTime(), Session.MAX_TIME);
 
             sendEvent(partyPK, EventTypes.MODIFY, partyEntityType.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
         }

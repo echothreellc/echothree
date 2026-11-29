@@ -25,12 +25,14 @@ public class PartyEntityTypeTransfer
     private PartyTransfer party;
     private EntityTypeTransfer entityType;
     private Boolean confirmDelete;
+    private Boolean confirmRemove;
 
     /** Creates a new instance of PartyEntityTypeTransfer */
-    public PartyEntityTypeTransfer(PartyTransfer party, EntityTypeTransfer entityType, Boolean confirmDelete) {
+    public PartyEntityTypeTransfer(PartyTransfer party, EntityTypeTransfer entityType, Boolean confirmDelete, Boolean confirmRemove) {
         this.party = party;
         this.entityType = entityType;
         this.confirmDelete = confirmDelete;
+        this.confirmRemove = confirmRemove;
     }
 
     public PartyTransfer getParty() {
@@ -55,6 +57,14 @@ public class PartyEntityTypeTransfer
 
     public void setConfirmDelete(Boolean confirmDelete) {
         this.confirmDelete = confirmDelete;
+    }
+
+    public Boolean getConfirmRemove() {
+        return confirmRemove;
+    }
+
+    public void setConfirmRemove(Boolean confirmRemove) {
+        this.confirmRemove = confirmRemove;
     }
 
 }

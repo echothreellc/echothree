@@ -89,7 +89,7 @@ public class GetPartyEntityTypeCommand
 
                 if(partyEntityType == null) {
                     if(partyName == null) {
-                        partyEntityType = partyEntityTypeControl.createPartyEntityType(party, entityType, true, getPartyPK());
+                        partyEntityType = partyEntityTypeControl.createPartyEntityType(party, entityType, true, true, getPartyPK());
                     } else {
                         addExecutionError(ExecutionErrors.UnknownPartyEntityType.name(), partyName, componentVendorName, entityTypeName);
                     }

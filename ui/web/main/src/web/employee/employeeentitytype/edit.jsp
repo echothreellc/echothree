@@ -55,6 +55,15 @@
                                 </td>
                             </tr>
                             <tr>
+                                <td align=right><fmt:message key="label.confirmRemove" />:</td>
+                                <td>
+                                    <html:checkbox property="confirmRemove" /> (*)
+                                    <et:validationErrors id="errorMessage" property="ConfirmRemove">
+                                        <p><c:out value="${errorMessage}" /></p>
+                                    </et:validationErrors>
+                                </td>
+                            </tr>
+                            <tr>
                                 <td>
                                     <html:hidden property="componentVendorName" />
                                     <html:hidden property="entityTypeName" />
