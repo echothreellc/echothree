@@ -23,5 +23,8 @@ public interface PartyEntityTypeEdit
     
     String getConfirmDelete();
     void setConfirmDelete(String confirmDelete);
+
+    String getConfirmRemove();
+    void setConfirmRemove(String confirmRemove);
     
 }

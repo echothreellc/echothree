@@ -30,6 +30,7 @@ public class EditActionForm
     private String componentVendorName;
     private String entityTypeName;
     private Boolean confirmDelete;
+    private Boolean confirmRemove;
 
     public String getPartyName() {
         return partyName;
@@ -62,12 +63,21 @@ public class EditActionForm
     public Boolean getConfirmDelete() {
         return confirmDelete;
     }
+
+    public void setConfirmRemove(Boolean confirmRemove) {
+        this.confirmRemove = confirmRemove;
+    }
+
+    public Boolean getConfirmRemove() {
+        return confirmRemove;
+    }
     
     @Override
     public void reset(ActionMapping mapping, HttpServletRequest request) {
         super.reset(mapping, request);
         
         confirmDelete = false;
+        confirmRemove = false;
     }
     
 }

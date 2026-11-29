@@ -47,8 +47,9 @@ public class PartyEntityTypeTransferCache
             var party = partyControl.getPartyTransfer(userVisit, partyEntityType.getParty());
             var entityType = entityTypeControl.getEntityTypeTransfer(userVisit, partyEntityType.getEntityType());
             var confirmDelete = partyEntityType.getConfirmDelete();
+            var confirmRemove = partyEntityType.getConfirmRemove();
             
-            partyEntityTypeTransfer = new PartyEntityTypeTransfer(party, entityType, confirmDelete);
+            partyEntityTypeTransfer = new PartyEntityTypeTransfer(party, entityType, confirmDelete, confirmRemove);
             put(userVisit, partyEntityType, partyEntityTypeTransfer);
         }
         

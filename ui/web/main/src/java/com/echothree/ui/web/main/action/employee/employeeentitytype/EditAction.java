@@ -66,6 +66,7 @@ public class EditAction
         var edit = PartyUtil.getHome().getPartyEntityTypeEdit();
 
         edit.setConfirmDelete(actionForm.getConfirmDelete().toString());
+        edit.setConfirmRemove(actionForm.getConfirmRemove().toString());
 
         return edit;
     }
@@ -82,6 +83,7 @@ public class EditAction
         actionForm.setComponentVendorName(spec.getComponentVendorName());
         actionForm.setEntityTypeName(spec.getEntityTypeName());
         actionForm.setConfirmDelete(Boolean.valueOf(edit.getConfirmDelete()));
+        actionForm.setConfirmRemove(Boolean.valueOf(edit.getConfirmRemove()));
     }
 
     @Override
