@@ -2496,6 +2496,8 @@ public enum ExecutionErrors {
     UnknownLinkTypeName,
     DuplicateLinkTypeTranslation,
     UnknownLinkTypeTranslation,
+    DuplicateEntityInstanceDescription,
+    UnknownEntityInstanceDescription,
     MissingRequiredGuidanceMimeTypeName,
     MissingRequiredGuidance,
     UnknownGuidanceMimeTypeName,

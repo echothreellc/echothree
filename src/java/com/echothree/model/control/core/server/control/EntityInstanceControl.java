@@ -23,9 +23,11 @@ import com.echothree.model.control.chain.server.control.ChainControl;
 import com.echothree.model.control.comment.server.control.CommentControl;
 import com.echothree.model.control.core.common.EntityAttributeTypes;
 import com.echothree.model.control.core.common.EventTypes;
+import com.echothree.model.control.core.common.transfer.EntityInstanceDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.EntityInstanceTransfer;
 import com.echothree.model.control.core.server.CoreDebugFlags;
 import com.echothree.model.control.core.server.database.EntityInstancePKsByEntityTypeWithNullDeletedTimeQuery;
+import com.echothree.model.control.core.server.transfer.EntityInstanceDescriptionTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityInstanceTransferCache;
 import com.echothree.model.control.message.server.control.MessageControl;
 import com.echothree.model.control.rating.server.control.RatingControl;
@@ -563,6 +565,9 @@ public class EntityInstanceControl
     @Inject
     protected EntityInstanceDescriptionFactory entityInstanceDescriptionFactory;
 
+    @Inject
+    EntityInstanceDescriptionTransferCache entityInstanceDescriptionTransferCache;
+
     public EntityInstanceDescription createEntityInstanceDescription(EntityInstance entityInstance, Language language,
             String description, BasePK createdBy) {
         var entityInstanceDescription = entityInstanceDescriptionFactory.create(entityInstance, language, description,
@@ -596,6 +601,21 @@ public class EntityInstanceControl
 
     public EntityInstanceDescription getEntityInstanceDescriptionForUpdate(EntityInstance entityInstance, Language language) {
         return getEntityInstanceDescription(entityInstance, language, EntityPermission.READ_WRITE);
+    }
+
+    public EntityInstanceDescriptionTransfer getEntityInstanceDescriptionTransfer(UserVisit userVisit,
+            EntityInstanceDescription entityInstanceDescription) {
+        return entityInstanceDescriptionTransferCache.getTransfer(userVisit, entityInstanceDescription);
+    }
+
+    public List<EntityInstanceDescriptionTransfer> getEntityInstanceDescriptionTransfers(UserVisit userVisit,
+            Collection<EntityInstanceDescription> entityInstanceDescriptions) {
+        List<EntityInstanceDescriptionTransfer> entityInstanceDescriptionTransfers = new ArrayList<>(entityInstanceDescriptions.size());
+
+        entityInstanceDescriptions.forEach(entityInstanceDescription ->
+                entityInstanceDescriptionTransfers.add(getEntityInstanceDescriptionTransfer(userVisit, entityInstanceDescription)));
+
+        return entityInstanceDescriptionTransfers;
     }
 
     public EntityInstanceDescription getBestEntityInstanceDescription(EntityInstance entityInstance, Language language) {
