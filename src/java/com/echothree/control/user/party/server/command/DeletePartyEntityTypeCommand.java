@@ -17,20 +17,18 @@
 package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.form.DeletePartyEntityTypeForm;
-import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.PartyEntityTypeLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
+import com.echothree.util.server.persistence.EntityPermission;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
@@ -58,12 +56,8 @@ public class DeletePartyEntityTypeCommand
     }
 
     @Inject
-    PartyControl partyControl;
+    PartyEntityTypeLogic partyEntityTypeLogic;
 
-    @Inject
-    PartyEntityTypeControl partyEntityTypeControl;
-
-    
     /** Creates a new instance of DeletePartyEntityTypeCommand */
     public DeletePartyEntityTypeCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -72,32 +66,11 @@ public class DeletePartyEntityTypeCommand
     @Override
     protected BaseResult execute() {
         var partyName = form.getPartyName();
-        var party = partyName == null ? getParty() : partyControl.getPartyByName(partyName);
+        var partyEntityType = partyEntityTypeLogic.getPartyEntityTypeByName(this, partyName == null ? getParty() : null,
+                partyName, form.getComponentVendorName(), form.getEntityTypeName(), EntityPermission.READ_WRITE);
 
-        if(party != null) {
-            var componentVendorName = form.getComponentVendorName();
-            var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
-
-            if(componentVendor != null) {
-                var entityTypeName = form.getEntityTypeName();
-                var entityType = entityTypeControl.getEntityTypeByName(componentVendor, entityTypeName);
-
-                if(entityType != null) {
-                    var partyEntityType = partyEntityTypeControl.getPartyEntityTypeForUpdate(party, entityType);
-
-                    if(partyEntityType != null) {
-                        partyEntityTypeControl.deletePartyEntityType(partyEntityType, getPartyPK());
-                    } else {
-                        addExecutionError(ExecutionErrors.UnknownPartyEntityType.name());
-                    }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownEntityTypeName.name(), componentVendorName, entityTypeName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownPartyName.name(), partyName);
+        if(partyEntityType != null) {
+            partyEntityTypeLogic.deletePartyEntityType(partyEntityType, getPartyPK());
         }
 
         return null;

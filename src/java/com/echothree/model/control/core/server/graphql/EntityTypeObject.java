@@ -28,6 +28,9 @@ import com.echothree.model.control.graphql.server.graphql.count.CountingPaginate
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
 import com.echothree.model.control.tag.server.control.TagControl;
+import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
+import com.echothree.model.control.party.server.graphql.PartyEntityTypeObject;
+import com.echothree.model.control.party.server.graphql.PartySecurityUtils;
 import com.echothree.model.control.tag.server.graphql.TagScopeEntityTypeObject;
 import com.echothree.model.control.tag.server.graphql.TagSecurityUtils;
 import com.echothree.model.control.user.server.control.UserControl;
@@ -36,6 +39,7 @@ import com.echothree.model.data.core.common.EntityInstanceConstants;
 import com.echothree.model.data.core.common.LinkTypeConstants;
 import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.EntityTypeDetail;
+import com.echothree.model.data.party.common.PartyEntityTypeConstants;
 import com.echothree.model.data.tag.common.TagScopeEntityTypeConstants;
 import com.echothree.util.server.persistence.Session;
 import graphql.annotations.annotationTypes.GraphQLDescription;
@@ -231,6 +235,33 @@ public class EntityTypeObject
         } else {
             return Connections.emptyConnection();
         }
+    }
+
+    @GraphQLField
+    @GraphQLDescription("party preferences for this entity type")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyEntityTypeObject> getPartyEntityTypes(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyEntityTypeObject> data;
+
+        if(PartySecurityUtils.getHasPartyEntityTypesAccess(env)) {
+            var partyEntityTypeControl = Session.getModelController(PartyEntityTypeControl.class);
+            var totalCount = partyEntityTypeControl.countPartyEntityTypesByEntityType(entityType);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyEntityTypeConstants.COMPONENT_VENDOR_NAME,
+                    PartyEntityTypeConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var entities = partyEntityTypeControl.getPartyEntityTypesByEntityType(entityType);
+                var partyEntityTypes = entities.stream()
+                        .map(PartyEntityTypeObject::new)
+                        .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                data = new CountedObjects<>(objectLimiter, partyEntityTypes);
+            }
+        } else {
+            data = Connections.emptyConnection();
+        }
+
+        return data;
     }
 
 }

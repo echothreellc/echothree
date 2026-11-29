@@ -17,14 +17,11 @@
 package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.form.CreatePartyEntityTypeForm;
-import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.PartyEntityTypeLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -61,12 +58,8 @@ public class CreatePartyEntityTypeCommand
     }
 
     @Inject
-    PartyControl partyControl;
+    PartyEntityTypeLogic partyEntityTypeLogic;
 
-    @Inject
-    PartyEntityTypeControl partyEntityTypeControl;
-
-    
     /** Creates a new instance of CreatePartyEntityTypeCommand */
     public CreatePartyEntityTypeCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -74,43 +67,9 @@ public class CreatePartyEntityTypeCommand
     
     @Override
     protected BaseResult execute() {
-        var partyName = form.getPartyName();
-        var party = partyControl.getPartyByName(partyName);
-
-        if(party != null) {
-            var partyType = party.getLastDetail().getPartyType();
-
-            if(partyType.getAllowUserLogins()) {
-                var componentVendorName = form.getComponentVendorName();
-                var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
-
-                if(componentVendor != null) {
-                    var entityTypeName = form.getEntityTypeName();
-                    var entityType = entityTypeControl.getEntityTypeByName(componentVendor, entityTypeName);
-
-                    if(entityType != null) {
-                        var partyEntityType = partyEntityTypeControl.getPartyEntityType(party, entityType);
-
-                        if(partyEntityType == null) {
-                            var confirmDelete = Boolean.valueOf(form.getConfirmDelete());
-                            var confirmRemove = Boolean.valueOf(form.getConfirmRemove());
-
-                            partyEntityTypeControl.createPartyEntityType(party, entityType, confirmDelete, confirmRemove, getPartyPK());
-                        } else {
-                            addExecutionError(ExecutionErrors.DuplicatePartyEntityType.name());
-                        }
-                    } else {
-                        addExecutionError(ExecutionErrors.UnknownEntityTypeName.name(), componentVendorName, entityTypeName);
-                    }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.InvalidPartyType.name(), partyType.getPartyTypeName());
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownPartyName.name(), partyName);
-        }
+        partyEntityTypeLogic.createPartyEntityType(this, form.getPartyName(), form.getComponentVendorName(),
+                form.getEntityTypeName(), Boolean.parseBoolean(form.getConfirmDelete()),
+                Boolean.parseBoolean(form.getConfirmRemove()), getPartyPK());
 
         return null;
     }
