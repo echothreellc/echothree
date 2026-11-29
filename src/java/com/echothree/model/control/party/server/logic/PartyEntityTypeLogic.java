@@ -118,6 +118,11 @@ public class PartyEntityTypeLogic
         return partyEntityType;
     }
 
+    public PartyEntityType getPartyEntityTypeByName(final ExecutionErrorAccumulator eea, final Party defaultParty,
+            final String partyName, final String componentVendorName, final String entityTypeName) {
+        return getPartyEntityTypeByName(eea, defaultParty, partyName, componentVendorName, entityTypeName, EntityPermission.READ_ONLY);
+    }
+
     public void updatePartyEntityTypeFromValue(final PartyEntityTypeValue partyEntityTypeValue, final BasePK updatedBy) {
         partyEntityTypeControl.updatePartyEntityTypeFromValue(partyEntityTypeValue, updatedBy);
     }

@@ -1330,6 +1330,7 @@ import com.echothree.model.data.workflow.server.entity.WorkflowSelectorKind;
 import com.echothree.model.data.workflow.server.entity.WorkflowStep;
 import com.echothree.model.data.workflow.server.entity.WorkflowStepType;
 import com.echothree.util.server.persistence.Session;
+import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLID;
 import graphql.annotations.annotationTypes.GraphQLName;
@@ -16067,6 +16068,8 @@ public interface GraphQlQueries {
 
     @GraphQLField
     @GraphQLName("partyEntityType")
+    @GraphQLDescription("Gets a party's entity type preference. If partyName is omitted, creates a missing preference for the caller"
+            + " with both confirmation flags enabled.")
     static PartyEntityTypeObject partyEntityType(final DataFetchingEnvironment env,
             @GraphQLName("partyName") final String partyName,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,

@@ -24,7 +24,6 @@ import com.echothree.model.control.party.server.logic.PartyEntityTypeLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.party.server.entity.PartyEntityType;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -32,7 +31,6 @@ import com.echothree.util.server.control.BaseSingleEntityCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
-import com.echothree.util.server.persistence.EntityPermission;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
@@ -72,22 +70,14 @@ public class GetPartyEntityTypeCommand
 
     @Override
     protected PartyEntityType getEntity() {
-        return form.getPartyName() == null
-                ? partyEntityTypeLogic.getOrCreateDefaultPartyEntityType(this, getParty(), form.getComponentVendorName(),
-                        form.getEntityTypeName(), getPartyPK())
-                : lookupPartyEntityType();
-    }
-
-    @Override
-    public PartyEntityType getEntityForGraphQl(UserVisitPK userVisitPK, GetPartyEntityTypeForm form) {
-        return canQueryByGraphQl(userVisitPK, form) ? lookupPartyEntityType() : null;
-    }
-
-    private PartyEntityType lookupPartyEntityType() {
         var partyName = form.getPartyName();
+        var componentVendorName = form.getComponentVendorName();
+        var entityTypeName = form.getEntityTypeName();
 
-        return partyEntityTypeLogic.getPartyEntityTypeByName(this, partyName == null ? getParty() : null,
-                partyName, form.getComponentVendorName(), form.getEntityTypeName(), EntityPermission.READ_ONLY);
+        return partyName == null
+                ? partyEntityTypeLogic.getOrCreateDefaultPartyEntityType(this, getParty(), componentVendorName,
+                        entityTypeName, getPartyPK())
+                : partyEntityTypeLogic.getPartyEntityTypeByName(this, null, partyName, componentVendorName, entityTypeName);
     }
 
     @Override
