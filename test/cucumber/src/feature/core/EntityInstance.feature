@@ -153,6 +153,10 @@ Feature: Employee entity type
       Then no error should occur
       When the user reviews the "en" description of the last entity instance
       Then the entity instance description should be "Updated description"
+      When the user clears the last entity instance's description
+      Then no error should occur
+      When the user reviews the "en" description of the last entity instance
+      Then the execution error UnknownEntityInstanceDescription should occur
       When the user begins deleting a component vendor
       And the user sets the component vendor's name to the last component vendor added
       And the user deletes the component vendor

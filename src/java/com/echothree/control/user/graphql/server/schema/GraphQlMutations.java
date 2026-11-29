@@ -5501,6 +5501,57 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject editEntityInstance(final DataFetchingEnvironment env,
+            @GraphQLName("id") @GraphQLID @GraphQLNonNull final String id,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getUniversalEntitySpec();
+
+            spec.setUuid(id);
+
+            var commandForm = coreService.getEditEntityInstanceForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editEntityInstance(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                Map<String, Object> arguments = env.getArgument("input");
+
+                if(arguments.containsKey("description")) {
+                    var edit = commandResult.getExecutionResult().getResult().getEdit();
+
+                    edit.setDescription(description);
+                    commandForm.setEdit(edit);
+                    commandForm.setEditMode(EditMode.UPDATE);
+
+                    commandResult = coreService.editEntityInstance(userVisitPK, commandForm);
+
+                    if(commandResult.hasValidationErrors()) {
+                        commandForm.setEditMode(EditMode.ABANDON);
+                        coreService.editEntityInstance(userVisitPK, commandForm);
+                    }
+                } else {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    commandResult = coreService.editEntityInstance(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultObject deleteEntityInstance(final DataFetchingEnvironment env,
             @GraphQLName("id") @GraphQLNonNull @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();

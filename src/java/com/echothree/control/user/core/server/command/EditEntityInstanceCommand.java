@@ -62,7 +62,7 @@ public class EditEntityInstanceCommand
         );
 
         EDIT_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("Description", FieldType.STRING, true, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
         );
     }
 
@@ -117,6 +117,6 @@ public class EditEntityInstanceCommand
 
     @Override
     public void doUpdate(EntityInstance entityInstance) {
-        entityInstanceLogic.createOrUpdateEntityInstanceDescription(entityInstance, getPreferredLanguage(), edit.getDescription(), getPartyPK());
+        entityInstanceLogic.setEntityInstanceDescription(entityInstance, getPreferredLanguage(), edit.getDescription(), getPartyPK());
     }
 }
