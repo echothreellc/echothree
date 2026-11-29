@@ -17,10 +17,12 @@
 package com.echothree.control.user.graphql.server.schema;
 
 import com.echothree.control.user.graphql.server.schema.util.GraphQlSchemaUtils;
+import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLTypeUtil;
 import graphql.schema.GraphQLUnionType;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -76,6 +78,34 @@ public class GraphQlSchemaUtilsTest {
                 assertEquals(connectionType, GraphQLTypeUtil.simplePrint(nestedQuery.getType()), parentType);
             }
         }
+    }
+
+    @Test
+    public void writableSchemaExposesPartyEntityTypeMutations() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+        var mutationType = schemas.getSchema().getMutationType();
+        var inputsByMutation = Map.of(
+                "createPartyEntityType", Map.of("partyName", "String", "confirmDelete", "String!", "confirmRemove", "String!"),
+                "editPartyEntityType", Map.of("partyName", "String", "confirmDelete", "String", "confirmRemove", "String"),
+                "deletePartyEntityType", Map.of("partyName", "String")
+        );
+
+        assertNull(schemas.getReadOnlySchema().getMutationType());
+
+        inputsByMutation.forEach((mutationName, inputs) -> {
+            var mutation = mutationType.getFieldDefinition(mutationName);
+            assertNotNull(mutation, mutationName);
+
+            var input = assertInstanceOf(GraphQLInputObjectType.class,
+                    GraphQLTypeUtil.unwrapNonNull(mutation.getArgument("input").getType()), mutationName);
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("componentVendorName").getType()), mutationName);
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("entityTypeName").getType()), mutationName);
+            assertEquals(inputs.size() + 3, input.getFieldDefinitions().size(), mutationName);
+
+            inputs.forEach((inputName, type) ->
+                    assertEquals(type, GraphQLTypeUtil.simplePrint(input.getFieldDefinition(inputName).getType()),
+                            mutationName + "." + inputName));
+        });
     }
 
 }

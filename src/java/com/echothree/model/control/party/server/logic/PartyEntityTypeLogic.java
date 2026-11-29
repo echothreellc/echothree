@@ -46,13 +46,24 @@ public class PartyEntityTypeLogic
     @Inject
     PartyLogic partyLogic;
 
-    public void createPartyEntityType(final ExecutionErrorAccumulator eea, final String partyName,
+    private Party resolveParty(final ExecutionErrorAccumulator eea, final Party defaultParty, final String partyName) {
+        var party = partyName == null ? defaultParty : partyLogic.getPartyByName(eea, partyName);
+
+        if(partyName == null && party == null) {
+            handleExecutionError(UnknownPartyNameException.class, eea, ExecutionErrors.UnknownPartyName.name(), partyName);
+        }
+
+        return party;
+    }
+
+    public void createPartyEntityType(final ExecutionErrorAccumulator eea, final Party defaultParty, final String partyName,
             final String componentVendorName, final String entityTypeName, final boolean confirmDelete,
             final boolean confirmRemove, final BasePK createdBy) {
-        var party = partyLogic.getPartyByName(eea, partyName);
+        var party = resolveParty(eea, defaultParty, partyName);
 
         if(party != null) {
-            var partyType = party.getLastDetail().getPartyType();
+            var partyDetail = party.getLastDetail();
+            var partyType = partyDetail.getPartyType();
 
             if(!partyType.getAllowUserLogins()) {
                 handleExecutionError(InvalidPartyTypeException.class, eea, ExecutionErrors.InvalidPartyType.name(),
@@ -65,21 +76,11 @@ public class PartyEntityTypeLogic
                         partyEntityTypeControl.createPartyEntityType(party, entityType, confirmDelete, confirmRemove, createdBy);
                     } else {
                         handleExecutionError(DuplicatePartyEntityTypeException.class, eea, ExecutionErrors.DuplicatePartyEntityType.name(),
-                                partyName, componentVendorName, entityTypeName);
+                                partyDetail.getPartyName(), componentVendorName, entityTypeName);
                     }
                 }
             }
         }
-    }
-
-    private Party resolveParty(final ExecutionErrorAccumulator eea, final Party defaultParty, final String partyName) {
-        var party = partyName == null ? defaultParty : partyLogic.getPartyByName(eea, partyName);
-
-        if(partyName == null && party == null) {
-            handleExecutionError(UnknownPartyNameException.class, eea, ExecutionErrors.UnknownPartyName.name(), partyName);
-        }
-
-        return party;
     }
 
     public PartyEntityType getOrCreateDefaultPartyEntityType(final ExecutionErrorAccumulator eea, final Party defaultParty,
