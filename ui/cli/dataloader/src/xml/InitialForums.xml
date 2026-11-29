@@ -61,6 +61,7 @@
             <forumMimeType mimeTypeName="text/html" isDefault="false" sortOrder="1" />
             <forumMimeType mimeTypeName="text/x-markup" isDefault="true" sortOrder="1" />
             <forumMimeType mimeTypeName="text/x-textile" isDefault="false" sortOrder="1" />
+            <forumMimeType mimeTypeName="text/markdown" isDefault="false" sortOrder="1" />
             <forumPartyTypeRole partyTypeName="UTILITY" forumRoleTypeName="AUTHOR" />
             <forumPartyTypeRole partyTypeName="EMPLOYEE" forumRoleTypeName="AUTHOR" />
             <forumPartyTypeRole partyTypeName="UTILITY" forumRoleTypeName="COMMENTOR" />
@@ -83,6 +84,7 @@
             <forumMimeType mimeTypeName="text/html" isDefault="false" sortOrder="1" />
             <forumMimeType mimeTypeName="text/x-markup" isDefault="true" sortOrder="1" />
             <forumMimeType mimeTypeName="text/x-textile" isDefault="false" sortOrder="1" />
+            <forumMimeType mimeTypeName="text/markdown" isDefault="false" sortOrder="1" />
             <forumPartyTypeRole partyTypeName="EMPLOYEE" forumRoleTypeName="AUTHOR" />
             <forumPartyTypeRole partyTypeName="EMPLOYEE" forumRoleTypeName="COMMENTOR" />
             <forumPartyTypeRole partyTypeName="CUSTOMER" forumRoleTypeName="COMMENTOR" />

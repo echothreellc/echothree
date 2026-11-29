@@ -13,6 +13,7 @@
       <root url="jar://$PROJECT_DIR$/build/lib/cdi-api.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib/checker-qual.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib/classgraph.jar!/" />
+      <root url="jar://$PROJECT_DIR$/build/lib/commonmark.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib/commons-beanutils.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib/commons-cli.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib/commons-codec.jar!/" />
@@ -184,6 +185,7 @@
     <JAVADOC>
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/antlr4-runtime-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/cdi-api-javadoc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/build/lib-javadoc/commonmark-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/commons-beanutils-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/commons-cli-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/commons-codec-javadoc.jar!/" />
@@ -283,6 +285,7 @@
       <root url="jar://$PROJECT_DIR$/build/lib-sources/assertj-core-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/assertj-guava-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/cdi-api-sources.jar!/" />
+      <root url="jar://$PROJECT_DIR$/build/lib-sources/commonmark-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/commons-beanutils-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/commons-cli-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/commons-codec-sources.jar!/" />

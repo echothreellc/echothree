@@ -114,6 +114,7 @@
             </classes>
             <lib dir="${build.lib.dir}">
                 <include name="textile4j.jar"/>
+                <include name="commonmark.jar"/>
                 <include name="nekohtml.jar"/>
                 <include name="guava.jar"/>
                 <include name="re2j.jar" />

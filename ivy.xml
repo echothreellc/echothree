@@ -66,6 +66,7 @@
         <dependency org="net.sf.textile4j" name="textile4j" rev="1.2" conf="sources->sources" />
         <dependency org="net.sourceforge.nekohtml" name="nekohtml" rev="1.9.22" conf="sources->sources" />
         <dependency org="org.antlr" name="antlr4-runtime" rev="4.5.1" conf="sources->sources" />
+        <dependency org="org.commonmark" name="commonmark" rev="0.30.1" conf="sources->sources" />
         <dependency org="org.apache.avro" name="avro" rev="1.12.1" conf="sources->sources" />
         <dependency org="org.apache.avro" name="avro-compiler" rev="1.12.1" conf="sources->sources" />
         <dependency org="org.apache.commons" name="commons-collections4" rev="4.4" conf="sources->sources" />
@@ -165,6 +166,7 @@
         <dependency org="net.sf.textile4j" name="textile4j" rev="1.2" conf="javadoc->javadoc" />
         <dependency org="net.sourceforge.nekohtml" name="nekohtml" rev="1.9.22" conf="javadoc->javadoc" />
         <dependency org="org.antlr" name="antlr4-runtime" rev="4.5.1" conf="javadoc->javadoc" />
+        <dependency org="org.commonmark" name="commonmark" rev="0.30.1" conf="javadoc->javadoc" />
         <dependency org="org.apache.avro" name="avro" rev="1.12.1" conf="javadoc->javadoc" />
         <dependency org="org.apache.avro" name="avro-compiler" rev="1.12.1" conf="javadoc->javadoc" />
         <dependency org="org.apache.commons" name="commons-collections4" rev="4.4" conf="javadoc->javadoc" />
@@ -266,6 +268,7 @@
         <dependency org="net.sf.textile4j" name="textile4j" rev="1.2" conf="binaries->default" />
         <dependency org="net.sourceforge.nekohtml" name="nekohtml" rev="1.9.22" conf="binaries->default" />
         <dependency org="org.antlr" name="antlr4-runtime" rev="4.5.1" conf="binaries->default" />
+        <dependency org="org.commonmark" name="commonmark" rev="0.30.1" conf="binaries->default" />
         <dependency org="org.apache.avro" name="avro" rev="1.12.1" conf="binaries->default" />
         <dependency org="org.apache.avro" name="avro-compiler" rev="1.12.1" conf="binaries->default" />
         <dependency org="org.apache.commons" name="commons-collections4" rev="4.4" conf="binaries->default" />

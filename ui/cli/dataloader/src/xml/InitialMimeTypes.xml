@@ -64,6 +64,13 @@
             <mimeTypeUsage mimeTypeUsageTypeName="DOCUMENT" />
             <mimeTypeUsage mimeTypeUsageTypeName="TEXT" />
         </mimeType>
+        <mimeType mimeTypeName="text/markdown" entityAttributeTypeName="CLOB" isDefault="false" sortOrder="1">
+            <mimeTypeDescription languageIsoName="en" description="Markdown" />
+            <mimeTypeFileExtension fileExtension="md" isDefault="true" />
+            <mimeTypeFileExtension fileExtension="markdown" isDefault="false" />
+            <mimeTypeUsage mimeTypeUsageTypeName="DOCUMENT" />
+            <mimeTypeUsage mimeTypeUsageTypeName="TEXT" />
+        </mimeType>
         <mimeType mimeTypeName="text/x-markup" entityAttributeTypeName="CLOB" isDefault="false" sortOrder="1">
             <mimeTypeDescription languageIsoName="en" description="Markup" />
             <mimeTypeFileExtension fileExtension="mkp" isDefault="true" />
