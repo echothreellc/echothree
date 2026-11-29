@@ -24,20 +24,26 @@ import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.common.exception.DeletedEntityRefException;
 import com.echothree.model.control.core.common.exception.DeletedUuidException;
+import com.echothree.model.control.core.common.exception.DuplicateEntityInstanceDescriptionException;
 import com.echothree.model.control.core.common.exception.InvalidComponentVendorException;
 import com.echothree.model.control.core.common.exception.InvalidEntityTypeException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
+import com.echothree.model.control.core.common.exception.UnknownEntityInstanceDescriptionException;
 import com.echothree.model.control.core.common.exception.UnknownEntityRefException;
 import com.echothree.model.control.core.common.exception.UnknownUuidException;
 import com.echothree.model.control.core.server.control.EntityInstanceControl;
 import com.echothree.model.control.core.server.control.EventControl;
 import com.echothree.model.data.core.server.entity.EntityInstance;
+import com.echothree.model.data.core.server.entity.EntityInstanceDescription;
 import com.echothree.model.data.core.server.entity.EntityType;
+import com.echothree.model.data.core.server.value.EntityInstanceDescriptionValue;
+import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
 import com.echothree.util.server.persistence.EntityIdGenerator;
+import com.echothree.util.server.persistence.EntityPermission;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 
@@ -56,7 +62,7 @@ public class EntityInstanceLogic
     }
 
     public EntityInstance createEntityInstance(final ExecutionErrorAccumulator eea, final EntityType entityType,
-            final BasePK createdBy) {
+            final Language language, final String description, final BasePK createdBy) {
         var entityTypeDetail = entityType.getLastDetail();
         var componentVendorName = entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName();
         EntityInstance entityInstance = null;
@@ -69,6 +75,10 @@ public class EntityInstanceLogic
             var event = eventControl.sendEvent(basePK, EventTypes.CREATE, null, null, createdBy);
 
             entityInstance = event.getEntityInstance();
+
+            if(description != null) {
+                entityInstanceControl.createEntityInstanceDescription(entityInstance, language, description, createdBy);
+            }
         } else {
             handleExecutionError(InvalidComponentVendorException.class, eea, ExecutionErrors.InvalidComponentVendor.name(), componentVendorName);
         }
@@ -240,6 +250,81 @@ public class EntityInstanceLogic
             entityInstanceControl.removeEntityInstance(entityInstance);
         } else {
             handleExecutionError(InvalidComponentVendorException.class, eea, ExecutionErrors.InvalidComponentVendor.name(), componentVendorName);
+        }
+    }
+
+    public void createEntityInstanceDescription(final ExecutionErrorAccumulator eea, final EntityInstance entityInstance,
+            final Language language, final String description, final BasePK createdBy) {
+        if(getEntityInstanceDescription(entityInstance, language) == null) {
+            entityInstanceControl.createEntityInstanceDescription(entityInstance, language, description, createdBy);
+        } else {
+            handleExecutionError(DuplicateEntityInstanceDescriptionException.class, eea, ExecutionErrors.DuplicateEntityInstanceDescription.name(),
+                    getEntityRefFromEntityInstance(entityInstance), language.getLanguageIsoName());
+        }
+    }
+
+    public void createOrUpdateEntityInstanceDescription(final EntityInstance entityInstance, final Language language,
+            final String description, final BasePK updatedBy) {
+        var entityInstanceDescription = entityInstanceControl.getEntityInstanceDescriptionForUpdate(entityInstance, language);
+
+        if(entityInstanceDescription == null) {
+            entityInstanceControl.createEntityInstanceDescription(entityInstance, language, description, updatedBy);
+        } else {
+            var entityInstanceDescriptionValue = entityInstanceDescription.getEntityInstanceDescriptionValue();
+
+            entityInstanceDescriptionValue.setDescription(description);
+            updateEntityInstanceDescriptionFromValue(entityInstanceDescriptionValue, updatedBy);
+        }
+    }
+
+    public EntityInstance getEntityInstanceForDescription(final ExecutionErrorAccumulator eea, final UniversalEntitySpec spec) {
+        var entityInstance = getEntityInstance(eea, spec);
+
+        if(entityInstance != null) {
+            var componentVendorName = entityInstance.getEntityType().getLastDetail().getComponentVendor()
+                    .getLastDetail().getComponentVendorName();
+
+            if(ComponentVendors.ECHO_THREE.name().equals(componentVendorName)) {
+                handleExecutionError(InvalidComponentVendorException.class, eea, ExecutionErrors.InvalidComponentVendor.name(), componentVendorName);
+                entityInstance = null;
+            }
+        }
+
+        return entityInstance;
+    }
+
+    public EntityInstanceDescription getEntityInstanceDescription(final EntityInstance entityInstance, final Language language) {
+        return entityInstanceControl.getEntityInstanceDescription(entityInstance, language);
+    }
+
+    public EntityInstanceDescription getEntityInstanceDescription(final ExecutionErrorAccumulator eea, final EntityInstance entityInstance,
+            final Language language, final EntityPermission entityPermission) {
+        var entityInstanceDescription = entityInstanceControl.getEntityInstanceDescription(entityInstance, language, entityPermission);
+
+        if(entityInstanceDescription == null) {
+            handleExecutionError(UnknownEntityInstanceDescriptionException.class, eea, ExecutionErrors.UnknownEntityInstanceDescription.name(),
+                    getEntityRefFromEntityInstance(entityInstance), language.getLanguageIsoName());
+        }
+
+        return entityInstanceDescription;
+    }
+
+    public EntityInstanceDescription getEntityInstanceDescription(final ExecutionErrorAccumulator eea, final EntityInstance entityInstance,
+            final Language language) {
+        return getEntityInstanceDescription(eea, entityInstance, language, EntityPermission.READ_ONLY);
+    }
+
+    public void updateEntityInstanceDescriptionFromValue(final EntityInstanceDescriptionValue entityInstanceDescriptionValue,
+            final BasePK updatedBy) {
+        entityInstanceControl.updateEntityInstanceDescriptionFromValue(entityInstanceDescriptionValue, updatedBy);
+    }
+
+    public void deleteEntityInstanceDescription(final ExecutionErrorAccumulator eea, final EntityInstance entityInstance,
+            final Language language, final BasePK deletedBy) {
+        var entityInstanceDescription = getEntityInstanceDescription(eea, entityInstance, language, EntityPermission.READ_WRITE);
+
+        if(entityInstanceDescription != null) {
+            entityInstanceControl.deleteEntityInstanceDescription(entityInstanceDescription, deletedBy);
         }
     }
 

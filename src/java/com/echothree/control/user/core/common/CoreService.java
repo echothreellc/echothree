@@ -189,11 +189,27 @@ public interface CoreService
 
     CommandResult<GetEntityInstancesResult> getEntityInstances(UserVisitPK userVisitPK, GetEntityInstancesForm form);
 
+    CommandResult<EditEntityInstanceResult> editEntityInstance(UserVisitPK userVisitPK, EditEntityInstanceForm form);
+
     CommandResult<VoidResult> deleteEntityInstance(UserVisitPK userVisitPK, DeleteEntityInstanceForm form);
 
     CommandResult<VoidResult> removeEntityInstance(UserVisitPK userVisitPK, RemoveEntityInstanceForm form);
 
     CommandResult<GenerateUuidResult> generateUuid(UserVisitPK userVisitPK, GenerateUuidForm form);
+
+    // -------------------------------------------------------------------------
+    //   Entity Instance Descriptions
+    // -------------------------------------------------------------------------
+
+    CommandResult<VoidResult> createEntityInstanceDescription(UserVisitPK userVisitPK, CreateEntityInstanceDescriptionForm form);
+
+    CommandResult<GetEntityInstanceDescriptionResult> getEntityInstanceDescription(UserVisitPK userVisitPK, GetEntityInstanceDescriptionForm form);
+
+    CommandResult<GetEntityInstanceDescriptionsResult> getEntityInstanceDescriptions(UserVisitPK userVisitPK, GetEntityInstanceDescriptionsForm form);
+
+    CommandResult<EditEntityInstanceDescriptionResult> editEntityInstanceDescription(UserVisitPK userVisitPK, EditEntityInstanceDescriptionForm form);
+
+    CommandResult<VoidResult> deleteEntityInstanceDescription(UserVisitPK userVisitPK, DeleteEntityInstanceDescriptionForm form);
 
     // -------------------------------------------------------------------------
     //   Event Types

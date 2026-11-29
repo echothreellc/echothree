@@ -364,6 +364,11 @@ public class CoreBean
     }
 
     @Override
+    public CommandResult<EditEntityInstanceResult> editEntityInstance(UserVisitPK userVisitPK, EditEntityInstanceForm form) {
+        return CDI.current().select(EditEntityInstanceCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
     public CommandResult<VoidResult> deleteEntityInstance(UserVisitPK userVisitPK, DeleteEntityInstanceForm form) {
         return CDI.current().select(DeleteEntityInstanceCommand.class).get().run(userVisitPK, form);
     }
@@ -376,6 +381,35 @@ public class CoreBean
     @Override
     public CommandResult<GenerateUuidResult> generateUuid(UserVisitPK userVisitPK, GenerateUuidForm form) {
         return CDI.current().select(GenerateUuidCommand.class).get().run(userVisitPK, form);
+    }
+
+    // -------------------------------------------------------------------------
+    //   Entity Instance Descriptions
+    // -------------------------------------------------------------------------
+
+    @Override
+    public CommandResult<VoidResult> createEntityInstanceDescription(UserVisitPK userVisitPK, CreateEntityInstanceDescriptionForm form) {
+        return CDI.current().select(CreateEntityInstanceDescriptionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetEntityInstanceDescriptionResult> getEntityInstanceDescription(UserVisitPK userVisitPK, GetEntityInstanceDescriptionForm form) {
+        return CDI.current().select(GetEntityInstanceDescriptionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetEntityInstanceDescriptionsResult> getEntityInstanceDescriptions(UserVisitPK userVisitPK, GetEntityInstanceDescriptionsForm form) {
+        return CDI.current().select(GetEntityInstanceDescriptionsCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<EditEntityInstanceDescriptionResult> editEntityInstanceDescription(UserVisitPK userVisitPK, EditEntityInstanceDescriptionForm form) {
+        return CDI.current().select(EditEntityInstanceDescriptionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deleteEntityInstanceDescription(UserVisitPK userVisitPK, DeleteEntityInstanceDescriptionForm form) {
+        return CDI.current().select(DeleteEntityInstanceDescriptionCommand.class).get().run(userVisitPK, form);
     }
 
     // -------------------------------------------------------------------------

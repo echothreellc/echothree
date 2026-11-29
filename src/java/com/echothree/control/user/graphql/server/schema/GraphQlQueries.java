@@ -147,6 +147,8 @@ import com.echothree.control.user.core.server.command.GetEntityAttributeTypeComm
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypesCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributesCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstanceCommand;
+import com.echothree.control.user.core.server.command.GetEntityInstanceDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetEntityInstanceDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstancesCommand;
 import com.echothree.control.user.core.server.command.GetEntityTypeCommand;
 import com.echothree.control.user.core.server.command.GetEntityTypesCommand;
@@ -630,6 +632,7 @@ import com.echothree.model.control.core.server.graphql.EntityAttributeEntityAttr
 import com.echothree.model.control.core.server.graphql.EntityAttributeGroupObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeTypeObject;
+import com.echothree.model.control.core.server.graphql.EntityInstanceDescriptionObject;
 import com.echothree.model.control.core.server.graphql.EntityInstanceObject;
 import com.echothree.model.control.core.server.graphql.EntityTypeObject;
 import com.echothree.model.control.core.server.graphql.EventObject;
@@ -971,6 +974,7 @@ import com.echothree.model.data.core.common.EntityAttributeEntityAttributeGroupC
 import com.echothree.model.data.core.common.EntityAttributeGroupConstants;
 import com.echothree.model.data.core.common.EntityAttributeTypeConstants;
 import com.echothree.model.data.core.common.EntityInstanceConstants;
+import com.echothree.model.data.core.common.EntityInstanceDescriptionConstants;
 import com.echothree.model.data.core.common.EntityTypeConstants;
 import com.echothree.model.data.core.common.EventConstants;
 import com.echothree.model.data.core.common.EventTypeConstants;
@@ -990,6 +994,7 @@ import com.echothree.model.data.core.server.entity.EntityAttributeEntityAttribut
 import com.echothree.model.data.core.server.entity.EntityAttributeGroup;
 import com.echothree.model.data.core.server.entity.EntityAttributeType;
 import com.echothree.model.data.core.server.entity.EntityInstance;
+import com.echothree.model.data.core.server.entity.EntityInstanceDescription;
 import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.EventType;
 import com.echothree.model.data.core.server.entity.FontStyle;
@@ -5401,6 +5406,65 @@ public interface GraphQlQueries {
                             .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
 
                     data = new CountedObjects<>(objectLimiter, entityInstances);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("entityInstanceDescription")
+    static EntityInstanceDescriptionObject entityInstanceDescription(final DataFetchingEnvironment env,
+            @GraphQLName("id") @GraphQLID @GraphQLNonNull final String id,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        EntityInstanceDescription entityInstanceDescription;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetEntityInstanceDescriptionForm();
+
+            commandForm.setUuid(id);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            entityInstanceDescription = CDI.current().select(GetEntityInstanceDescriptionCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return entityInstanceDescription == null ? null : new EntityInstanceDescriptionObject(entityInstanceDescription);
+    }
+
+    @GraphQLField
+    @GraphQLName("entityInstanceDescriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<EntityInstanceDescriptionObject> entityInstanceDescriptions(final DataFetchingEnvironment env,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("languageIsoName") final String languageIsoName) {
+        CountingPaginatedData<EntityInstanceDescriptionObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetEntityInstanceDescriptionsForm();
+            var command = CDI.current().select(GetEntityInstanceDescriptionsCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setUuid(id);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, EntityInstanceDescriptionConstants.COMPONENT_VENDOR_NAME,
+                        EntityInstanceDescriptionConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var entityInstanceDescriptions = command.getEntitiesForGraphQl(userVisitPK, commandForm).stream()
+                            .map(EntityInstanceDescriptionObject::new)
+                            .toList();
+
+                    data = new CountedObjects<>(objectLimiter, entityInstanceDescriptions);
                 }
             }
         } catch (NamingException ex) {

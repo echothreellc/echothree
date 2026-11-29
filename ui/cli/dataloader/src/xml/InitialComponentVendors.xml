@@ -94,6 +94,9 @@
             <entityType entityTypeName="CommandMessageTranslation" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Command Message Translation" />
             </entityType>
+            <entityType entityTypeName="EntityInstanceDescription" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeDescription languageIsoName="en" description="Entity Instance Description" />
+            </entityType>
             <entityType entityTypeName="EntityAliasType" keepAllHistory="false" isExtensible="true" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Entity Alias Type" />
             </entityType>

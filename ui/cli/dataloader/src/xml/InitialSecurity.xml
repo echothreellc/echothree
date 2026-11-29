@@ -5902,6 +5902,9 @@
             <securityRole securityRoleName="Review" isDefault="false" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Entity Type Review" />
             </securityRole>
+            <securityRole securityRoleName="Description" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Entity Instance Description" />
+            </securityRole>
         </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="EntityAliasType" parentSecurityRoleGroupName="CoreComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Entity Alias Type" />
@@ -10092,6 +10095,7 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityInstance" securityRoleName="Remove" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityInstance" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityInstance" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="EntityInstance" securityRoleName="Description" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityAliasType" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityAliasType" securityRoleName="Edit" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityAliasType" securityRoleName="Delete" />
