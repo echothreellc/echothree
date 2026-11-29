@@ -30,6 +30,8 @@ import com.echothree.control.user.core.server.command.GetEntityAttributeTypeComm
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypesCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributesCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstanceCommand;
+import com.echothree.control.user.core.server.command.GetEntityInstanceDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetEntityInstanceDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstancesCommand;
 import com.echothree.control.user.core.server.command.GetEntityIntegerRangeCommand;
 import com.echothree.control.user.core.server.command.GetEntityIntegerRangesCommand;
@@ -72,6 +74,14 @@ public interface CoreSecurityUtils {
 
     static boolean getHasEntityInstancesAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityInstancesCommand.class);
+    }
+
+    static boolean getHasEntityInstanceDescriptionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityInstanceDescriptionCommand.class);
+    }
+
+    static boolean getHasEntityInstanceDescriptionsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityInstanceDescriptionsCommand.class);
     }
 
     static boolean getHasAppearanceAccess(final DataFetchingEnvironment env) {

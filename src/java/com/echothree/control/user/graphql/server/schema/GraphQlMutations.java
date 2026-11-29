@@ -5541,6 +5541,102 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createEntityInstanceDescription(final DataFetchingEnvironment env,
+            @GraphQLName("id") @GraphQLID @GraphQLNonNull final String id,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") @GraphQLNonNull final String description) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateEntityInstanceDescriptionForm();
+
+            commandForm.setUuid(id);
+            commandForm.setLanguageIsoName(languageIsoName);
+            commandForm.setDescription(description);
+
+            mutationResultObject.setCommandResult(coreService.createEntityInstanceDescription(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editEntityInstanceDescription(final DataFetchingEnvironment env,
+            @GraphQLName("id") @GraphQLID @GraphQLNonNull final String id,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getEntityInstanceDescriptionSpec();
+
+            spec.setUuid(id);
+            spec.setLanguageIsoName(languageIsoName);
+
+            var commandForm = coreService.getEditEntityInstanceDescriptionForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editEntityInstanceDescription(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var edit = commandResult.getExecutionResult().getResult().getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = coreService.editEntityInstanceDescription(userVisitPK, commandForm);
+
+                if(commandResult.hasValidationErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editEntityInstanceDescription(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteEntityInstanceDescription(final DataFetchingEnvironment env,
+            @GraphQLName("id") @GraphQLID @GraphQLNonNull final String id,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteEntityInstanceDescriptionForm();
+
+            commandForm.setUuid(id);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            mutationResultObject.setCommandResult(coreService.deleteEntityInstanceDescription(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultObject sendEvent(final DataFetchingEnvironment env,
             @GraphQLName("id") @GraphQLNonNull @GraphQLID final String id,
             @GraphQLName("eventTypeName") @GraphQLNonNull final String eventTypeName) {
