@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 
 public class DatabaseDefinitionParserTest {
 
@@ -40,6 +41,14 @@ public class DatabaseDefinitionParserTest {
                 () -> new DatabaseDefinitionParser(new Databases()).parse("/EmptyPrimaryKeyDatabase.xml"));
 
         assertTrue(exception.getMessage().contains("index (no name available) in table Widgets has no columns"));
+    }
+
+    @Test
+    public void rejectsAnAttributeMissingFromTheDtd() {
+        var exception = assertThrows(SAXParseException.class,
+                () -> new DatabaseDefinitionParser(new Databases()).parse("/UndeclaredAttributeDatabase.xml"));
+
+        assertTrue(exception.getMessage().contains("unexpectedAttribute"));
     }
 
     @Test

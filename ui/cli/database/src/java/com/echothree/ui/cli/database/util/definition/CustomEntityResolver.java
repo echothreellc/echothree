@@ -17,13 +17,25 @@
 package com.echothree.ui.cli.database.util.definition;
 
 import java.io.IOException;
-import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xml.sax.ext.EntityResolver2;
 
-public class CustomEntityResolver implements EntityResolver {
+public class CustomEntityResolver implements EntityResolver2 {
 
     private static final String DATABASE_DEFINITION_DTD = "/DatabaseDefinition.dtd";
+
+    @Override
+    public InputSource getExternalSubset(String name, String baseURI) {
+        return null;
+    }
+
+    @Override
+    public InputSource resolveEntity(String name, String publicId, String baseURI, String systemId)
+            throws IOException, SAXException {
+        // Use the literal system ID so XML resources in other directories can reference the bundled DTD.
+        return resolveEntity(publicId, systemId);
+    }
 
     @Override
     public InputSource resolveEntity(String publicId, String systemId)
