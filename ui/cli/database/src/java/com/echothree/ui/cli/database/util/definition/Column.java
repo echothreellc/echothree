@@ -30,7 +30,6 @@ public class Column {
     boolean hasMaxLength;
     long maxLength;
     boolean hasTotalDigits;
-    String defaultValue;
     String sequenceSource;
     boolean nullAllowed;
     String description;
@@ -53,7 +52,7 @@ public class Column {
     String dbColumnName = null;
     
     /** Creates a new instance of Column */
-    public Column(Table table, String name, String type, String maxLength, String defaultValue, String sequenceSource, boolean nullAllowed, String description,
+    public Column(Table table, String name, String type, String maxLength, String sequenceSource, boolean nullAllowed, String description,
             String destinationTable, String destinationColumn, String onParentDelete)
             throws Exception {
         this.table = table;
@@ -64,7 +63,6 @@ public class Column {
         } else {
             hasMaxLength = false;
         }
-        this.defaultValue = defaultValue;
         this.sequenceSource = sequenceSource;
         this.nullAllowed = nullAllowed;
         this.description = description;
@@ -335,10 +333,6 @@ public class Column {
     
     public boolean hasTotalDigits() {
         return hasTotalDigits;
-    }
-    
-    public String getDefaultValue() {
-        return defaultValue;
     }
     
     public Column getSequenceSource() throws Exception {
