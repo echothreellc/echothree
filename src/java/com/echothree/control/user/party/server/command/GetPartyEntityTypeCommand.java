@@ -18,15 +18,13 @@ package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.form.GetPartyEntityTypeForm;
 import com.echothree.control.user.party.common.result.PartyResultFactory;
-import com.echothree.model.control.core.server.logic.EntityTypeLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
-import com.echothree.model.control.party.server.logic.PartyLogic;
+import com.echothree.model.control.party.server.logic.PartyEntityTypeLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.party.server.entity.PartyEntityType;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSingleEntityCommand;
@@ -63,10 +61,7 @@ public class GetPartyEntityTypeCommand
     PartyEntityTypeControl partyEntityTypeControl;
 
     @Inject
-    EntityTypeLogic entityTypeLogic;
-
-    @Inject
-    PartyLogic partyLogic;
+    PartyEntityTypeLogic partyEntityTypeLogic;
 
     /** Creates a new instance of GetPartyEntityTypeCommand */
     public GetPartyEntityTypeCommand() {
@@ -75,29 +70,14 @@ public class GetPartyEntityTypeCommand
 
     @Override
     protected PartyEntityType getEntity() {
-        PartyEntityType partyEntityType = null;
         var partyName = form.getPartyName();
-        var party = partyName == null ? getParty() : partyLogic.getPartyByName(this, partyName);
+        var componentVendorName = form.getComponentVendorName();
+        var entityTypeName = form.getEntityTypeName();
 
-        if(!hasExecutionErrors()) {
-            var componentVendorName = form.getComponentVendorName();
-            var entityTypeName = form.getEntityTypeName();
-            var entityType = entityTypeLogic.getEntityTypeByName(this, componentVendorName, entityTypeName);
-
-            if(!hasExecutionErrors()) {
-                partyEntityType = partyEntityTypeControl.getPartyEntityType(party, entityType);
-
-                if(partyEntityType == null) {
-                    if(partyName == null) {
-                        partyEntityType = partyEntityTypeControl.createPartyEntityType(party, entityType, true, true, getPartyPK());
-                    } else {
-                        addExecutionError(ExecutionErrors.UnknownPartyEntityType.name(), partyName, componentVendorName, entityTypeName);
-                    }
-                }
-            }
-        }
-
-        return partyEntityType;
+        return partyName == null
+                ? partyEntityTypeLogic.getOrCreateDefaultPartyEntityType(this, getParty(), componentVendorName,
+                        entityTypeName, getPartyPK())
+                : partyEntityTypeLogic.getPartyEntityTypeByName(this, null, partyName, componentVendorName, entityTypeName);
     }
 
     @Override

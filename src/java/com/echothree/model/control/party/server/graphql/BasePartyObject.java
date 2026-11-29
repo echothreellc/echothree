@@ -40,6 +40,7 @@ import com.echothree.model.control.inventory.server.graphql.InventorySecurityUti
 import com.echothree.model.control.inventory.server.graphql.PartyBucketObject;
 import com.echothree.model.control.inventory.server.graphql.PartyInventoryCostingMethodObject;
 import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
 import com.echothree.model.control.subscription.server.control.SubscriptionControl;
 import com.echothree.model.control.subscription.server.graphql.SubscriptionObject;
 import com.echothree.model.control.subscription.server.graphql.SubscriptionSecurityUtils;
@@ -48,6 +49,7 @@ import com.echothree.model.data.contact.common.PartyContactMechanismConstants;
 import com.echothree.model.data.contactlist.common.PartyContactListConstants;
 import com.echothree.model.data.inventory.common.PartyBucketConstants;
 import com.echothree.model.data.party.common.PartyAliasConstants;
+import com.echothree.model.data.party.common.PartyEntityTypeConstants;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.model.data.party.server.entity.PartyDetail;
 import com.echothree.model.data.subscription.common.SubscriptionConstants;
@@ -286,6 +288,33 @@ public abstract class BasePartyObject
         } else {
             return Connections.emptyConnection();
         }
+    }
+
+    @GraphQLField
+    @GraphQLDescription("entity type preferences for this party")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyEntityTypeObject> getPartyEntityTypes(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyEntityTypeObject> data;
+
+        if(PartySecurityUtils.getHasPartyEntityTypesAccess(env)) {
+            var partyEntityTypeControl = Session.getModelController(PartyEntityTypeControl.class);
+            var totalCount = partyEntityTypeControl.countPartyEntityTypesByParty(party);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyEntityTypeConstants.COMPONENT_VENDOR_NAME,
+                    PartyEntityTypeConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var entities = partyEntityTypeControl.getPartyEntityTypesByParty(party);
+                var partyEntityTypes = entities.stream()
+                        .map(PartyEntityTypeObject::new)
+                        .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                data = new CountedObjects<>(objectLimiter, partyEntityTypes);
+            }
+        } else {
+            data = Connections.emptyConnection();
+        }
+
+        return data;
     }
 
 }

@@ -23,15 +23,12 @@ import com.echothree.control.user.party.common.result.EditPartyEntityTypeResult;
 import com.echothree.control.user.party.common.result.PartyResultFactory;
 import com.echothree.control.user.party.common.spec.PartyEntityTypeSpec;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
+import com.echothree.model.control.party.server.logic.PartyEntityTypeLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.model.data.party.server.entity.PartyEntityType;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseEditCommand;
@@ -71,19 +68,18 @@ public class EditPartyEntityTypeCommand
     }
 
     @Inject
-    PartyControl partyControl;
-
-    @Inject
     PartyEntityTypeControl partyEntityTypeControl;
 
-    
+    @Inject
+    PartyEntityTypeLogic partyEntityTypeLogic;
+
     /** Creates a new instance of EditPartyEntityTypeCommand */
     public EditPartyEntityTypeCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
     }
     
     @Override
-   public EditPartyEntityTypeResult getResult() {
+    public EditPartyEntityTypeResult getResult() {
         return PartyResultFactory.getEditPartyEntityTypeResult();
     }
 
@@ -94,39 +90,10 @@ public class EditPartyEntityTypeCommand
 
     @Override
     public PartyEntityType getEntity(EditPartyEntityTypeResult result) {
-        PartyEntityType partyEntityType = null;
         var partyName = spec.getPartyName();
-        var party = partyName == null ? getParty() : partyControl.getPartyByName(partyName);
 
-        if(party != null) {
-            var componentVendorName = spec.getComponentVendorName();
-            var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
-
-            if(componentVendor != null) {
-                var entityTypeName = spec.getEntityTypeName();
-                var entityType = entityTypeControl.getEntityTypeByName(componentVendor, entityTypeName);
-
-                if(entityType != null) {
-                    if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                        partyEntityType = partyEntityTypeControl.getPartyEntityType(party, entityType);
-                    } else { // EditMode.UPDATE
-                        partyEntityType = partyEntityTypeControl.getPartyEntityTypeForUpdate(party, entityType);
-                    }
-
-                    if(partyEntityType == null) {
-                        addExecutionError(ExecutionErrors.UnknownPartyEntityType.name(), partyName, componentVendorName, entityTypeName);
-                    }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownEntityTypeName.name(), componentVendorName, entityTypeName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownPartyName.name(), partyName);
-        }
-
-        return partyEntityType;
+        return partyEntityTypeLogic.getPartyEntityTypeByName(this, partyName == null ? getParty() : null,
+                partyName, spec.getComponentVendorName(), spec.getEntityTypeName(), editModeToEntityPermission(editMode));
     }
 
     @Override
@@ -152,7 +119,7 @@ public class EditPartyEntityTypeCommand
         partyEntityTypeValue.setConfirmDelete(Boolean.valueOf(edit.getConfirmDelete()));
         partyEntityTypeValue.setConfirmRemove(Boolean.valueOf(edit.getConfirmRemove()));
 
-        partyEntityTypeControl.updatePartyEntityTypeFromValue(partyEntityTypeValue, getPartyPK());
+        partyEntityTypeLogic.updatePartyEntityTypeFromValue(partyEntityTypeValue, getPartyPK());
     }
     
 }
