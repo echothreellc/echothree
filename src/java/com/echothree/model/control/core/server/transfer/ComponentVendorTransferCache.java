@@ -16,6 +16,7 @@
 
 package com.echothree.model.control.core.server.transfer;
 
+import com.echothree.model.control.core.common.CoreOptions;
 import com.echothree.model.control.core.common.CoreProperties;
 import com.echothree.model.control.core.common.transfer.ComponentVendorTransfer;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
@@ -35,6 +36,11 @@ public class ComponentVendorTransferCache
     /** Creates a new instance of ComponentVendorTransferCache */
     protected ComponentVendorTransferCache() {
         super();
+
+        var options = session.getOptions();
+        if(options != null) {
+            setIncludeUuid(options.contains(CoreOptions.ComponentVendorIncludeUuid));
+        }
 
         transferProperties = session.getTransferProperties();
         if(transferProperties != null) {

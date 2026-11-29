@@ -17,11 +17,11 @@
 package com.echothree.control.user.core.common.form;
 
 import com.echothree.control.user.core.common.edit.ComponentVendorEdit;
-import com.echothree.control.user.core.common.spec.ComponentVendorSpec;
+import com.echothree.control.user.core.common.spec.ComponentVendorUniversalSpec;
 import com.echothree.util.common.form.BaseEditForm;
 
 public interface EditComponentVendorForm
-        extends BaseEditForm<ComponentVendorSpec, ComponentVendorEdit> {
+        extends BaseEditForm<ComponentVendorUniversalSpec, ComponentVendorEdit> {
     
     // Nothing additional beyond BaseEditForm
     

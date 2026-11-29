@@ -19,11 +19,14 @@ package com.echothree.model.control.core.server.logic;
 import com.echothree.control.user.core.common.spec.ComponentVendorUniversalSpec;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.control.core.common.exception.DuplicateComponentVendorNameException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
+import com.echothree.model.control.core.common.exception.ProtectedComponentVendorException;
 import com.echothree.model.control.core.common.exception.UnknownComponentVendorNameException;
 import com.echothree.model.control.core.server.control.ComponentControl;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.util.common.message.ExecutionErrors;
+import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
 import com.echothree.util.server.persistence.EntityPermission;
@@ -42,6 +45,20 @@ public class ComponentVendorLogic
 
     protected ComponentVendorLogic() {
         super();
+    }
+
+    public ComponentVendor createComponentVendor(final ExecutionErrorAccumulator eea, final String componentVendorName,
+            final String description, final BasePK createdBy) {
+        var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
+
+        if(componentVendor == null) {
+            componentVendor = componentControl.createComponentVendor(componentVendorName, description, createdBy);
+        } else {
+            handleExecutionError(DuplicateComponentVendorNameException.class, eea, ExecutionErrors.DuplicateComponentVendorName.name(),
+                    componentVendorName);
+        }
+
+        return componentVendor;
     }
 
     public ComponentVendor getComponentVendorByName(final ExecutionErrorAccumulator eea, final String componentVendorName,
@@ -97,6 +114,44 @@ public class ComponentVendorLogic
     public ComponentVendor getComponentVendorByUniversalSpecForUpdate(final ExecutionErrorAccumulator eea,
             final ComponentVendorUniversalSpec universalSpec) {
         return getComponentVendorByUniversalSpec(eea, universalSpec, EntityPermission.READ_WRITE);
+    }
+
+    public boolean checkComponentVendorCanBeModified(final ExecutionErrorAccumulator eea, final ComponentVendor componentVendor) {
+        var componentVendorName = componentVendor.getLastDetail().getComponentVendorName();
+        var canBeModified = !ComponentVendors.ECHO_THREE.name().equals(componentVendorName);
+
+        if(!canBeModified) {
+            handleExecutionError(ProtectedComponentVendorException.class, eea, ExecutionErrors.ProtectedComponentVendor.name(),
+                    componentVendorName);
+        }
+
+        return canBeModified;
+    }
+
+    public void validateComponentVendorUpdate(final ExecutionErrorAccumulator eea, final ComponentVendor componentVendor,
+            final String componentVendorName) {
+        var duplicateComponentVendor = componentControl.getComponentVendorByName(componentVendorName);
+
+        if(duplicateComponentVendor != null && !componentVendor.equals(duplicateComponentVendor)) {
+            handleExecutionError(DuplicateComponentVendorNameException.class, eea, ExecutionErrors.DuplicateComponentVendorName.name(),
+                    componentVendorName);
+        }
+    }
+
+    public void updateComponentVendor(final ComponentVendor componentVendor, final String componentVendorName,
+            final String description, final BasePK updatedBy) {
+        var componentVendorDetailValue = componentControl.getComponentVendorDetailValueForUpdate(componentVendor);
+
+        componentVendorDetailValue.setComponentVendorName(componentVendorName);
+        componentVendorDetailValue.setDescription(description);
+
+        componentControl.updateComponentVendorFromValue(componentVendorDetailValue, updatedBy);
+    }
+
+    public void deleteComponentVendor(final ExecutionErrorAccumulator eea, final ComponentVendor componentVendor, final BasePK deletedBy) {
+        if(checkComponentVendorCanBeModified(eea, componentVendor)) {
+            componentControl.deleteComponentVendor(componentVendor, deletedBy);
+        }
     }
 
 }

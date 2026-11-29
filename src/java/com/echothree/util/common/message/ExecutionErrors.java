@@ -2507,5 +2507,6 @@ public enum ExecutionErrors {
     MissingRequiredLinkTypeDescription,
     CannotDeleteLinkCardinalityInUse,
     CannotDeleteLinkDirectionalityInUse,
+    ProtectedComponentVendor,
 
 }

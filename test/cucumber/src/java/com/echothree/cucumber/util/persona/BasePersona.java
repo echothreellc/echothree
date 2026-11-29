@@ -94,7 +94,7 @@ import com.echothree.control.user.core.common.form.DeleteLinkDirectionalityForm;
 import com.echothree.control.user.core.common.form.DeleteLinkTypeForm;
 import com.echothree.control.user.core.common.form.RemoveEntityInstanceForm;
 import com.echothree.control.user.core.common.form.SendEventForm;
-import com.echothree.control.user.core.common.spec.ComponentVendorSpec;
+import com.echothree.control.user.core.common.spec.ComponentVendorUniversalSpec;
 import com.echothree.control.user.core.common.spec.EntityAliasSpec;
 import com.echothree.control.user.core.common.spec.EntityAliasTypeUniversalSpec;
 import com.echothree.control.user.core.common.spec.EntityAttributeEntityAttributeGroupSpec;
@@ -459,7 +459,7 @@ public class BasePersona {
 
     public CreateComponentVendorForm createComponentVendorForm;
     public DeleteComponentVendorForm deleteComponentVendorForm;
-    public ComponentVendorSpec componentVendorSpec;
+    public ComponentVendorUniversalSpec componentVendorSpec;
     public ComponentVendorEdit componentVendorEdit;
 
     public CreateEntityTypeForm createEntityTypeForm;
