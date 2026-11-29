@@ -49,7 +49,7 @@ public class CreatePartyEntityTypeCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null),
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null),
                 new FieldDefinition("ConfirmDelete", FieldType.BOOLEAN, true, null, null),
@@ -67,7 +67,9 @@ public class CreatePartyEntityTypeCommand
     
     @Override
     protected BaseResult execute() {
-        partyEntityTypeLogic.createPartyEntityType(this, form.getPartyName(), form.getComponentVendorName(),
+        var partyName = form.getPartyName();
+
+        partyEntityTypeLogic.createPartyEntityType(this, partyName == null ? getParty() : null, partyName, form.getComponentVendorName(),
                 form.getEntityTypeName(), Boolean.parseBoolean(form.getConfirmDelete()),
                 Boolean.parseBoolean(form.getConfirmRemove()), getPartyPK());
 
