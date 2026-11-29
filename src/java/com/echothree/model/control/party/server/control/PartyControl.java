@@ -366,6 +366,9 @@ public class PartyControl
     protected PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
+    protected PartyEntityTypeControl partyEntityTypeControl;
+
+    @Inject
     protected PartyPaymentMethodControl partyPaymentMethodControl;
 
     @Inject
@@ -2296,6 +2299,7 @@ public class PartyControl
         
         // TODO: Doesn't clean up all relationships
         partyApplicationEditorUseControl.deletePartyApplicationEditorUsesByParty(party, deletedBy);
+        partyEntityTypeControl.deletePartyEntityTypesByParty(party, deletedBy);
         contactListControl.deletePartyContactListsByParty(party, deletedBy);
         documentControl.deletePartyDocumentsByParty(party, deletedBy);
         inventoryLocationControl.deleteInventoryLocationsByOwnerParty(party, deletedBy);

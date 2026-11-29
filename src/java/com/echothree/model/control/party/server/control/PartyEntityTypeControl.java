@@ -128,51 +128,65 @@ public class PartyEntityTypeControl
         return getPartyEntityTypeValue(getPartyEntityTypeForUpdate(party, entityType));
     }
 
-    private List<PartyEntityType> getPartyEntityTypesByParty(Party party, EntityPermission entityPermission) {
+    private List<PartyEntityType> getPartyEntityTypesByParty(final Party party, final EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(PartyEntityTypes.fields())
+                .from(PartyEntityTypes);
+        var activeForParty = PartyEntityTypes.PARTY.eq(party.getPrimaryKey())
+                .and(PartyEntityTypes.THRU_TIME.eq(Session.MAX_TIME));
+
         var query = switch(entityPermission) {
-            case READ_ONLY -> session.applyLimit(session.getDslContext()
-                    .select(PartyEntityTypes.fields())
-                    .from(PartyEntityTypes)
+            case READ_ONLY -> session.applyLimit(baseQuery
                     .join(EntityTypes).onKey(PARTY_ENTITY_TYPES_ENTITY_TYPE_FK)
                     .join(EntityTypeDetails).onKey(ENTITY_TYPES_LAST_DETAIL_FK)
                     .join(ComponentVendors).onKey(ENTITY_TYPE_DETAILS_COMPONENT_VENDOR_FK)
                     .join(ComponentVendorDetails).onKey(COMPONENT_VENDORS_LAST_DETAIL_FK)
-                    .where(PartyEntityTypes.PARTY.eq(party.getPrimaryKey()),
-                            PartyEntityTypes.THRU_TIME.eq(Session.MAX_TIME))
+                    .where(activeForParty)
                     .orderBy(EntityTypeDetails.SORT_ORDER, EntityTypeDetails.ENTITY_TYPE_NAME, ComponentVendorDetails.COMPONENT_VENDOR_NAME),
                     PartyEntityTypeFactory.class);
-            case READ_WRITE -> session.getDslContext()
-                    .select(PartyEntityTypes.fields())
-                    .from(PartyEntityTypes)
-                    .where(PartyEntityTypes.PARTY.eq(party.getPrimaryKey()),
-                            PartyEntityTypes.THRU_TIME.eq(Session.MAX_TIME))
+            case READ_WRITE -> baseQuery
+                    .where(activeForParty)
                     .forUpdate();
         };
 
         return partyEntityTypeFactory.getEntitiesFromQuery(entityPermission, query);
     }
 
-    public List<PartyEntityType> getPartyEntityTypesByParty(Party party) {
+    public List<PartyEntityType> getPartyEntityTypesByParty(final Party party) {
         return getPartyEntityTypesByParty(party, EntityPermission.READ_ONLY);
     }
 
-    public List<PartyEntityType> getPartyEntityTypesByPartyForUpdate(Party party) {
+    public List<PartyEntityType> getPartyEntityTypesByPartyForUpdate(final Party party) {
         return getPartyEntityTypesByParty(party, EntityPermission.READ_WRITE);
     }
 
-    public List<PartyEntityType> getPartyEntityTypesByEntityType(final EntityType entityType) {
+    private List<PartyEntityType> getPartyEntityTypesByEntityType(final EntityType entityType, final EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(PartyEntityTypes.fields())
-                .from(PartyEntityTypes)
-                .join(Parties).onKey(PARTY_ENTITY_TYPES_PARTY_FK)
-                .join(PartyDetails).onKey(PARTIES_LAST_DETAIL_FK)
-                .where(PartyEntityTypes.ENTITY_TYPE.eq(entityType.getPrimaryKey()),
-                        PartyEntityTypes.THRU_TIME.eq(Session.MAX_TIME))
-                .orderBy(PartyDetails.PARTY_NAME);
+                .from(PartyEntityTypes);
+        var activeForEntityType = PartyEntityTypes.ENTITY_TYPE.eq(entityType.getPrimaryKey())
+                .and(PartyEntityTypes.THRU_TIME.eq(Session.MAX_TIME));
 
-        var query = session.applyLimit(baseQuery, PartyEntityTypeFactory.class);
+        var query = switch(entityPermission) {
+            case READ_ONLY -> session.applyLimit(baseQuery
+                    .join(Parties).onKey(PARTY_ENTITY_TYPES_PARTY_FK)
+                    .join(PartyDetails).onKey(PARTIES_LAST_DETAIL_FK)
+                    .where(activeForEntityType)
+                    .orderBy(PartyDetails.PARTY_NAME), PartyEntityTypeFactory.class);
+            case READ_WRITE -> baseQuery
+                    .where(activeForEntityType)
+                    .forUpdate();
+        };
 
-        return partyEntityTypeFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+        return partyEntityTypeFactory.getEntitiesFromQuery(entityPermission, query);
+    }
+
+    public List<PartyEntityType> getPartyEntityTypesByEntityType(final EntityType entityType) {
+        return getPartyEntityTypesByEntityType(entityType, EntityPermission.READ_ONLY);
+    }
+
+    public List<PartyEntityType> getPartyEntityTypesByEntityTypeForUpdate(final EntityType entityType) {
+        return getPartyEntityTypesByEntityType(entityType, EntityPermission.READ_WRITE);
     }
 
     public PartyEntityTypeTransfer getPartyEntityTypeTransfer(UserVisit userVisit, PartyEntityType partyEntityType) {
@@ -220,6 +234,12 @@ public class PartyEntityTypeControl
 
     public void deletePartyEntityTypesByParty(Party party, BasePK deletedBy) {
         getPartyEntityTypesByPartyForUpdate(party).forEach((partyEntityType) ->
+                deletePartyEntityType(partyEntityType, deletedBy)
+        );
+    }
+
+    public void deletePartyEntityTypesByEntityType(final EntityType entityType, final BasePK deletedBy) {
+        getPartyEntityTypesByEntityTypeForUpdate(entityType).forEach((partyEntityType) ->
                 deletePartyEntityType(partyEntityType, deletedBy)
         );
     }

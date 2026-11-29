@@ -28,6 +28,7 @@ import com.echothree.model.control.core.server.transfer.EntityTypeDescriptionTra
 import com.echothree.model.control.core.server.transfer.EntityTypeTransferCache;
 import com.echothree.model.control.index.server.control.IndexControl;
 import com.echothree.model.control.message.server.control.MessageControl;
+import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
 import com.echothree.model.control.rating.server.control.RatingControl;
 import com.echothree.model.control.search.common.SearchOptions;
 import com.echothree.model.control.search.server.control.SearchControl;
@@ -100,6 +101,9 @@ public class EntityTypeControl
 
     @Inject
     protected MessageControl messageControl;
+
+    @Inject
+    protected PartyEntityTypeControl partyEntityTypeControl;
 
     @Inject
     protected RatingControl ratingControl;
@@ -362,6 +366,7 @@ public class EntityTypeControl
         ratingControl.deleteRatingTypesByEntityType(entityType, deletedBy);
         tagControl.deleteTagScopeEntityTypesByEntityType(entityType, deletedBy);
         workflowControl.deleteWorkflowEntityTypesByEntityType(entityType, deletedBy);
+        partyEntityTypeControl.deletePartyEntityTypesByEntityType(entityType, deletedBy);
 
         var entityTypeDetail = entityType.getLastDetailForUpdate();
         entityTypeDetail.setThruTime(session.getStartTime());
