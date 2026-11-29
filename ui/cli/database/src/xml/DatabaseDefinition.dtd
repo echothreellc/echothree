@@ -56,7 +56,7 @@
 <!ELEMENT reference EMPTY>
 <!ATTLIST reference
     sourceColumn CDATA #REQUIRED>
-<!ELEMENT table (columns?, indexes?)>
+<!ELEMENT table (columns, indexes?)>
 <!ATTLIST table
     namePlural CDATA #REQUIRED
     nameSingular CDATA #REQUIRED

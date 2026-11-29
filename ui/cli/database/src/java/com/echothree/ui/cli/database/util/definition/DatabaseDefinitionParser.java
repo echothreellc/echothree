@@ -495,10 +495,7 @@ public class DatabaseDefinitionParser
     void endElementInIndex(String localName)
             throws SAXException {
         if(localName.equals("index")) {
-            var indexColumns = currentIndex.getIndexColumns().size();
-            var isPrimaryKey = currentIndex.getType() == IndexType.PRIMARY_KEY;
-            
-            if(indexColumns == 0 && !isPrimaryKey) {
+            if(currentIndex.getIndexColumns().isEmpty()) {
                 var indexName = currentIndex.getName();
                 
                 throw new SAXException("index " + (indexName == null? "(no name available)": indexName) + " in table " + currentTable.getNamePlural() + " has no columns");

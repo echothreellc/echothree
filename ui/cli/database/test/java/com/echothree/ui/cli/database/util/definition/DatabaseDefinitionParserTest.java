@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
 
 public class DatabaseDefinitionParserTest {
 
@@ -31,6 +32,14 @@ public class DatabaseDefinitionParserTest {
         assertEquals("RegressionSchema", database.getName());
         assertEquals(2, database.getTables().size());
         assertEquals("ParentWidgetId", database.getTable("Widgets").getForeignKeys().getFirst().getName());
+    }
+
+    @Test
+    public void rejectsAPrimaryKeyWithoutColumns() {
+        var exception = assertThrows(SAXException.class,
+                () -> new DatabaseDefinitionParser(new Databases()).parse("/EmptyPrimaryKeyDatabase.xml"));
+
+        assertTrue(exception.getMessage().contains("index (no name available) in table Widgets has no columns"));
     }
 
     @Test
