@@ -32,6 +32,7 @@ import com.echothree.util.server.control.BaseCommand;
 import com.echothree.util.server.persistence.valuecache.ValueCache;
 import graphql.GraphQL;
 import graphql.Scalars;
+import graphql.schema.GraphQLCodeRegistry;
 import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLSchema;
 import java.lang.reflect.Field;
@@ -331,18 +332,23 @@ public class TransactionSessionTest {
         new Command(() -> {
             createParty(1L);
             var query = GraphQLObjectType.newObject().name("Query")
-                    .field(field -> field.name("value").type(Scalars.GraphQLString).dataFetcher(environment -> "ok"))
+                    .field(field -> field.name("value").type(Scalars.GraphQLString))
                     .build();
             var mutation = GraphQLObjectType.newObject().name("Mutation")
-                    .field(field -> field.name("nested").type(Scalars.GraphQLString).dataFetcher(environment -> {
+                    .field(field -> field.name("nested").type(Scalars.GraphQLString))
+                    .build();
+            var codeRegistry = GraphQLCodeRegistry.newCodeRegistry()
+                    .dataFetcher(query, query.getFieldDefinition("value"), environment -> "ok")
+                    .dataFetcher(mutation, mutation.getFieldDefinition("nested"), environment -> {
                         new Command(() -> {
                             createParty(2L);
                             throw new IllegalStateException("Child failure converted to a GraphQL error");
                         }).run(null);
                         return "unreachable";
-                    }))
+                    })
                     .build();
-            var graphQl = GraphQL.newGraphQL(GraphQLSchema.newSchema().query(query).mutation(mutation).build()).build();
+            var schema = GraphQLSchema.newSchema().query(query).mutation(mutation).codeRegistry(codeRegistry).build();
+            var graphQl = GraphQL.newGraphQL(schema).build();
             var response = graphQl.execute("mutation { nested }");
             assertEquals(1, response.getErrors().size(), "GraphQL must catch the child exception and return an error");
         }).run(null);
