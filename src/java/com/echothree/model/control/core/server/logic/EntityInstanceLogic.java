@@ -33,6 +33,7 @@ import com.echothree.model.control.core.server.control.EntityInstanceControl;
 import com.echothree.model.control.core.server.control.EventControl;
 import com.echothree.model.data.core.server.entity.EntityInstance;
 import com.echothree.model.data.core.server.entity.EntityType;
+import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
@@ -56,7 +57,7 @@ public class EntityInstanceLogic
     }
 
     public EntityInstance createEntityInstance(final ExecutionErrorAccumulator eea, final EntityType entityType,
-            final BasePK createdBy) {
+            final Language language, final String description, final BasePK createdBy) {
         var entityTypeDetail = entityType.getLastDetail();
         var componentVendorName = entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName();
         EntityInstance entityInstance = null;
@@ -69,6 +70,10 @@ public class EntityInstanceLogic
             var event = eventControl.sendEvent(basePK, EventTypes.CREATE, null, null, createdBy);
 
             entityInstance = event.getEntityInstance();
+
+            if(description != null) {
+                entityInstanceControl.createEntityInstanceDescription(entityInstance, language, description, createdBy);
+            }
         } else {
             handleExecutionError(InvalidComponentVendorException.class, eea, ExecutionErrors.InvalidComponentVendor.name(), componentVendorName);
         }

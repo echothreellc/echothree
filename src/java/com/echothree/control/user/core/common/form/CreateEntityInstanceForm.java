@@ -21,6 +21,7 @@ import com.echothree.control.user.core.common.spec.EntityTypeSpec;
 public interface CreateEntityInstanceForm
         extends EntityTypeSpec {
     
-    // Nothing additional beyond EntityTypeSpec
+    String getDescription();
+    void setDescription(String description);
     
 }

@@ -5473,7 +5473,8 @@ public interface GraphQlMutations {
     @GraphQLRelayMutation
     static MutationResultWithIdObject createEntityInstance(final DataFetchingEnvironment env,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
-            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName) {
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("description") final String description) {
         var mutationResultObject = new MutationResultWithIdObject();
 
         try {
@@ -5481,6 +5482,7 @@ public interface GraphQlMutations {
 
             commandForm.setComponentVendorName(componentVendorName);
             commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setDescription(description);
 
             var commandResult = CoreUtil.getHome().createEntityInstance(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);

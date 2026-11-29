@@ -36,15 +36,32 @@ import com.echothree.model.control.workeffort.server.control.WorkEffortControl;
 import com.echothree.model.data.chain.server.entity.ChainInstance;
 import com.echothree.model.data.core.common.pk.EntityInstancePK;
 import com.echothree.model.data.core.server.entity.EntityInstance;
+import com.echothree.model.data.core.server.entity.EntityInstanceDescription;
 import com.echothree.model.data.core.server.entity.EntityType;
+import com.echothree.model.data.core.server.factory.EntityInstanceDescriptionFactory;
 import com.echothree.model.data.core.server.factory.EntityInstanceFactory;
+import com.echothree.model.data.core.server.value.EntityInstanceDescriptionValue;
+import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.model.data.user.server.entity.UserVisit;
+import static com.echothree.model.jooq.server.KeyRegistry.COMPONENT_VENDORS_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.KeyRegistry.ENTITY_INSTANCE_DESCRIPTIONS_ENTITY_INSTANCE_FK;
+import static com.echothree.model.jooq.server.KeyRegistry.ENTITY_INSTANCE_DESCRIPTIONS_LANGUAGE_FK;
+import static com.echothree.model.jooq.server.KeyRegistry.ENTITY_INSTANCES_ENTITY_TYPE_FK;
+import static com.echothree.model.jooq.server.KeyRegistry.ENTITY_TYPE_DETAILS_COMPONENT_VENDOR_FK;
+import static com.echothree.model.jooq.server.KeyRegistry.ENTITY_TYPES_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.tables.core.ComponentVendorDetails.ComponentVendorDetails;
+import static com.echothree.model.jooq.server.tables.core.ComponentVendors.ComponentVendors;
+import static com.echothree.model.jooq.server.tables.core.EntityInstanceDescriptions.EntityInstanceDescriptions;
 import static com.echothree.model.jooq.server.tables.core.EntityInstances.EntityInstances;
+import static com.echothree.model.jooq.server.tables.core.EntityTypeDetails.EntityTypeDetails;
+import static com.echothree.model.jooq.server.tables.core.EntityTypes.EntityTypes;
+import static com.echothree.model.jooq.server.tables.party.Languages.Languages;
 import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.cdi.CommandScope;
 import com.echothree.util.server.control.BaseModelControl;
 import com.echothree.util.server.persistence.BaseEntity;
 import com.echothree.util.server.persistence.EntityPermission;
+import com.echothree.util.server.persistence.Session;
 import com.echothree.util.server.string.UuidUtils;
 import com.google.common.base.Splitter;
 import java.util.ArrayList;
@@ -512,6 +529,7 @@ public class EntityInstanceControl
         entityAliasControl.deleteEntityAliasesByEntityInstance(entityInstance, deletedBy);
         coreControl.deleteEntityAttributesByEntityInstance(entityInstance, deletedBy);
         appearanceControl.deleteEntityAppearancesByEntityInstance(entityInstance, deletedBy);
+        deleteEntityInstanceDescriptionsByEntityInstance(entityInstance, deletedBy);
     }
 
     public void deleteEntityInstance(EntityInstance entityInstance, BasePK deletedBy) {
@@ -536,6 +554,175 @@ public class EntityInstanceControl
 
     public void removeEntityInstanceByEntityRef(String entityRef) {
         removeEntityInstance(getEntityInstanceByEntityRefForUpdate(entityRef));
+    }
+
+    // --------------------------------------------------------------------------------
+    //   Entity Instance Descriptions
+    // --------------------------------------------------------------------------------
+
+    @Inject
+    protected EntityInstanceDescriptionFactory entityInstanceDescriptionFactory;
+
+    public EntityInstanceDescription createEntityInstanceDescription(EntityInstance entityInstance, Language language,
+            String description, BasePK createdBy) {
+        var entityInstanceDescription = entityInstanceDescriptionFactory.create(entityInstance, language, description,
+                session.getStartTime(), Session.MAX_TIME);
+
+        sendEvent(entityInstance, EventTypes.MODIFY, entityInstanceDescription.getPrimaryKey(), EventTypes.CREATE, createdBy);
+
+        return entityInstanceDescription;
+    }
+
+    public EntityInstanceDescription getEntityInstanceDescription(EntityInstance entityInstance, Language language,
+            EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(EntityInstanceDescriptions.fields())
+                .from(EntityInstanceDescriptions)
+                .where(EntityInstanceDescriptions.ENTITY_INSTANCE.eq(entityInstance.getPrimaryKey()),
+                        EntityInstanceDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        EntityInstanceDescriptions.THRU_TIME.eq(Session.MAX_TIME));
+
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return entityInstanceDescriptionFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public EntityInstanceDescription getEntityInstanceDescription(EntityInstance entityInstance, Language language) {
+        return getEntityInstanceDescription(entityInstance, language, EntityPermission.READ_ONLY);
+    }
+
+    public EntityInstanceDescription getEntityInstanceDescriptionForUpdate(EntityInstance entityInstance, Language language) {
+        return getEntityInstanceDescription(entityInstance, language, EntityPermission.READ_WRITE);
+    }
+
+    public EntityInstanceDescription getBestEntityInstanceDescription(EntityInstance entityInstance, Language language) {
+        var entityInstanceDescription = getEntityInstanceDescription(entityInstance, language);
+
+        if(entityInstanceDescription == null && !language.getIsDefault()) {
+            entityInstanceDescription = getEntityInstanceDescription(entityInstance, partyControl.getDefaultLanguage());
+        }
+
+        return entityInstanceDescription;
+    }
+
+    private List<EntityInstanceDescription> getEntityInstanceDescriptionsByEntityInstance(EntityInstance entityInstance,
+            EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(EntityInstanceDescriptions.fields())
+                .from(EntityInstanceDescriptions);
+        var currentDescriptions = EntityInstanceDescriptions.ENTITY_INSTANCE.eq(entityInstance.getPrimaryKey())
+                .and(EntityInstanceDescriptions.THRU_TIME.eq(Session.MAX_TIME));
+
+        var query = switch(entityPermission) {
+            case READ_ONLY -> session.applyLimit(baseQuery
+                    .join(Languages).onKey(ENTITY_INSTANCE_DESCRIPTIONS_LANGUAGE_FK)
+                    .where(currentDescriptions)
+                    .orderBy(Languages.SORT_ORDER, Languages.LANGUAGE_ISO_NAME), EntityInstanceDescriptionFactory.class);
+            case READ_WRITE -> baseQuery
+                    .where(currentDescriptions)
+                    .forUpdate();
+        };
+
+        return entityInstanceDescriptionFactory.getEntitiesFromQuery(entityPermission, query);
+    }
+
+    public List<EntityInstanceDescription> getEntityInstanceDescriptionsByEntityInstance(EntityInstance entityInstance) {
+        return getEntityInstanceDescriptionsByEntityInstance(entityInstance, EntityPermission.READ_ONLY);
+    }
+
+    public List<EntityInstanceDescription> getEntityInstanceDescriptionsByEntityInstanceForUpdate(EntityInstance entityInstance) {
+        return getEntityInstanceDescriptionsByEntityInstance(entityInstance, EntityPermission.READ_WRITE);
+    }
+
+    public long countEntityInstanceDescriptionsByEntityInstance(EntityInstance entityInstance) {
+        return session.getDslContext()
+                .selectCount()
+                .from(EntityInstanceDescriptions)
+                .where(EntityInstanceDescriptions.ENTITY_INSTANCE.eq(entityInstance.getPrimaryKey()),
+                        EntityInstanceDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    private List<EntityInstanceDescription> getEntityInstanceDescriptionsByLanguage(Language language,
+            EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(EntityInstanceDescriptions.fields())
+                .from(EntityInstanceDescriptions);
+        var currentDescriptions = EntityInstanceDescriptions.LANGUAGE.eq(language.getPrimaryKey())
+                .and(EntityInstanceDescriptions.THRU_TIME.eq(Session.MAX_TIME));
+
+        var query = switch(entityPermission) {
+            case READ_ONLY -> session.applyLimit(baseQuery
+                    .join(EntityInstances).onKey(ENTITY_INSTANCE_DESCRIPTIONS_ENTITY_INSTANCE_FK)
+                    .join(EntityTypes).onKey(ENTITY_INSTANCES_ENTITY_TYPE_FK)
+                    .join(EntityTypeDetails).onKey(ENTITY_TYPES_LAST_DETAIL_FK)
+                    .join(ComponentVendors).onKey(ENTITY_TYPE_DETAILS_COMPONENT_VENDOR_FK)
+                    .join(ComponentVendorDetails).onKey(COMPONENT_VENDORS_LAST_DETAIL_FK)
+                    .where(currentDescriptions)
+                    .orderBy(ComponentVendorDetails.COMPONENT_VENDOR_NAME, EntityTypeDetails.SORT_ORDER,
+                            EntityTypeDetails.ENTITY_TYPE_NAME, EntityInstances.ENTITY_UNIQUE), EntityInstanceDescriptionFactory.class);
+            case READ_WRITE -> baseQuery
+                    .where(currentDescriptions)
+                    .forUpdate();
+        };
+
+        return entityInstanceDescriptionFactory.getEntitiesFromQuery(entityPermission, query);
+    }
+
+    public List<EntityInstanceDescription> getEntityInstanceDescriptionsByLanguage(Language language) {
+        return getEntityInstanceDescriptionsByLanguage(language, EntityPermission.READ_ONLY);
+    }
+
+    public List<EntityInstanceDescription> getEntityInstanceDescriptionsByLanguageForUpdate(Language language) {
+        return getEntityInstanceDescriptionsByLanguage(language, EntityPermission.READ_WRITE);
+    }
+
+    public long countEntityInstanceDescriptionsByLanguage(Language language) {
+        return session.getDslContext()
+                .selectCount()
+                .from(EntityInstanceDescriptions)
+                .where(EntityInstanceDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        EntityInstanceDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public void updateEntityInstanceDescriptionFromValue(EntityInstanceDescriptionValue entityInstanceDescriptionValue,
+            BasePK updatedBy) {
+        if(entityInstanceDescriptionValue.hasBeenModified()) {
+            var entityInstanceDescription = entityInstanceDescriptionFactory.getEntityFromPK(EntityPermission.READ_WRITE,
+                    entityInstanceDescriptionValue.getPrimaryKey());
+            var entityInstance = entityInstanceDescription.getEntityInstance();
+
+            entityInstanceDescription.setThruTime(session.getStartTime());
+            entityInstanceDescription.store();
+
+            var updatedDescription = entityInstanceDescriptionFactory.create(entityInstance, entityInstanceDescription.getLanguage(),
+                    entityInstanceDescriptionValue.getDescription(), session.getStartTime(), Session.MAX_TIME);
+
+            sendEvent(entityInstance, EventTypes.MODIFY, updatedDescription.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
+        }
+    }
+
+    public void deleteEntityInstanceDescription(EntityInstanceDescription entityInstanceDescription, BasePK deletedBy) {
+        entityInstanceDescription.setThruTime(session.getStartTime());
+
+        sendEvent(entityInstanceDescription.getEntityInstance(), EventTypes.MODIFY, entityInstanceDescription.getPrimaryKey(),
+                EventTypes.DELETE, deletedBy);
+    }
+
+    public void deleteEntityInstanceDescriptionsByEntityInstance(EntityInstance entityInstance, BasePK deletedBy) {
+        getEntityInstanceDescriptionsByEntityInstanceForUpdate(entityInstance).forEach(
+                entityInstanceDescription -> deleteEntityInstanceDescription(entityInstanceDescription, deletedBy));
+    }
+
+    public void deleteEntityInstanceDescriptionsByLanguage(Language language, BasePK deletedBy) {
+        getEntityInstanceDescriptionsByLanguageForUpdate(language).forEach(
+                entityInstanceDescription -> deleteEntityInstanceDescription(entityInstanceDescription, deletedBy));
     }
 
 }
