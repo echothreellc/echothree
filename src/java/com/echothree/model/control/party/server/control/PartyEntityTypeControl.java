@@ -29,11 +29,15 @@ import com.echothree.model.data.user.server.entity.UserVisit;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VENDORS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_TYPES_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_TYPE_DETAILS_COMPONENT_VENDOR_FK;
+import static com.echothree.model.jooq.server.keys.party.PartyForeignKeys.PARTIES_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.party.PartyForeignKeys.PARTY_ENTITY_TYPES_ENTITY_TYPE_FK;
+import static com.echothree.model.jooq.server.keys.party.PartyForeignKeys.PARTY_ENTITY_TYPES_PARTY_FK;
 import static com.echothree.model.jooq.server.tables.core.ComponentVendorDetails.ComponentVendorDetails;
 import static com.echothree.model.jooq.server.tables.core.ComponentVendors.ComponentVendors;
 import static com.echothree.model.jooq.server.tables.core.EntityTypeDetails.EntityTypeDetails;
 import static com.echothree.model.jooq.server.tables.core.EntityTypes.EntityTypes;
+import static com.echothree.model.jooq.server.tables.party.Parties.Parties;
+import static com.echothree.model.jooq.server.tables.party.PartyDetails.PartyDetails;
 import static com.echothree.model.jooq.server.tables.party.PartyEntityTypes.PartyEntityTypes;
 import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.cdi.CommandScope;
@@ -41,6 +45,7 @@ import com.echothree.util.server.control.BaseModelControl;
 import com.echothree.util.server.persistence.EntityPermission;
 import com.echothree.util.server.persistence.Session;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import javax.inject.Inject;
 
@@ -91,7 +96,7 @@ public class PartyEntityTypeControl
                 .orElse(0L);
     }
 
-    private PartyEntityType getPartyEntityType(Party party, EntityType entityType, EntityPermission entityPermission) {
+    public PartyEntityType getPartyEntityType(Party party, EntityType entityType, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(PartyEntityTypes.fields())
                 .from(PartyEntityTypes)
@@ -155,12 +160,31 @@ public class PartyEntityTypeControl
         return getPartyEntityTypesByParty(party, EntityPermission.READ_WRITE);
     }
 
+    public List<PartyEntityType> getPartyEntityTypesByEntityType(final EntityType entityType) {
+        var baseQuery = session.getDslContext()
+                .select(PartyEntityTypes.fields())
+                .from(PartyEntityTypes)
+                .join(Parties).onKey(PARTY_ENTITY_TYPES_PARTY_FK)
+                .join(PartyDetails).onKey(PARTIES_LAST_DETAIL_FK)
+                .where(PartyEntityTypes.ENTITY_TYPE.eq(entityType.getPrimaryKey()),
+                        PartyEntityTypes.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(PartyDetails.PARTY_NAME);
+
+        var query = session.applyLimit(baseQuery, PartyEntityTypeFactory.class);
+
+        return partyEntityTypeFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+    }
+
     public PartyEntityTypeTransfer getPartyEntityTypeTransfer(UserVisit userVisit, PartyEntityType partyEntityType) {
         return partyEntityTypeTransferCache.getPartyEntityTypeTransfer(userVisit, partyEntityType);
     }
 
     public List<PartyEntityTypeTransfer> getPartyEntityTypeTransfersByParty(UserVisit userVisit, Party party) {
-        var partyEntityTypes = getPartyEntityTypesByParty(party);
+        return getPartyEntityTypeTransfers(userVisit, getPartyEntityTypesByParty(party));
+    }
+
+    public List<PartyEntityTypeTransfer> getPartyEntityTypeTransfers(final UserVisit userVisit,
+            final Collection<PartyEntityType> partyEntityTypes) {
         List<PartyEntityTypeTransfer> partyEntityTypeTransfers = new ArrayList<>(partyEntityTypes.size());
 
         partyEntityTypes.forEach((partyEntityType) ->

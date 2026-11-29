@@ -18,6 +18,7 @@ package com.echothree.control.user.graphql.server.schema;
 
 import com.echothree.control.user.graphql.server.schema.util.GraphQlSchemaUtils;
 import graphql.schema.GraphQLObjectType;
+import graphql.schema.GraphQLTypeUtil;
 import graphql.schema.GraphQLUnionType;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,36 @@ public class GraphQlSchemaUtilsTest {
         }
         assertNull(schemas.getReadOnlySchema().getMutationType());
         assertNotNull(schemas.getSchema().getMutationType());
+    }
+
+    @Test
+    public void bothSchemasExposePartyEntityTypePreferences() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+
+        for(var schema : List.of(schemas.getSchema(), schemas.getReadOnlySchema())) {
+            var partyEntityType = schema.getObjectType("PartyEntityType");
+            assertNotNull(partyEntityType);
+            assertEquals("Party", GraphQLTypeUtil.simplePrint(partyEntityType.getFieldDefinition("party").getType()));
+            assertEquals("EntityType", GraphQLTypeUtil.simplePrint(partyEntityType.getFieldDefinition("entityType").getType()));
+            assertEquals("Boolean!", GraphQLTypeUtil.simplePrint(partyEntityType.getFieldDefinition("confirmDelete").getType()));
+            assertEquals("Boolean!", GraphQLTypeUtil.simplePrint(partyEntityType.getFieldDefinition("confirmRemove").getType()));
+
+            var singleQuery = schema.getQueryType().getFieldDefinition("partyEntityType");
+            assertSame(partyEntityType, singleQuery.getType());
+            assertEquals("String", GraphQLTypeUtil.simplePrint(singleQuery.getArgument("partyName").getType()));
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(singleQuery.getArgument("componentVendorName").getType()));
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(singleQuery.getArgument("entityTypeName").getType()));
+
+            var listQuery = schema.getQueryType().getFieldDefinition("partyEntityTypes");
+            var connectionType = GraphQLTypeUtil.simplePrint(listQuery.getType());
+            for(var argumentName : List.of("partyName", "componentVendorName", "entityTypeName")) {
+                assertEquals("String", GraphQLTypeUtil.simplePrint(listQuery.getArgument(argumentName).getType()));
+            }
+            for(var parentType : List.of("Party", "EntityType")) {
+                var nestedQuery = schema.getObjectType(parentType).getFieldDefinition("partyEntityTypes");
+                assertEquals(connectionType, GraphQLTypeUtil.simplePrint(nestedQuery.getType()), parentType);
+            }
+        }
     }
 
 }

@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.party.common.form;
 
-import com.echothree.control.user.party.common.spec.PartySpec;
+import com.echothree.control.user.party.common.spec.PartyEntityTypeSpec;
 
 public interface GetPartyEntityTypesForm
-        extends PartySpec {
+        extends PartyEntityTypeSpec {
     
-    // Nothing additional beyond PartySpec
+    // Nothing additional beyond PartyEntityTypeSpec
     
 }

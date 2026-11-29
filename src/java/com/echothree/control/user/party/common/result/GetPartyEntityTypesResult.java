@@ -16,6 +16,7 @@
 
 package com.echothree.control.user.party.common.result;
 
+import com.echothree.model.control.core.common.transfer.EntityTypeTransfer;
 import com.echothree.model.control.party.common.transfer.PartyEntityTypeTransfer;
 import com.echothree.model.control.party.common.transfer.PartyTransfer;
 import com.echothree.util.common.command.BaseResult;
@@ -26,6 +27,9 @@ public interface GetPartyEntityTypesResult
     
     PartyTransfer getParty();
     void setParty(PartyTransfer party);
+
+    EntityTypeTransfer getEntityType();
+    void setEntityType(EntityTypeTransfer entityType);
 
     Long getPartyEntityTypeCount();
     void setPartyEntityTypeCount(Long partyEntityTypeCount);
