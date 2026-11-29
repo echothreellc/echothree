@@ -17,7 +17,6 @@
 package com.echothree.ui.cli.database.util.definition;
 
 import com.google.common.base.Splitter;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class Column {
@@ -30,8 +29,6 @@ public class Column {
     boolean hasMaxLength;
     long maxLength;
     boolean hasTotalDigits;
-    String defaultValue;
-    String sequenceSource;
     boolean nullAllowed;
     String description;
     String destinationTable;
@@ -53,7 +50,7 @@ public class Column {
     String dbColumnName = null;
     
     /** Creates a new instance of Column */
-    public Column(Table table, String name, String type, String maxLength, String defaultValue, String sequenceSource, boolean nullAllowed, String description,
+    public Column(Table table, String name, String type, String maxLength, boolean nullAllowed, String description,
             String destinationTable, String destinationColumn, String onParentDelete)
             throws Exception {
         this.table = table;
@@ -64,8 +61,6 @@ public class Column {
         } else {
             hasMaxLength = false;
         }
-        this.defaultValue = defaultValue;
-        this.sequenceSource = sequenceSource;
         this.nullAllowed = nullAllowed;
         this.description = description;
         this.destinationTable = destinationTable;
@@ -335,21 +330,6 @@ public class Column {
     
     public boolean hasTotalDigits() {
         return hasTotalDigits;
-    }
-    
-    public String getDefaultValue() {
-        return defaultValue;
-    }
-    
-    public Column getSequenceSource() throws Exception {
-        if(sequenceSource == null)
-            return null;
-        else {
-            var thePeriod = sequenceSource.indexOf('.');
-            var stringTable = new String(sequenceSource.getBytes(StandardCharsets.UTF_8), 0, thePeriod, StandardCharsets.UTF_8);
-            var stringColumn = new String(sequenceSource.getBytes(StandardCharsets.UTF_8), thePeriod + 1, sequenceSource.length() - thePeriod - 1, StandardCharsets.UTF_8);
-            return table.getDatabase().getTable(stringTable).getColumn(stringColumn);
-        }
     }
     
     public void setNullAllowed(boolean nullAllowed) {

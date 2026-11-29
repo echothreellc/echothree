@@ -47,9 +47,6 @@ public class DatabaseDefinitionParser
     /** Namespace prefixes feature id (http://xml.org/sax/features/namespace-prefixes). */
     protected static final String NAMESPACE_PREFIXES_FEATURE_ID = "http://xml.org/sax/features/namespace-prefixes";
     
-    /** Validation feature id (http://xml.org/sax/features/validation). */
-    protected static final String VALIDATION_FEATURE_ID = "http://xml.org/sax/features/validation";
-    
     /** Schema validation feature id (http://apache.org/xml/features/validation/schema). */
     protected static final String SCHEMA_VALIDATION_FEATURE_ID = "http://apache.org/xml/features/validation/schema";
     
@@ -66,9 +63,6 @@ public class DatabaseDefinitionParser
     
     /** Default namespace prefixes (false). */
     protected static final boolean DEFAULT_NAMESPACE_PREFIXES = false;
-    
-    /** Default validation support (false). */
-    protected static final boolean DEFAULT_VALIDATION = false;
     
     /** Default Schema validation support (false). */
     protected static final boolean DEFAULT_SCHEMA_VALIDATION = false;
@@ -299,8 +293,6 @@ public class DatabaseDefinitionParser
             String attrName = null;
             String attrType = null;
             String attrMaxLength = null;
-            String attrDefaultValue = null;
-            String attrSequenceSource = null;
             var attrNullAllowed = false;
             String attrDescription = null;
             String attrDestinationTable = null;
@@ -315,10 +307,6 @@ public class DatabaseDefinitionParser
                     attrType = attrs.getValue(i);
                 else if(attrs.getQName(i).equals("maxLength"))
                     attrMaxLength = attrs.getValue(i);
-                else if(attrs.getQName(i).equals("defaultValue"))
-                    attrDefaultValue = attrs.getValue(i);
-                else if(attrs.getQName(i).equals("sequenceSource"))
-                    attrSequenceSource = attrs.getValue(i);
                 else if(attrs.getQName(i).equals("nullAllowed"))
                     attrNullAllowed = attrs.getValue(i).equals("true");
                 else if(attrs.getQName(i).equals("description"))
@@ -333,7 +321,7 @@ public class DatabaseDefinitionParser
             
             if(attrName != null && attrType != null) {
                 try {
-                    currentTable.addColumn(attrName, attrType, attrMaxLength, attrDefaultValue, attrSequenceSource, attrNullAllowed, attrDescription,
+                    currentTable.addColumn(attrName, attrType, attrMaxLength, attrNullAllowed, attrDescription,
                             attrDestinationTable, attrDestinationColumn, attrOnParentDelete);
                 } catch (Exception e) {
                     throw new SAXException(e);
@@ -501,10 +489,7 @@ public class DatabaseDefinitionParser
     void endElementInIndex(String localName)
             throws SAXException {
         if(localName.equals("index")) {
-            var indexColumns = currentIndex.getIndexColumns().size();
-            var isPrimaryKey = currentIndex.getType() == IndexType.PRIMARY_KEY;
-            
-            if(indexColumns == 0 && !isPrimaryKey) {
+            if(currentIndex.getIndexColumns().isEmpty()) {
                 var indexName = currentIndex.getName();
                 
                 throw new SAXException("index " + (indexName == null? "(no name available)": indexName) + " in table " + currentTable.getNamePlural() + " has no columns");
@@ -598,6 +583,7 @@ public class DatabaseDefinitionParser
     public void parse(String arg)
             throws Exception {
         var parserFactory = SAXParserFactory.newInstance();
+        parserFactory.setValidating(true);
         parserFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         var parser = parserFactory.newSAXParser().getXMLReader();
         setSecurityPropertyIfSupported(parser, XMLConstants.ACCESS_EXTERNAL_DTD, "");
@@ -614,12 +600,6 @@ public class DatabaseDefinitionParser
             parser.setFeature(NAMESPACE_PREFIXES_FEATURE_ID, DEFAULT_NAMESPACE_PREFIXES);
         } catch (SAXException e) {
             System.err.println("warning: Parser does not support feature ("+NAMESPACE_PREFIXES_FEATURE_ID+")");
-        }
-        
-        try {
-            parser.setFeature(VALIDATION_FEATURE_ID, DEFAULT_VALIDATION);
-        } catch (SAXException e) {
-            System.err.println("warning: Parser does not support feature ("+VALIDATION_FEATURE_ID+")");
         }
         
         try {
