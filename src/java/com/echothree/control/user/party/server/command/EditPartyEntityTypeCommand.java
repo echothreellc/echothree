@@ -65,7 +65,8 @@ public class EditPartyEntityTypeCommand
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ConfirmDelete", FieldType.BOOLEAN, true, null, null)
+                new FieldDefinition("ConfirmDelete", FieldType.BOOLEAN, true, null, null),
+                new FieldDefinition("ConfirmRemove", FieldType.BOOLEAN, true, null, null)
         );
     }
 
@@ -141,6 +142,7 @@ public class EditPartyEntityTypeCommand
     @Override
     public void doLock(PartyEntityTypeEdit edit, PartyEntityType partyEntityType) {
         edit.setConfirmDelete(partyEntityType.getConfirmDelete().toString());
+        edit.setConfirmRemove(partyEntityType.getConfirmRemove().toString());
     }
 
     @Override
@@ -148,6 +150,7 @@ public class EditPartyEntityTypeCommand
         var partyEntityTypeValue = partyEntityTypeControl.getPartyEntityTypeValue(partyEntityType);
         
         partyEntityTypeValue.setConfirmDelete(Boolean.valueOf(edit.getConfirmDelete()));
+        partyEntityTypeValue.setConfirmRemove(Boolean.valueOf(edit.getConfirmRemove()));
 
         partyEntityTypeControl.updatePartyEntityTypeFromValue(partyEntityTypeValue, getPartyPK());
     }
