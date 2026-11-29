@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!DOCTYPE database SYSTEM "DatabaseDefinition.dtd">
+<database name="RegressionSchema">
+    <components>
+        <component name="Regression">
+            <tables>
+                <table namePlural="Widgets" nameSingular="Widget" columnPrefix="wdg">
+                    <columns>
+                        <column name="WidgetId" type="EID" />
+                    </columns>
+                    <indexes>
+                        <index type="PrimaryKey" />
+                    </indexes>
+                </table>
+            </tables>
+        </component>
+    </components>
+</database>

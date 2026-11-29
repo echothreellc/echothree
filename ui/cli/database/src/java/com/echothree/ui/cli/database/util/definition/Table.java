@@ -118,13 +118,13 @@ public class Table {
         return primaryKey;
     }
     
-    public Column addColumn(String attrName, String attrType, String attrMaxLength, String attrDefaultValue, String attrSequenceSource, boolean attrNullAllowed,
+    public Column addColumn(String attrName, String attrType, String attrMaxLength, boolean attrNullAllowed,
             String description, String destinationTable, String destinationColumn, String onParentDelete)
             throws Exception {
         if(myColumns.get(attrName) != null)
             throw new Exception("Duplicate column " + attrName + " in table " + namePlural);
 
-        var newColumn = new Column(this, attrName, attrType, attrMaxLength, attrDefaultValue, attrSequenceSource, attrNullAllowed, description,
+        var newColumn = new Column(this, attrName, attrType, attrMaxLength, attrNullAllowed, description,
                 destinationTable, destinationColumn, onParentDelete);
         
         columns.add(newColumn);

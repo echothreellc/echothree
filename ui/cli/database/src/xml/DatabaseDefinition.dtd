@@ -30,8 +30,9 @@
 <!ELEMENT columnType EMPTY>
 <!ATTLIST columnType
     type CDATA #REQUIRED
-    realType (Boolean | String | Date | Integer | Long | Time ) #REQUIRED
+    realType (Boolean | String | Date | Integer | Long | Time | EID | CLOB | BLOB) #REQUIRED
     maxLength CDATA #IMPLIED
+    description CDATA #IMPLIED
     onParentDelete CDATA #IMPLIED
     destinationTable CDATA #IMPLIED
     destinationColumn CDATA #IMPLIED>
@@ -55,7 +56,7 @@
 <!ELEMENT reference EMPTY>
 <!ATTLIST reference
     sourceColumn CDATA #REQUIRED>
-<!ELEMENT table (columns?, indexes?)>
+<!ELEMENT table (columns, indexes?)>
 <!ATTLIST table
     namePlural CDATA #REQUIRED
     nameSingular CDATA #REQUIRED
