@@ -22,6 +22,7 @@ import com.echothree.cucumber.util.command.LastCommandResult;
 import com.echothree.cucumber.util.persona.CurrentPersona;
 import com.echothree.util.common.command.EditMode;
 import io.cucumber.java8.En;
+import javax.naming.NamingException;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EntityInstanceSteps implements En {
@@ -154,29 +155,10 @@ public class EntityInstanceSteps implements En {
                 });
 
         When("the user edits the last entity instance's description to {string}",
-                (String description) -> {
-                    var persona = CurrentPersona.persona;
-                    var coreService = CoreUtil.getHome();
-                    var spec = coreService.getUniversalEntitySpec();
-                    var commandForm = coreService.getEditEntityInstanceForm();
+                (String description) -> editLastEntityInstance(description));
 
-                    spec.setEntityRef(persona.lastEntityRef);
-                    commandForm.setSpec(spec);
-                    commandForm.setEditMode(EditMode.LOCK);
-
-                    var commandResult = coreService.editEntityInstance(persona.userVisitPK, commandForm);
-
-                    if(!commandResult.hasErrors()) {
-                        var edit = commandResult.getExecutionResult().getResult().getEdit();
-
-                        edit.setDescription(description);
-                        commandForm.setEdit(edit);
-                        commandForm.setEditMode(EditMode.UPDATE);
-                        commandResult = coreService.editEntityInstance(persona.userVisitPK, commandForm);
-                    }
-
-                    LastCommandResult.commandResult = commandResult;
-                });
+        When("the user clears the last entity instance's description",
+                () -> editLastEntityInstance(null));
 
         When("the user adds the {string} description {string} to the last entity instance",
                 (String languageIsoName, String description) -> {
@@ -280,6 +262,30 @@ public class EntityInstanceSteps implements En {
                         removeEntityInstanceForm.setEntityRef(lastEntityRef);
                     }
                 });
+    }
+
+    private void editLastEntityInstance(String description) throws NamingException {
+        var persona = CurrentPersona.persona;
+        var coreService = CoreUtil.getHome();
+        var spec = coreService.getUniversalEntitySpec();
+        var commandForm = coreService.getEditEntityInstanceForm();
+
+        spec.setEntityRef(persona.lastEntityRef);
+        commandForm.setSpec(spec);
+        commandForm.setEditMode(EditMode.LOCK);
+
+        var commandResult = coreService.editEntityInstance(persona.userVisitPK, commandForm);
+
+        if(!commandResult.hasErrors()) {
+            var edit = commandResult.getExecutionResult().getResult().getEdit();
+
+            edit.setDescription(description);
+            commandForm.setEdit(edit);
+            commandForm.setEditMode(EditMode.UPDATE);
+            commandResult = coreService.editEntityInstance(persona.userVisitPK, commandForm);
+        }
+
+        LastCommandResult.commandResult = commandResult;
     }
 
 }

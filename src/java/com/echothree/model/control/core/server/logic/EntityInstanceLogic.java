@@ -263,17 +263,21 @@ public class EntityInstanceLogic
         }
     }
 
-    public void createOrUpdateEntityInstanceDescription(final EntityInstance entityInstance, final Language language,
+    public void setEntityInstanceDescription(final EntityInstance entityInstance, final Language language,
             final String description, final BasePK updatedBy) {
         var entityInstanceDescription = entityInstanceControl.getEntityInstanceDescriptionForUpdate(entityInstance, language);
 
-        if(entityInstanceDescription == null) {
+        if(entityInstanceDescription == null && description != null) {
             entityInstanceControl.createEntityInstanceDescription(entityInstance, language, description, updatedBy);
-        } else {
-            var entityInstanceDescriptionValue = entityInstanceDescription.getEntityInstanceDescriptionValue();
+        } else if(entityInstanceDescription != null) {
+            if(description == null) {
+                entityInstanceControl.deleteEntityInstanceDescription(entityInstanceDescription, updatedBy);
+            } else {
+                var entityInstanceDescriptionValue = entityInstanceDescription.getEntityInstanceDescriptionValue();
 
-            entityInstanceDescriptionValue.setDescription(description);
-            updateEntityInstanceDescriptionFromValue(entityInstanceDescriptionValue, updatedBy);
+                entityInstanceDescriptionValue.setDescription(description);
+                updateEntityInstanceDescriptionFromValue(entityInstanceDescriptionValue, updatedBy);
+            }
         }
     }
 
