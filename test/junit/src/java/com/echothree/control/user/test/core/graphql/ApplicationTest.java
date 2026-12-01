@@ -1193,7 +1193,7 @@ public class ApplicationTest
                                 applicationEditorUseName: "FIRST_USE", editorName: "TEXT_AREA" }) {
                             id commandResult { executionErrors { key } }
                         }
-                        first: createPartyApplicationEditorUse(input: { partyName: "%1$s", applicationName: "%2$s",
+                        first: createPartyApplicationEditorUse(input: { applicationName: "%2$s",
                                 applicationEditorUseName: "FIRST_USE", editorName: "TINYMCE", preferredHeight: "240" }) {
                             id commandResult { hasErrors }
                         }
@@ -1201,7 +1201,7 @@ public class ApplicationTest
                                 applicationEditorUseName: "SECOND_USE", editorName: "TINYMCE", preferredWidth: "82" }) {
                             id commandResult { hasErrors }
                         }
-                        duplicate: createPartyApplicationEditorUse(input: { partyName: "%1$s", applicationName: "%2$s",
+                        duplicate: createPartyApplicationEditorUse(input: { applicationName: "%2$s",
                                 applicationEditorUseName: "FIRST_USE" }) {
                             id commandResult { executionErrors { key } }
                         }
@@ -1574,7 +1574,7 @@ public class ApplicationTest
             throws Exception {
         var body = executeUsingPost("""
                 mutation {
-                    createPartyApplicationEditorUse(input: { partyName: "TEST_PARTY", applicationName: "main", applicationEditorUseName: "DESCRIPTION" }) {
+                    createPartyApplicationEditorUse(input: { applicationName: "main", applicationEditorUseName: "DESCRIPTION" }) {
                         id commandResult { hasSecurityMessages }
                     }
                     editPartyApplicationEditorUse(input: { id: "00000000-0000-0000-0000-000000000000" }) {

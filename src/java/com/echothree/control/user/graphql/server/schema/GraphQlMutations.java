@@ -11545,7 +11545,7 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject createPartyApplicationEditorUse(final DataFetchingEnvironment env,
-            @GraphQLName("partyName") @GraphQLNonNull final String partyName,
+            @GraphQLName("partyName") final String partyName,
             @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
             @GraphQLName("applicationEditorUseName") @GraphQLNonNull final String applicationEditorUseName,
             @GraphQLName("editorName") final String editorName,

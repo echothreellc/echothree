@@ -357,10 +357,10 @@ public class ApplicationSchemaTest {
         var create = schemas.getSchema().getMutationType().getFieldDefinition("createPartyApplicationEditorUse");
         var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
 
-        for(var field : List.of("partyName", "applicationName", "applicationEditorUseName")) {
+        for(var field : List.of("applicationName", "applicationEditorUseName")) {
             assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition(field).getType());
         }
-        for(var field : List.of("editorName", "preferredHeight", "preferredWidth")) {
+        for(var field : List.of("partyName", "editorName", "preferredHeight", "preferredWidth")) {
             assertFalse(input.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
         }
         assertNull(input.getFieldDefinition("id"));

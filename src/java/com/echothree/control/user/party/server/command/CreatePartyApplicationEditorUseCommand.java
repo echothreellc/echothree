@@ -55,7 +55,7 @@ public class CreatePartyApplicationEditorUseCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null),
                 new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null),
@@ -90,8 +90,12 @@ public class CreatePartyApplicationEditorUseCommand
         var result = PartyResultFactory.getCreatePartyApplicationEditorUseResult();
         PartyApplicationEditorUse partyApplicationEditorUse = null;
         var partyName = form.getPartyName();
-        var party = partyLogic.getPartyByName(this, partyName);
-        
+        var party = partyName == null ? getParty() : partyLogic.getPartyByName(this, partyName);
+
+        if(party == null && !hasExecutionErrors()) {
+            addExecutionError(ExecutionErrors.InvalidParameterCount.name());
+        }
+
         if(!hasExecutionErrors()) {
             var applicationName = form.getApplicationName();
             var application = applicationLogic.getApplicationByName(this, applicationName);
@@ -116,7 +120,8 @@ public class CreatePartyApplicationEditorUseCommand
                                     applicationEditor, preferredHeight, preferredWidth, getPartyPK());
                         }
                     } else {
-                        addExecutionError(ExecutionErrors.DuplicatePartyApplicationEditorUse.name(), partyName, applicationName, applicationEditorUseName);
+                        addExecutionError(ExecutionErrors.DuplicatePartyApplicationEditorUse.name(),
+                                party.getLastDetail().getPartyName(), applicationName, applicationEditorUseName);
                     }
                 }
             }
