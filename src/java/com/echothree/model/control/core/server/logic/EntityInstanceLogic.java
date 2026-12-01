@@ -86,9 +86,9 @@ public class EntityInstanceLogic
         return entityInstance;
     }
 
-    private boolean checkEntityTimeForDeletion(EntityInstance entityInstance) {
+    private boolean checkEntityTimeForDeletion(EntityInstance entityInstance, EntityPermission entityPermission) {
         boolean wasDeleted = false;
-        var entityTime = eventControl.getEntityTime(entityInstance);
+        var entityTime = eventControl.getEntityTime(entityInstance, entityPermission);
 
         // If the EntityTime is null, then we're not going to find a DeletedTime, which means it must exist...
         // do not mark it as having been deleted.
@@ -108,16 +108,21 @@ public class EntityInstanceLogic
         var entityRef = entityInstanceAttributeSpec.getEntityRefAttribute();
         var uuid = entityInstanceAttributeSpec.getUuidAttribute();
 
-        return getEntityInstance(eea, entityRef, uuid, null);
+        return getEntityInstance(eea, entityRef, uuid, EntityPermission.READ_ONLY);
     }
 
     public EntityInstance getEntityInstanceByEntityRef(final ExecutionErrorAccumulator eea, final String entityRef) {
+        return getEntityInstanceByEntityRef(eea, entityRef, EntityPermission.READ_ONLY);
+    }
+
+    private EntityInstance getEntityInstanceByEntityRef(final ExecutionErrorAccumulator eea, final String entityRef,
+            final EntityPermission entityPermission) {
         var entityInstance = entityInstanceControl.getEntityInstanceByEntityRef(entityRef);
 
         if(entityInstance == null) {
             handleExecutionError(UnknownEntityRefException.class, eea, ExecutionErrors.UnknownEntityRef.name(), entityRef);
         } else {
-            var wasDeleted = checkEntityTimeForDeletion(entityInstance);
+            var wasDeleted = checkEntityTimeForDeletion(entityInstance, entityPermission);
 
             if(wasDeleted) {
                 entityInstance = null;
@@ -134,12 +139,17 @@ public class EntityInstanceLogic
     }
     
     public EntityInstance getEntityInstanceByUuid(final ExecutionErrorAccumulator eea, final String uuid) {
+        return getEntityInstanceByUuid(eea, uuid, EntityPermission.READ_ONLY);
+    }
+
+    private EntityInstance getEntityInstanceByUuid(final ExecutionErrorAccumulator eea, final String uuid,
+            final EntityPermission entityPermission) {
         var entityInstance = entityInstanceControl.getEntityInstanceByUuid(uuid);
 
         if(entityInstance == null) {
             handleExecutionError(UnknownUuidException.class, eea, ExecutionErrors.UnknownUuid.name(), uuid);
         } else {
-            var wasDeleted = checkEntityTimeForDeletion(entityInstanceControl.getEntityInstanceByUuid(uuid));
+            var wasDeleted = checkEntityTimeForDeletion(entityInstance, entityPermission);
 
             if(wasDeleted) {
                 entityInstance = null;
@@ -156,14 +166,19 @@ public class EntityInstanceLogic
     
     public EntityInstance getEntityInstance(final ExecutionErrorAccumulator eea, final String entityRef,
             final String uuid, final String componentVendorName, final String... entityTypeNames) {
+        return getEntityInstance(eea, entityRef, uuid, EntityPermission.READ_ONLY, componentVendorName, entityTypeNames);
+    }
+
+    private EntityInstance getEntityInstance(final ExecutionErrorAccumulator eea, final String entityRef,
+            final String uuid, final EntityPermission entityPermission, final String componentVendorName, final String... entityTypeNames) {
         var parameterCount = countPossibleEntitySpecs(entityRef, uuid);
         EntityInstance entityInstance = null;
         
         if(parameterCount == 1) {
             if(entityRef != null) {
-                entityInstance = getEntityInstanceByEntityRef(eea, entityRef);
+                entityInstance = getEntityInstanceByEntityRef(eea, entityRef, entityPermission);
             } else if(uuid != null) {
-                entityInstance = getEntityInstanceByUuid(eea, uuid);
+                entityInstance = getEntityInstanceByUuid(eea, uuid, entityPermission);
             }
         } else {
             handleExecutionError(InvalidParameterCountException.class, eea, ExecutionErrors.InvalidParameterCount.name());
@@ -201,7 +216,7 @@ public class EntityInstanceLogic
     
     public EntityInstance getEntityInstance(final ExecutionErrorAccumulator eea, final UniversalEntitySpec universalEntitySpec) {
         return getEntityInstance(eea, universalEntitySpec.getEntityRef(),
-                universalEntitySpec.getUuid(), null);
+                universalEntitySpec.getUuid(), EntityPermission.READ_ONLY);
     }
     
     public EntityInstance getEntityInstance(final ExecutionErrorAccumulator eea, final UniversalEntitySpec universalEntitySpec,
@@ -210,6 +225,11 @@ public class EntityInstanceLogic
                 universalEntitySpec.getUuid(), componentVendorName, entityTypeNames);
     }
     
+    public EntityInstance getEntityInstance(final ExecutionErrorAccumulator eea, final String entityRef,
+            final String uuid, final EntityPermission entityPermission) {
+        return getEntityInstance(eea, entityRef, uuid, entityPermission, null);
+    }
+
     public int countPossibleEntitySpecs(final String entityRef, final String uuid) {
         return (entityRef == null ? 0 : 1) + (uuid == null ? 0 : 1);
     }

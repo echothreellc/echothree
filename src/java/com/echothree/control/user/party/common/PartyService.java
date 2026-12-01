@@ -503,4 +503,18 @@ public interface PartyService
 
     CommandResult<VoidResult> deletePartyEntityInstancePosition(UserVisitPK userVisitPK, DeletePartyEntityInstancePositionForm form);
 
+    // --------------------------------------------------------------------------------
+    //   Party Application View Cameras
+    // --------------------------------------------------------------------------------
+
+    CommandResult<VoidResult> createPartyApplicationViewCamera(UserVisitPK userVisitPK, CreatePartyApplicationViewCameraForm form);
+
+    CommandResult<EditPartyApplicationViewCameraResult> editPartyApplicationViewCamera(UserVisitPK userVisitPK, EditPartyApplicationViewCameraForm form);
+
+    CommandResult<GetPartyApplicationViewCameraResult> getPartyApplicationViewCamera(UserVisitPK userVisitPK, GetPartyApplicationViewCameraForm form);
+
+    CommandResult<GetPartyApplicationViewCamerasResult> getPartyApplicationViewCameras(UserVisitPK userVisitPK, GetPartyApplicationViewCamerasForm form);
+
+    CommandResult<VoidResult> deletePartyApplicationViewCamera(UserVisitPK userVisitPK, DeletePartyApplicationViewCameraForm form);
+
 }

@@ -366,6 +366,9 @@ public class PartyControl
     protected PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
+    protected PartyApplicationViewCameraControl partyApplicationViewCameraControl;
+
+    @Inject
     protected PartyEntityInstancePositionControl partyEntityInstancePositionControl;
 
     @Inject
@@ -2302,6 +2305,7 @@ public class PartyControl
         
         // TODO: Doesn't clean up all relationships
         partyApplicationEditorUseControl.deletePartyApplicationEditorUsesByParty(party, deletedBy);
+        partyApplicationViewCameraControl.deletePartyApplicationViewCamerasByParty(party, deletedBy);
         partyEntityInstancePositionControl.deletePartyEntityInstancePositionsByParty(party, deletedBy);
         partyEntityTypeControl.deletePartyEntityTypesByParty(party, deletedBy);
         contactListControl.deletePartyContactListsByParty(party, deletedBy);

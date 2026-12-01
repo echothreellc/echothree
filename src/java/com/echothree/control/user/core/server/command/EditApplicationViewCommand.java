@@ -113,6 +113,7 @@ public class EditApplicationViewCommand
     @Override
     public void canUpdate(ApplicationView applicationView) {
         applicationViewLogic.checkApplicationViewName(this, applicationView, edit.getApplicationViewName());
+        applicationViewLogic.checkRequiresContext(this, applicationView, Boolean.valueOf(edit.getRequiresContext()));
     }
 
     @Override

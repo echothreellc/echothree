@@ -165,23 +165,26 @@ public class EventControl
 
     }
 
-    public EntityTime getEntityTime(EntityInstance entityInstance) {
-        var query = session.getDslContext()
+    public EntityTime getEntityTime(EntityInstance entityInstance, EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
                 .select(EntityTimes.fields())
                 .from(EntityTimes)
                 .where(EntityTimes.ENTITY_INSTANCE.eq(entityInstance.getPrimaryKey()));
 
-        return entityTimeFactory.getEntityFromQuery(EntityPermission.READ_ONLY, query);
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return entityTimeFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public EntityTime getEntityTime(EntityInstance entityInstance) {
+        return getEntityTime(entityInstance, EntityPermission.READ_ONLY);
     }
 
     public EntityTime getEntityTimeForUpdate(EntityInstance entityInstance) {
-        var query = session.getDslContext()
-                .select(EntityTimes.fields())
-                .from(EntityTimes)
-                .where(EntityTimes.ENTITY_INSTANCE.eq(entityInstance.getPrimaryKey()))
-                .forUpdate();
-
-        return entityTimeFactory.getEntityFromQuery(EntityPermission.READ_WRITE, query);
+        return getEntityTime(entityInstance, EntityPermission.READ_WRITE);
     }
 
     public static final Integer negativeOne = -1;

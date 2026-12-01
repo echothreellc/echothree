@@ -24,4 +24,10 @@ public interface CreateApplicationViewForm
     String getRequiresContext();
     void setRequiresContext(String requiresContext);
 
+    String getContextComponentVendorName();
+    void setContextComponentVendorName(String contextComponentVendorName);
+
+    String getContextEntityTypeName();
+    void setContextEntityTypeName(String contextEntityTypeName);
+
 }

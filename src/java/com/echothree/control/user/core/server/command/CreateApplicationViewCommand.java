@@ -19,10 +19,13 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.CreateApplicationViewForm;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.core.server.logic.ApplicationViewLogic;
+import com.echothree.model.control.core.server.logic.EntityTypeLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
+import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.util.common.command.BaseResult;
+import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -52,7 +55,9 @@ public class CreateApplicationViewCommand
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("ApplicationViewName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("RequiresContext", FieldType.BOOLEAN, true, null, null)
+                new FieldDefinition("RequiresContext", FieldType.BOOLEAN, true, null, null),
+                new FieldDefinition("ContextComponentVendorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ContextEntityTypeName", FieldType.ENTITY_NAME, false, null, null)
         );
     }
 
@@ -62,6 +67,9 @@ public class CreateApplicationViewCommand
     @Inject
     ApplicationViewLogic applicationViewLogic;
 
+    @Inject
+    EntityTypeLogic entityTypeLogic;
+
     /** Creates a new instance of CreateApplicationViewCommand */
     public CreateApplicationViewCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -70,10 +78,19 @@ public class CreateApplicationViewCommand
     @Override
     protected BaseResult execute() {
         var application = applicationLogic.getApplicationByName(this, form.getApplicationName(), EntityPermission.READ_WRITE);
+        var contextComponentVendorName = form.getContextComponentVendorName();
+        var contextEntityTypeName = form.getContextEntityTypeName();
+        EntityType contextEntityType = null;
+
+        if((contextComponentVendorName == null) != (contextEntityTypeName == null)) {
+            addExecutionError(ExecutionErrors.InvalidParameterCount.name());
+        } else if(contextEntityTypeName != null) {
+            contextEntityType = entityTypeLogic.getEntityTypeByName(this, contextComponentVendorName, contextEntityTypeName);
+        }
 
         if(!hasExecutionErrors()) {
             applicationViewLogic.createApplicationView(this, application, form.getApplicationViewName(),
-                    Boolean.valueOf(form.getRequiresContext()), getPartyPK());
+                    Boolean.valueOf(form.getRequiresContext()), contextEntityType, getPartyPK());
         }
 
         return null;

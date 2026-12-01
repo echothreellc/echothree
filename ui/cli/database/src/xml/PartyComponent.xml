@@ -1308,6 +1308,48 @@
                         </index>
                     </indexes>
                 </table>
+                <table namePlural="PartyApplicationViewCameras" nameSingular="PartyApplicationViewCamera" columnPrefix="parapplvwcm">
+                    <columns>
+                        <column name="PartyApplicationViewCameraId" type="EID" nullAllowed="false" />
+                        <column name="PartyId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="Parties" destinationColumn="PartyId" />
+                        <column name="ApplicationViewId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="ApplicationViews" destinationColumn="ApplicationViewId" />
+                        <column name="ContextEntityInstanceId" type="ForeignKey" nullAllowed="true" onParentDelete="delete" destinationTable="EntityInstances" destinationColumn="EntityInstanceId" />
+                        <column name="ContextKey" type="Long" nullAllowed="false" />
+                        <column name="TargetX" type="Long" nullAllowed="false" />
+                        <column name="TargetY" type="Long" nullAllowed="false" />
+                        <column name="TargetZ" type="Long" nullAllowed="false" />
+                        <column name="Yaw" type="Long" nullAllowed="false" />
+                        <column name="Pitch" type="Long" nullAllowed="false" />
+                        <column name="Zoom" type="Long" nullAllowed="false" />
+                        <column name="PanX" type="Long" nullAllowed="false" />
+                        <column name="PanY" type="Long" nullAllowed="false" />
+                        <column name="FromTime" type="Time" nullAllowed="false" />
+                        <column name="ThruTime" type="Time" nullAllowed="false" />
+                    </columns>
+                    <indexes>
+                        <index type="PrimaryKey">
+                            <indexColumn name="PartyApplicationViewCameraId" />
+                        </index>
+                        <index type="Unique" name="Index1">
+                            <indexColumn name="PartyId" />
+                            <indexColumn name="ApplicationViewId" />
+                            <indexColumn name="ContextKey" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index2">
+                            <indexColumn name="PartyId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index3">
+                            <indexColumn name="ApplicationViewId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index4">
+                            <indexColumn name="ContextEntityInstanceId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                    </indexes>
+                </table>
                 <table namePlural="PartyApplicationEditorUses" nameSingular="PartyApplicationEditorUse" columnPrefix="parappledtruse">
                     <columns>
                         <column name="PartyApplicationEditorUseId" type="EID" nullAllowed="false" />

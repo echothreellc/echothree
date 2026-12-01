@@ -72,6 +72,8 @@ public class ApplicationViewSchemaTest {
                     assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("applicationName").getType()));
                     assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("applicationViewName").getType()));
                     assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("requiresContext").getType()));
+                    assertEquals("String", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("contextComponentVendorName").getType()));
+                    assertEquals("String", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("contextEntityTypeName").getType()));
                 }
                 case "edit" -> {
                     assertEquals("ID", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("id").getType()));

@@ -196,7 +196,7 @@
             <applicationView applicationViewName="EXPLORE" requiresContext="false">
                 <applicationViewDescription languageIsoName="en" description="Explore" />
             </applicationView>
-            <applicationView applicationViewName="VENDOR_OVERVIEW" requiresContext="true">
+            <applicationView applicationViewName="VENDOR_OVERVIEW" requiresContext="true" contextComponentVendorName="ECHO_THREE" contextEntityTypeName="ComponentVendor">
                 <applicationViewDescription languageIsoName="en" description="Vendor Overview" />
             </applicationView>
             <applicationView applicationViewName="NEIGHBORHOOD" requiresContext="true">
