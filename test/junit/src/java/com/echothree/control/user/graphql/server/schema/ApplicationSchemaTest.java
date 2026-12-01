@@ -351,4 +351,35 @@ public class ApplicationSchemaTest {
         }
     }
 
+    @Test
+    public void queriesExposePartyApplicationEditorUseKeysAndConnections() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+
+        for(var schema : List.of(schemas.getSchema(), schemas.getReadOnlySchema())) {
+            var query = schema.getQueryType();
+            var exact = query.getFieldDefinition("partyApplicationEditorUse");
+            assertEquals("PartyApplicationEditorUse", GraphQLTypeUtil.unwrapAll(exact.getType()).getName());
+            for(var name : List.of("partyName", "applicationName", "applicationEditorUseName", "id")) {
+                assertFalse(exact.getArgument(name).getType() instanceof GraphQLNonNull);
+            }
+            assertEquals("ID", GraphQLTypeUtil.unwrapAll(exact.getArgument("id").getType()).getName());
+            assertNull(exact.getArgument("entityRef"));
+
+            var rootList = query.getFieldDefinition("partyApplicationEditorUses");
+            for(var name : List.of("partyName", "applicationName", "applicationEditorUseName", "editorName")) {
+                assertFalse(rootList.getArgument(name).getType() instanceof GraphQLNonNull);
+            }
+            for(var owner : List.of(query, schema.getObjectType("Party"), schema.getObjectType("ApplicationEditorUse"),
+                    schema.getObjectType("ApplicationEditor"))) {
+                var list = owner.getFieldDefinition("partyApplicationEditorUses");
+                assertInstanceOf(GraphQLNonNull.class, list.getType());
+                assertNotNull(list.getArgument("first"));
+                assertNotNull(list.getArgument("after"));
+                var connection = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(list.getType());
+                assertNotNull(connection.getFieldDefinition("totalCount"));
+                assertNotNull(connection.getFieldDefinition("edges"));
+            }
+        }
+    }
+
 }

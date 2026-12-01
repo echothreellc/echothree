@@ -387,6 +387,8 @@ import com.echothree.control.user.party.server.command.GetPartyAliasCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasTypeCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasTypesCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasesCommand;
+import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUseCommand;
+import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUsesCommand;
 import com.echothree.control.user.party.server.command.GetPartyCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypeCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypesCommand;
@@ -776,6 +778,7 @@ import com.echothree.model.control.party.server.graphql.NameSuffixObject;
 import com.echothree.model.control.party.server.graphql.PartyAliasObject;
 import com.echothree.model.control.party.server.graphql.PartyAliasTypeObject;
 import com.echothree.model.control.party.server.graphql.PartyEntityTypeObject;
+import com.echothree.model.control.party.server.graphql.PartyApplicationEditorUseObject;
 import com.echothree.model.control.party.server.graphql.PartyObject;
 import com.echothree.model.control.party.server.graphql.PartyTypeObject;
 import com.echothree.model.control.party.server.graphql.PersonalTitleObject;
@@ -1197,6 +1200,7 @@ import com.echothree.model.data.party.common.LanguageConstants;
 import com.echothree.model.data.party.common.NameSuffixConstants;
 import com.echothree.model.data.party.common.PartyAliasTypeConstants;
 import com.echothree.model.data.party.common.PartyCompanyConstants;
+import com.echothree.model.data.party.common.PartyApplicationEditorUseConstants;
 import com.echothree.model.data.party.common.PartyConstants;
 import com.echothree.model.data.party.common.PartyDepartmentConstants;
 import com.echothree.model.data.party.common.PartyDivisionConstants;
@@ -1207,6 +1211,7 @@ import com.echothree.model.data.party.common.RoleTypeConstants;
 import com.echothree.model.data.party.common.TimeZoneConstants;
 import com.echothree.model.data.party.server.entity.DateTimeFormat;
 import com.echothree.model.data.party.server.entity.Language;
+import com.echothree.model.data.party.server.entity.PartyApplicationEditorUse;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.model.data.party.server.entity.PartyAlias;
 import com.echothree.model.data.party.server.entity.PartyAliasType;
@@ -10075,6 +10080,73 @@ public interface GraphQlQueries {
                             .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
 
                     data = new CountedObjects<>(objectLimiter, parties);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("partyApplicationEditorUse")
+    static PartyApplicationEditorUseObject partyApplicationEditorUse(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("applicationEditorUseName") final String applicationEditorUseName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        PartyApplicationEditorUse partyApplicationEditorUse;
+
+        try {
+            var commandForm = PartyUtil.getHome().getGetPartyApplicationEditorUseForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationEditorUseName(applicationEditorUseName);
+            commandForm.setUuid(id);
+
+            partyApplicationEditorUse = CDI.current().select(GetPartyApplicationEditorUseCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return partyApplicationEditorUse == null ? null : new PartyApplicationEditorUseObject(partyApplicationEditorUse);
+    }
+
+    @GraphQLField
+    @GraphQLName("partyApplicationEditorUses")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<PartyApplicationEditorUseObject> partyApplicationEditorUses(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("applicationEditorUseName") final String applicationEditorUseName,
+            @GraphQLName("editorName") final String editorName) {
+        CountingPaginatedData<PartyApplicationEditorUseObject> data;
+
+        try {
+            var commandForm = PartyUtil.getHome().getGetPartyApplicationEditorUsesForm();
+            var command = CDI.current().select(GetPartyApplicationEditorUsesCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationEditorUseName(applicationEditorUseName);
+            commandForm.setEditorName(editorName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, PartyApplicationEditorUseConstants.COMPONENT_VENDOR_NAME,
+                        PartyApplicationEditorUseConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var partyApplicationEditorUses = command.getEntitiesForGraphQl(userVisitPK, commandForm).stream()
+                            .map(PartyApplicationEditorUseObject::new)
+                            .toList();
+
+                    data = new CountedObjects<>(objectLimiter, partyApplicationEditorUses);
                 }
             }
         } catch (NamingException ex) {

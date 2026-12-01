@@ -16,6 +16,8 @@
 
 package com.echothree.control.user.party.common.result;
 
+import com.echothree.model.control.core.common.transfer.ApplicationEditorTransfer;
+import com.echothree.model.control.core.common.transfer.ApplicationEditorUseTransfer;
 import com.echothree.model.control.party.common.transfer.PartyApplicationEditorUseTransfer;
 import com.echothree.model.control.party.common.transfer.PartyTransfer;
 import com.echothree.util.common.command.BaseResult;
@@ -26,6 +28,12 @@ public interface GetPartyApplicationEditorUsesResult
     
     PartyTransfer getParty();
     void setParty(PartyTransfer party);
+
+    ApplicationEditorUseTransfer getApplicationEditorUse();
+    void setApplicationEditorUse(ApplicationEditorUseTransfer applicationEditorUse);
+
+    ApplicationEditorTransfer getApplicationEditor();
+    void setApplicationEditor(ApplicationEditorTransfer applicationEditor);
 
     Long getPartyApplicationEditorUseCount();
     void setPartyApplicationEditorUseCount(Long partyApplicationEditorUseCount);

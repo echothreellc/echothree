@@ -134,7 +134,7 @@ public class PartyApplicationEditorUseControl
                 .orElse(0L);
     }
 
-    private PartyApplicationEditorUse getPartyApplicationEditorUse(Party party, ApplicationEditorUse applicationEditorUse, EntityPermission entityPermission) {
+    public PartyApplicationEditorUse getPartyApplicationEditorUse(Party party, ApplicationEditorUse applicationEditorUse, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(PartyApplicationEditorUses.fields())
                 .from(PartyApplicationEditorUses)

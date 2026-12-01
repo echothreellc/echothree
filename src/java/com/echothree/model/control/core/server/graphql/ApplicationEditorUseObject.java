@@ -24,9 +24,13 @@ import com.echothree.model.control.graphql.server.graphql.count.CountingDataConn
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
+import com.echothree.model.control.party.server.graphql.PartyApplicationEditorUseObject;
+import com.echothree.model.control.party.server.graphql.PartySecurityUtils;
 import com.echothree.model.data.core.common.ApplicationEditorUseDescriptionConstants;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUseDetail;
+import com.echothree.model.data.party.common.PartyApplicationEditorUseConstants;
 import com.echothree.util.server.persistence.Session;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
@@ -158,6 +162,30 @@ public class ApplicationEditorUseObject
                         .toList();
 
                 result = new CountedObjects<>(objectLimiter, applicationEditorUseDescriptions);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("party application editor uses")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyApplicationEditorUseObject> getPartyApplicationEditorUses(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyApplicationEditorUseObject> result = Connections.emptyConnection();
+
+        if(PartySecurityUtils.getHasPartyApplicationEditorUsesAccess(env)) {
+            var partyApplicationEditorUseControl = Session.getModelController(PartyApplicationEditorUseControl.class);
+            var totalCount = partyApplicationEditorUseControl.countPartyApplicationEditorUsesByApplicationEditorUse(applicationEditorUse);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyApplicationEditorUseConstants.COMPONENT_VENDOR_NAME,
+                    PartyApplicationEditorUseConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var partyApplicationEditorUses = partyApplicationEditorUseControl.getPartyApplicationEditorUsesByApplicationEditorUse(applicationEditorUse).stream()
+                        .map(PartyApplicationEditorUseObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, partyApplicationEditorUses);
             }
         }
 
