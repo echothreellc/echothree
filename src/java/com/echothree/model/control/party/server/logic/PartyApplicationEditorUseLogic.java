@@ -22,11 +22,14 @@ import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.core.server.logic.EntityInstanceLogic;
 import com.echothree.model.control.party.common.exception.UnknownPartyApplicationEditorUseException;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
+import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.party.server.entity.Party;
@@ -61,6 +64,12 @@ public class PartyApplicationEditorUseLogic
     protected ApplicationEditorUseLogic applicationEditorUseLogic;
 
     @Inject
+    protected ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
+    protected EditorLogic editorLogic;
+
+    @Inject
     protected EntityInstanceLogic entityInstanceLogic;
 
     protected PartyApplicationEditorUseLogic() {
@@ -83,15 +92,15 @@ public class PartyApplicationEditorUseLogic
     }
 
     public PartyApplicationEditorUse getPartyApplicationEditorUseByUniversalSpec(final ExecutionErrorAccumulator eea,
-            final PartyApplicationEditorUseUniversalSpec universalSpec, final EntityPermission entityPermission) {
+            final PartyApplicationEditorUseUniversalSpec universalSpec, final EntityPermission entityPermission, final Party defaultParty) {
         PartyApplicationEditorUse partyApplicationEditorUse = null;
         var partyName = universalSpec.getPartyName();
         var applicationName = universalSpec.getApplicationName();
         var applicationEditorUseName = universalSpec.getApplicationEditorUseName();
         var entitySpecCount = entityInstanceLogic.countPossibleEntitySpecs(universalSpec);
 
-        if(partyName != null && applicationName != null && applicationEditorUseName != null && entitySpecCount == 0) {
-            var party = partyLogic.getPartyByName(eea, partyName);
+        if((partyName != null || defaultParty != null) && applicationName != null && applicationEditorUseName != null && entitySpecCount == 0) {
+            var party = partyName == null ? defaultParty : partyLogic.getPartyByName(eea, partyName);
 
             if(eea == null || !eea.hasExecutionErrors()) {
                 var application = applicationLogic.getApplicationByName(eea, applicationName);
@@ -119,8 +128,27 @@ public class PartyApplicationEditorUseLogic
     }
 
     public PartyApplicationEditorUse getPartyApplicationEditorUseByUniversalSpec(final ExecutionErrorAccumulator eea,
+            final PartyApplicationEditorUseUniversalSpec universalSpec, final EntityPermission entityPermission) {
+        return getPartyApplicationEditorUseByUniversalSpec(eea, universalSpec, entityPermission, null);
+    }
+
+    public PartyApplicationEditorUse getPartyApplicationEditorUseByUniversalSpec(final ExecutionErrorAccumulator eea,
             final PartyApplicationEditorUseUniversalSpec universalSpec) {
         return getPartyApplicationEditorUseByUniversalSpec(eea, universalSpec, EntityPermission.READ_ONLY);
+    }
+
+    public ApplicationEditor getApplicationEditor(final ExecutionErrorAccumulator eea, final Application application, final String editorName) {
+        ApplicationEditor applicationEditor = null;
+
+        if(editorName != null) {
+            var editor = editorLogic.getEditorByName(eea, editorName);
+
+            if(eea == null || !eea.hasExecutionErrors()) {
+                applicationEditor = applicationEditorLogic.getApplicationEditor(eea, application, editor);
+            }
+        }
+
+        return applicationEditor;
     }
 
     public EffectiveSettings getEffectiveSettings(final PartyApplicationEditorUseDetail preference) {

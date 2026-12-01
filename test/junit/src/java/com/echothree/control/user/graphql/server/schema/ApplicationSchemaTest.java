@@ -373,6 +373,29 @@ public class ApplicationSchemaTest {
     }
 
     @Test
+    public void partyApplicationEditorUseEditAndDeleteAcceptAlternativeIdentifiers() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+        var edit = mutation.getFieldDefinition("editPartyApplicationEditorUse");
+        var delete = mutation.getFieldDefinition("deletePartyApplicationEditorUse");
+        var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
+        var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
+
+        for(var input : List.of(editInput, deleteInput)) {
+            for(var field : List.of("partyName", "applicationName", "applicationEditorUseName", "id")) {
+                assertFalse(input.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
+            }
+            assertEquals("ID", GraphQLTypeUtil.unwrapAll(input.getFieldDefinition("id").getType()).getName());
+            assertNull(input.getFieldDefinition("entityRef"));
+        }
+        for(var field : List.of("editorName", "preferredHeight", "preferredWidth")) {
+            assertFalse(editInput.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
+            assertNull(deleteInput.getFieldDefinition(field));
+        }
+        assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(edit.getType())).getFieldDefinition("id"));
+        assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(delete.getType())).getFieldDefinition("commandResult"));
+    }
+
+    @Test
     public void queriesExposePartyApplicationEditorUseKeysAndConnections() {
         var schemas = GraphQlSchemaUtils.getInstance();
 

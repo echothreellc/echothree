@@ -11581,6 +11581,97 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject editPartyApplicationEditorUse(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("applicationEditorUseName") final String applicationEditorUseName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("editorName") final String editorName,
+            @GraphQLName("preferredHeight") final String preferredHeight,
+            @GraphQLName("preferredWidth") final String preferredWidth) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = partyService.getPartyApplicationEditorUseUniversalSpec();
+
+            spec.setPartyName(partyName);
+            spec.setApplicationName(applicationName);
+            spec.setApplicationEditorUseName(applicationEditorUseName);
+            spec.setUuid(id);
+
+            var commandForm = partyService.getEditPartyApplicationEditorUseForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = partyService.editPartyApplicationEditorUse(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getPartyApplicationEditorUse().getEntityInstance());
+
+                if(arguments.containsKey("editorName")) {
+                    edit.setEditorName(editorName);
+                }
+                if(arguments.containsKey("preferredHeight")) {
+                    edit.setPreferredHeight(preferredHeight);
+                }
+                if(arguments.containsKey("preferredWidth")) {
+                    edit.setPreferredWidth(preferredWidth);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = partyService.editPartyApplicationEditorUse(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    partyService.editPartyApplicationEditorUse(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deletePartyApplicationEditorUse(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("applicationEditorUseName") final String applicationEditorUseName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var commandForm = partyService.getDeletePartyApplicationEditorUseForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationEditorUseName(applicationEditorUseName);
+            commandForm.setUuid(id);
+
+            mutationResultObject.setCommandResult(partyService.deletePartyApplicationEditorUse(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultObject createPartyEntityType(final DataFetchingEnvironment env,
             @GraphQLName("partyName") final String partyName,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,

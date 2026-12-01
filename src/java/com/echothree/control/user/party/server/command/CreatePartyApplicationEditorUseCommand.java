@@ -18,17 +18,15 @@ package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.form.CreatePartyApplicationEditorUseForm;
 import com.echothree.control.user.party.common.result.PartyResultFactory;
-import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
-import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
+import com.echothree.model.control.party.server.logic.PartyApplicationEditorUseLogic;
 import com.echothree.model.control.party.server.logic.PartyLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.party.server.entity.PartyApplicationEditorUse;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -70,16 +68,13 @@ public class CreatePartyApplicationEditorUseCommand
     PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
-    ApplicationEditorLogic applicationEditorLogic;
+    PartyApplicationEditorUseLogic partyApplicationEditorUseLogic;
 
     @Inject
     ApplicationEditorUseLogic applicationEditorUseLogic;
 
     @Inject
     ApplicationLogic applicationLogic;
-
-    @Inject
-    EditorLogic editorLogic;
 
     @Inject
     PartyLogic partyLogic;
@@ -109,21 +104,16 @@ public class CreatePartyApplicationEditorUseCommand
                     partyApplicationEditorUse = partyApplicationEditorUseControl.getPartyApplicationEditorUse(party, applicationEditorUse);
                     
                     if(partyApplicationEditorUse == null) {
-                        var editorName = form.getEditorName();
-                        var editor = editorName == null ? null : editorLogic.getEditorByName(this, editorName);
-                        
-                        if(!hasExecutionErrors()) {
-                            var applicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
-                            
-                            if(!hasExecutionErrors()) {
-                                var strPreferredHeight = form.getPreferredHeight();
-                                var preferredHeight = strPreferredHeight == null ? null : Integer.valueOf(strPreferredHeight);
-                                var strPreferredWidth = form.getPreferredWidth();
-                                var preferredWidth = strPreferredWidth == null ? null : Integer.valueOf(strPreferredWidth);
+                        var applicationEditor = partyApplicationEditorUseLogic.getApplicationEditor(this, application, form.getEditorName());
 
-                                partyApplicationEditorUse = partyApplicationEditorUseControl.createPartyApplicationEditorUse(party, applicationEditorUse, applicationEditor, preferredHeight, preferredWidth,
-                                        getPartyPK());
-                            }
+                        if(!hasExecutionErrors()) {
+                            var strPreferredHeight = form.getPreferredHeight();
+                            var preferredHeight = strPreferredHeight == null ? null : Integer.valueOf(strPreferredHeight);
+                            var strPreferredWidth = form.getPreferredWidth();
+                            var preferredWidth = strPreferredWidth == null ? null : Integer.valueOf(strPreferredWidth);
+
+                            partyApplicationEditorUse = partyApplicationEditorUseControl.createPartyApplicationEditorUse(party, applicationEditorUse,
+                                    applicationEditor, preferredHeight, preferredWidth, getPartyPK());
                         }
                     } else {
                         addExecutionError(ExecutionErrors.DuplicatePartyApplicationEditorUse.name(), partyName, applicationName, applicationEditorUseName);

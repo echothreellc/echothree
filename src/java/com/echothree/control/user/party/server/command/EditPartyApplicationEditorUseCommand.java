@@ -18,25 +18,16 @@ package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.edit.PartyApplicationEditorUseEdit;
 import com.echothree.control.user.party.common.edit.PartyEditFactory;
-import com.echothree.control.user.party.common.form.EditPartyApplicationEditorUseForm;
 import com.echothree.control.user.party.common.result.EditPartyApplicationEditorUseResult;
 import com.echothree.control.user.party.common.result.PartyResultFactory;
-import com.echothree.control.user.party.common.spec.PartyApplicationEditorUseSpec;
-import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
-import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
-import com.echothree.model.control.core.server.logic.ApplicationLogic;
-import com.echothree.model.control.core.server.logic.EditorLogic;
+import com.echothree.control.user.party.common.spec.PartyApplicationEditorUseUniversalSpec;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
-import com.echothree.model.control.party.server.logic.PartyLogic;
+import com.echothree.model.control.party.server.logic.PartyApplicationEditorUseLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.party.server.entity.PartyApplicationEditorUse;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseEditCommand;
@@ -49,7 +40,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditPartyApplicationEditorUseCommand
-        extends BaseEditCommand<PartyApplicationEditorUseSpec, PartyApplicationEditorUseEdit, EditPartyApplicationEditorUseResult, PartyApplicationEditorUse, PartyApplicationEditorUse> {
+        extends BaseEditCommand<PartyApplicationEditorUseUniversalSpec, PartyApplicationEditorUseEdit, EditPartyApplicationEditorUseResult, PartyApplicationEditorUse, PartyApplicationEditorUse> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -65,8 +56,10 @@ public class EditPartyApplicationEditorUseCommand
         
         SPEC_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null),
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -80,21 +73,8 @@ public class EditPartyApplicationEditorUseCommand
     PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
-    ApplicationEditorLogic applicationEditorLogic;
+    PartyApplicationEditorUseLogic partyApplicationEditorUseLogic;
 
-    @Inject
-    ApplicationEditorUseLogic applicationEditorUseLogic;
-
-    @Inject
-    ApplicationLogic applicationLogic;
-
-    @Inject
-    EditorLogic editorLogic;
-
-    @Inject
-    PartyLogic partyLogic;
-
-    
     /** Creates a new instance of EditPartyApplicationEditorUseCommand */
     public EditPartyApplicationEditorUseCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -110,38 +90,10 @@ public class EditPartyApplicationEditorUseCommand
         return PartyEditFactory.getPartyApplicationEditorUseEdit();
     }
 
-    Application application;
-    
     @Override
     public PartyApplicationEditorUse getEntity(EditPartyApplicationEditorUseResult result) {
-        PartyApplicationEditorUse partyApplicationEditorUse = null;
-        var partyName = spec.getPartyName();
-        var party = partyName == null ? getParty() : partyLogic.getPartyByName(this, partyName);
-        
-        if(!hasExecutionErrors()) {
-            var applicationName = spec.getApplicationName();
-            
-            application = applicationLogic.getApplicationByName(this, applicationName);
-            
-            if(!hasExecutionErrors()) {
-                var applicationEditorUseName = spec.getApplicationEditorUseName();
-                var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
-                
-                if(!hasExecutionErrors()) {
-                    if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                        partyApplicationEditorUse = partyApplicationEditorUseControl.getPartyApplicationEditorUse(party, applicationEditorUse);
-                    } else { // EditMode.UPDATE
-                        partyApplicationEditorUse = partyApplicationEditorUseControl.getPartyApplicationEditorUseForUpdate(party, applicationEditorUse);
-                    }
-                    
-                    if(partyApplicationEditorUse == null) {
-                        addExecutionError(ExecutionErrors.DuplicatePartyApplicationEditorUse.name(), partyName, applicationName, applicationEditorUseName);
-                    }
-                }
-            }
-        }
-
-        return partyApplicationEditorUse;
+        return partyApplicationEditorUseLogic.getPartyApplicationEditorUseByUniversalSpec(this, spec,
+                editModeToEntityPermission(editMode), getParty());
     }
 
     @Override
@@ -162,7 +114,7 @@ public class EditPartyApplicationEditorUseCommand
         var preferredHeight = partyApplicationEditorUseDetail.getPreferredHeight();
         var preferredWidth = partyApplicationEditorUseDetail.getPreferredWidth();
 
-        applicationEditor = partyApplicationEditorUseDetail.getApplicationEditor();
+        var applicationEditor = partyApplicationEditorUseDetail.getApplicationEditor();
        
         edit.setEditorName(applicationEditor == null ? null : applicationEditor.getLastDetail().getEditor().getLastDetail().getEditorName());
         edit.setPreferredHeight(preferredHeight == null ? null : preferredHeight.toString());
@@ -171,12 +123,9 @@ public class EditPartyApplicationEditorUseCommand
 
     @Override
     public void canUpdate(PartyApplicationEditorUse partyApplicationEditorUse) {
-        var editorName = edit.getEditorName();
-        var editor = editorName == null ? null : editorLogic.getEditorByName(this, editorName);
+        var application = partyApplicationEditorUse.getLastDetail().getApplicationEditorUse().getLastDetail().getApplication();
 
-        if(!hasExecutionErrors()) {
-            applicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
-        }
+        applicationEditor = partyApplicationEditorUseLogic.getApplicationEditor(this, application, edit.getEditorName());
     }
 
     @Override
