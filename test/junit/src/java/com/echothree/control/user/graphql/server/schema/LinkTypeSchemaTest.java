@@ -86,6 +86,12 @@ public class LinkTypeSchemaTest {
             for(var field : List.of("description", "guidance", "guidanceMimeType")) {
                 assertNull(linkTypeType.getFieldDefinition(field));
             }
+
+            var translation = schema.getObjectType("LinkTypeTranslation");
+            var language = translation.getFieldDefinition("language");
+            assertEquals("Language", GraphQLTypeUtil.unwrapAll(language.getType()).getName());
+            assertFalse(language.getType() instanceof GraphQLNonNull);
+            assertNull(translation.getFieldDefinition("languageIsoName"));
         }
     }
 

@@ -18,11 +18,11 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateEditorDescriptionForm;
 import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -61,9 +61,11 @@ public class CreateEditorDescriptionCommand
     EditorControl editorControl;
 
     @Inject
-    PartyControl partyControl;
+    EditorLogic editorLogic;
 
-    
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of CreateEditorDescriptionCommand */
     public CreateEditorDescriptionCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -72,27 +74,18 @@ public class CreateEditorDescriptionCommand
     @Override
     protected BaseResult execute() {
         var editorName = form.getEditorName();
-        var editor = editorControl.getEditorByName(editorName);
-        
-        if(editor != null) {
-            var languageIsoName = form.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
-            
-            if(language != null) {
-                var editorDescription = editorControl.getEditorDescription(editor, language);
-                
-                if(editorDescription == null) {
-                    var description = form.getDescription();
-                    
-                    editorControl.createEditorDescription(editor, language, description, getPartyPK());
-                } else {
-                    addExecutionError(ExecutionErrors.DuplicateEditorDescription.name(), editorName, languageIsoName);
-                }
+        var languageIsoName = form.getLanguageIsoName();
+        var editor = editorLogic.getEditorByName(this, editorName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+
+        if(!hasExecutionErrors()) {
+            var editorDescription = editorControl.getEditorDescription(editor, language);
+
+            if(editorDescription == null) {
+                editorControl.createEditorDescription(editor, language, form.getDescription(), getPartyPK());
             } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+                addExecutionError(ExecutionErrors.DuplicateEditorDescription.name(), editorName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownEditorName.name(), editorName);
         }
         
         return null;

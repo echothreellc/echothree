@@ -23,12 +23,11 @@ import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditEditorResult;
 import com.echothree.control.user.core.common.spec.EditorSpec;
 import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Editor;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -78,7 +77,9 @@ public class EditEditorCommand
     @Inject
     EditorControl editorControl;
 
-    
+    @Inject
+    EditorLogic editorLogic;
+
     /** Creates a new instance of EditEditorCommand */
     public EditEditorCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -96,20 +97,7 @@ public class EditEditorCommand
 
     @Override
     public Editor getEntity(EditEditorResult result) {
-        Editor editor;
-        var editorName = spec.getEditorName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            editor = editorControl.getEditorByName(editorName);
-        } else { // EditMode.UPDATE
-            editor = editorControl.getEditorByNameForUpdate(editorName);
-        }
-
-        if(editor == null) {
-            addExecutionError(ExecutionErrors.UnknownEditorName.name(), editorName);
-        }
-
-        return editor;
+        return editorLogic.getEditorByName(this, spec.getEditorName(), editModeToEntityPermission(editMode));
     }
 
     @Override

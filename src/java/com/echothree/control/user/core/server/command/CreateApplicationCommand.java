@@ -18,14 +18,11 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateApplicationForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
-import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.core.server.entity.Application;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -60,9 +57,8 @@ public class CreateApplicationCommand
     }
 
     @Inject
-    ApplicationControl applicationControl;
+    ApplicationLogic applicationLogic;
 
-    
     /** Creates a new instance of CreateApplicationCommand */
     public CreateApplicationCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -72,22 +68,12 @@ public class CreateApplicationCommand
     protected BaseResult execute() {
         var result = CoreResultFactory.getCreateApplicationResult();
         var applicationName = form.getApplicationName();
-        var application = applicationControl.getApplicationByName(applicationName);
-        
-        if(application == null) {
-            var partyPK = getPartyPK();
-            var isDefault = Boolean.valueOf(form.getIsDefault());
-            var sortOrder = Integer.valueOf(form.getSortOrder());
-            var description = form.getDescription();
-            
-            application = applicationControl.createApplication(applicationName, isDefault, sortOrder, partyPK);
-            
-            if(description != null) {
-                applicationControl.createApplicationDescription(application, getPreferredLanguage(), description, partyPK);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.DuplicateApplicationName.name(), applicationName);
-        }
+        var isDefault = Boolean.valueOf(form.getIsDefault());
+        var sortOrder = Integer.valueOf(form.getSortOrder());
+        var description = form.getDescription();
+
+        var application = applicationLogic.createApplication(this, applicationName, isDefault, sortOrder,
+                getPreferredLanguage(), description, getPartyPK());
         
         if(application != null) {
             result.setEntityRef(application.getPrimaryKey().getEntityRef());

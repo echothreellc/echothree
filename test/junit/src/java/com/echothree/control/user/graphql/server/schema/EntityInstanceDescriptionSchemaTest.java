@@ -69,7 +69,10 @@ public class EntityInstanceDescriptionSchemaTest {
 
             var description = schema.getObjectType("EntityInstanceDescription");
             assertEquals("EntityInstance", GraphQLTypeUtil.unwrapAll(description.getFieldDefinition("entityInstance").getType()).getName());
-            assertInstanceOf(GraphQLNonNull.class, description.getFieldDefinition("languageIsoName").getType());
+            var language = description.getFieldDefinition("language");
+            assertEquals("Language", GraphQLTypeUtil.unwrapAll(language.getType()).getName());
+            assertFalse(language.getType() instanceof GraphQLNonNull);
+            assertNull(description.getFieldDefinition("languageIsoName"));
             assertInstanceOf(GraphQLNonNull.class, description.getFieldDefinition("description").getType());
         }
     }

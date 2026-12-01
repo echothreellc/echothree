@@ -18,11 +18,11 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.DeleteApplicationDescriptionForm;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -60,9 +60,11 @@ public class DeleteApplicationDescriptionCommand
     ApplicationControl applicationControl;
 
     @Inject
-    PartyControl partyControl;
+    ApplicationLogic applicationLogic;
 
-    
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of DeleteApplicationDescriptionCommand */
     public DeleteApplicationDescriptionCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -71,25 +73,18 @@ public class DeleteApplicationDescriptionCommand
     @Override
     protected BaseResult execute() {
         var applicationName = form.getApplicationName();
-        var application = applicationControl.getApplicationByName(applicationName);
-        
-        if(application != null) {
-            var languageIsoName = form.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
-            
-            if(language != null) {
-                var applicationDescription = applicationControl.getApplicationDescriptionForUpdate(application, language);
-                
-                if(applicationDescription != null) {
-                    applicationControl.deleteApplicationDescription(applicationDescription, getPartyPK());
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownApplicationDescription.name(), applicationName, languageIsoName);
-                }
+        var languageIsoName = form.getLanguageIsoName();
+        var application = applicationLogic.getApplicationByName(this, applicationName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+
+        if(!hasExecutionErrors()) {
+            var applicationDescription = applicationControl.getApplicationDescriptionForUpdate(application, language);
+
+            if(applicationDescription != null) {
+                applicationControl.deleteApplicationDescription(applicationDescription, getPartyPK());
             } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+                addExecutionError(ExecutionErrors.UnknownApplicationDescription.name(), applicationName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownApplicationName.name(), applicationName);
         }
         
         return null;

@@ -19,16 +19,17 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetApplicationDescriptionForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.core.server.entity.ApplicationDescription;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.BaseSingleEntityCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
@@ -38,7 +39,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class GetApplicationDescriptionCommand
-        extends BaseSimpleCommand<GetApplicationDescriptionForm> {
+        extends BaseSingleEntityCommand<ApplicationDescription, GetApplicationDescriptionForm> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
@@ -52,7 +53,8 @@ public class GetApplicationDescriptionCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 
@@ -60,8 +62,10 @@ public class GetApplicationDescriptionCommand
     ApplicationControl applicationControl;
 
     @Inject
-    PartyControl partyControl;
+    ApplicationLogic applicationLogic;
 
+    @Inject
+    LanguageLogic languageLogic;
     
     /** Creates a new instance of GetApplicationDescriptionCommand */
     public GetApplicationDescriptionCommand() {
@@ -69,28 +73,30 @@ public class GetApplicationDescriptionCommand
     }
     
     @Override
-    protected BaseResult execute() {
-        var result = CoreResultFactory.getGetApplicationDescriptionResult();
+    protected ApplicationDescription getEntity() {
         var applicationName = form.getApplicationName();
-        var application = applicationControl.getApplicationByName(applicationName);
+        var languageIsoName = form.getLanguageIsoName();
+        var application = applicationLogic.getApplicationByName(this, applicationName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+        ApplicationDescription applicationDescription = null;
 
-        if(application != null) {
-            var languageIsoName = form.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
+        if(!hasExecutionErrors()) {
+            applicationDescription = applicationControl.getApplicationDescription(application, language);
 
-            if(language != null) {
-                var applicationDescription = applicationControl.getApplicationDescription(application, language);
-
-                if(applicationDescription != null) {
-                    result.setApplicationDescription(applicationControl.getApplicationDescriptionTransfer(getUserVisit(), applicationDescription));
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownApplicationDescription.name(), applicationName, languageIsoName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+            if(applicationDescription == null) {
+                addExecutionError(ExecutionErrors.UnknownApplicationDescription.name(), applicationName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownApplicationName.name(), applicationName);
+        }
+
+        return applicationDescription;
+    }
+
+    @Override
+    protected BaseResult getResult(ApplicationDescription applicationDescription) {
+        var result = CoreResultFactory.getGetApplicationDescriptionResult();
+
+        if(applicationDescription != null) {
+            result.setApplicationDescription(applicationControl.getApplicationDescriptionTransfer(getUserVisit(), applicationDescription));
         }
 
         return result;

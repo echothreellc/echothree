@@ -50,9 +50,11 @@ public class GetEditorCommand
                         new SecurityRoleDefinition(SecurityRoleGroups.Editor.name(), SecurityRoles.Review.name())
                 ))
         ));
-        
+
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
@@ -61,7 +63,7 @@ public class GetEditorCommand
 
     @Inject
     EditorLogic editorLogic;
-    
+
     /** Creates a new instance of GetEditorCommand */
     public GetEditorCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
@@ -69,10 +71,9 @@ public class GetEditorCommand
     
     @Override
     protected Editor getEntity() {
-        var editorName = form.getEditorName();
-        var editor = editorLogic.getEditorByName(this, editorName);
+        var editor = editorLogic.getEditorByUniversalSpec(this, form);
 
-        if(!hasExecutionErrors()) {
+        if(editor != null) {
             sendEvent(editor.getPrimaryKey(), EventTypes.READ, null, null, getPartyPK());
         }
 

@@ -19,17 +19,18 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetApplicationEditorUseDescriptionForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.core.server.entity.ApplicationEditorUseDescription;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.BaseSingleEntityCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
@@ -39,7 +40,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class GetApplicationEditorUseDescriptionCommand
-        extends BaseSimpleCommand<GetApplicationEditorUseDescriptionForm> {
+        extends BaseSingleEntityCommand<ApplicationEditorUseDescription, GetApplicationEditorUseDescriptionForm> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
@@ -54,7 +55,8 @@ public class GetApplicationEditorUseDescriptionCommand
         
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 
@@ -62,11 +64,13 @@ public class GetApplicationEditorUseDescriptionCommand
     ApplicationControl applicationControl;
 
     @Inject
-    PartyControl partyControl;
-
-    @Inject
     ApplicationLogic applicationLogic;
 
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
+    LanguageLogic languageLogic;
     
     /** Creates a new instance of GetApplicationEditorUseDescriptionCommand */
     public GetApplicationEditorUseDescriptionCommand() {
@@ -74,35 +78,37 @@ public class GetApplicationEditorUseDescriptionCommand
     }
     
     @Override
-    protected BaseResult execute() {
-        var result = CoreResultFactory.getGetApplicationEditorUseDescriptionResult();
+    protected ApplicationEditorUseDescription getEntity() {
         var applicationName = form.getApplicationName();
+        var applicationEditorUseName = form.getApplicationEditorUseName();
+        var languageIsoName = form.getLanguageIsoName();
         var application = applicationLogic.getApplicationByName(this, applicationName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+        ApplicationEditorUseDescription applicationEditorUseDescription = null;
 
         if(!hasExecutionErrors()) {
-            var applicationEditorUseName = form.getApplicationEditorUseName();
-            var applicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
+            var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
 
-            if(applicationEditorUse != null) {
-                var languageIsoName = form.getLanguageIsoName();
-                var language = partyControl.getLanguageByIsoName(languageIsoName);
+            if(!hasExecutionErrors()) {
+                applicationEditorUseDescription = applicationControl.getApplicationEditorUseDescription(applicationEditorUse, language);
 
-                if(language != null) {
-                    var applicationEditorUseDescription = applicationControl.getApplicationEditorUseDescription(applicationEditorUse, language);
-
-                    if(applicationEditorUseDescription != null) {
-                        result.setApplicationEditorUseDescription(applicationControl.getApplicationEditorUseDescriptionTransfer(getUserVisit(), applicationEditorUseDescription));
-                    } else {
-                        addExecutionError(ExecutionErrors.UnknownApplicationEditorUseDescription.name(), applicationName, applicationEditorUseName, languageIsoName);
-                    }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+                if(applicationEditorUseDescription == null) {
+                    addExecutionError(ExecutionErrors.UnknownApplicationEditorUseDescription.name(), applicationName, applicationEditorUseName, languageIsoName);
                 }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownApplicationEditorUseName.name(), applicationName, applicationEditorUseName);
             }
         }
-        
+
+        return applicationEditorUseDescription;
+    }
+
+    @Override
+    protected BaseResult getResult(ApplicationEditorUseDescription applicationEditorUseDescription) {
+        var result = CoreResultFactory.getGetApplicationEditorUseDescriptionResult();
+
+        if(applicationEditorUseDescription != null) {
+            result.setApplicationEditorUseDescription(applicationControl.getApplicationEditorUseDescriptionTransfer(getUserVisit(), applicationEditorUseDescription));
+        }
+
         return result;
     }
     

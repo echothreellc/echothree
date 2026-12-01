@@ -18,14 +18,11 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateEditorForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
-import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.core.server.entity.Editor;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -67,9 +64,8 @@ public class CreateEditorCommand
     }
 
     @Inject
-    EditorControl editorControl;
+    EditorLogic editorLogic;
 
-    
     /** Creates a new instance of CreateEditorCommand */
     public CreateEditorCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -79,36 +75,25 @@ public class CreateEditorCommand
     protected BaseResult execute() {
         var result = CoreResultFactory.getCreateEditorResult();
         var editorName = form.getEditorName();
-        var editor = editorControl.getEditorByName(editorName);
-        
-        if(editor == null) {
-            var partyPK = getPartyPK();
-            var hasDimensions = Boolean.valueOf(form.getHasDimensions());
-            var strMinimumHeight = form.getMinimumHeight();
-            var minimumHeight = strMinimumHeight == null ? null : Integer.valueOf(strMinimumHeight);
-            var strMinimumWidth = form.getMinimumWidth();
-            var minimumWidth = strMinimumWidth == null ? null : Integer.valueOf(strMinimumWidth);
-            var strMaximumHeight = form.getMaximumHeight();
-            var maximumHeight = strMaximumHeight == null ? null : Integer.valueOf(strMaximumHeight);
-            var strMaximumWidth = form.getMaximumWidth();
-            var maximumWidth = strMaximumWidth == null ? null : Integer.valueOf(strMaximumWidth);
-            var strDefaultHeight = form.getDefaultHeight();
-            var defaultHeight = strDefaultHeight == null ? null : Integer.valueOf(strDefaultHeight);
-            var strDefaultWidth = form.getDefaultWidth();
-            var defaultWidth = strDefaultWidth == null ? null : Integer.valueOf(strDefaultWidth);
-            var isDefault = Boolean.valueOf(form.getIsDefault());
-            var sortOrder = Integer.valueOf(form.getSortOrder());
-            var description = form.getDescription();
-            
-            editor = editorControl.createEditor(editorName, hasDimensions, minimumHeight, minimumWidth, maximumHeight, maximumWidth, defaultHeight, defaultWidth,
-                    isDefault, sortOrder, partyPK);
-            
-            if(description != null) {
-                editorControl.createEditorDescription(editor, getPreferredLanguage(), description, partyPK);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.DuplicateEditorName.name(), editorName);
-        }
+        var hasDimensions = Boolean.valueOf(form.getHasDimensions());
+        var minimumHeightInput = form.getMinimumHeight();
+        var minimumHeight = minimumHeightInput == null ? null : Integer.valueOf(minimumHeightInput);
+        var minimumWidthInput = form.getMinimumWidth();
+        var minimumWidth = minimumWidthInput == null ? null : Integer.valueOf(minimumWidthInput);
+        var maximumHeightInput = form.getMaximumHeight();
+        var maximumHeight = maximumHeightInput == null ? null : Integer.valueOf(maximumHeightInput);
+        var maximumWidthInput = form.getMaximumWidth();
+        var maximumWidth = maximumWidthInput == null ? null : Integer.valueOf(maximumWidthInput);
+        var defaultHeightInput = form.getDefaultHeight();
+        var defaultHeight = defaultHeightInput == null ? null : Integer.valueOf(defaultHeightInput);
+        var defaultWidthInput = form.getDefaultWidth();
+        var defaultWidth = defaultWidthInput == null ? null : Integer.valueOf(defaultWidthInput);
+        var isDefault = Boolean.valueOf(form.getIsDefault());
+        var sortOrder = Integer.valueOf(form.getSortOrder());
+        var description = form.getDescription();
+
+        var editor = editorLogic.createEditor(this, editorName, hasDimensions, minimumHeight, minimumWidth, maximumHeight, maximumWidth,
+                defaultHeight, defaultWidth, isDefault, sortOrder, getPreferredLanguage(), description, getPartyPK());
         
         if(editor != null) {
             result.setEntityRef(editor.getPrimaryKey().getEntityRef());

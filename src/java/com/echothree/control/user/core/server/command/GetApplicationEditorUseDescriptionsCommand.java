@@ -19,26 +19,33 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetApplicationEditorUseDescriptionsForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
+import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
+import com.echothree.model.data.core.server.entity.ApplicationEditorUseDescription;
+import com.echothree.model.data.core.server.factory.ApplicationEditorUseDescriptionFactory;
+import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.BasePaginatedMultipleEntitiesCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
+import java.util.Collection;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 
 @Dependent
 public class GetApplicationEditorUseDescriptionsCommand
-        extends BaseSimpleCommand<GetApplicationEditorUseDescriptionsForm> {
+        extends BasePaginatedMultipleEntitiesCommand<ApplicationEditorUseDescription, GetApplicationEditorUseDescriptionsForm> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
@@ -52,8 +59,9 @@ public class GetApplicationEditorUseDescriptionsCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, false, null, null)
         );
     }
 
@@ -61,31 +69,90 @@ public class GetApplicationEditorUseDescriptionsCommand
     ApplicationControl applicationControl;
 
     @Inject
+    PartyControl partyControl;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
-    
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of GetApplicationEditorUseDescriptionsCommand */
     public GetApplicationEditorUseDescriptionsCommand() {
-        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
+        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
     }
-    
+
+    private ApplicationEditorUse applicationEditorUse;
+    private Language language;
+
     @Override
-    protected BaseResult execute() {
-        var result = CoreResultFactory.getGetApplicationEditorUseDescriptionsResult();
+    protected void handleForm() {
         var applicationName = form.getApplicationName();
-        var application = applicationLogic.getApplicationByName(this, applicationName);
+        var applicationEditorUseName = form.getApplicationEditorUseName();
+        var languageIsoName = form.getLanguageIsoName();
+
+        if(applicationName != null && applicationEditorUseName != null && languageIsoName == null) {
+            var application = applicationLogic.getApplicationByName(this, applicationName);
+
+            if(!hasExecutionErrors()) {
+                applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+            }
+        } else if(applicationName == null && applicationEditorUseName == null && languageIsoName != null) {
+            language = languageLogic.getLanguageByName(this, languageIsoName);
+        } else {
+            addExecutionError(ExecutionErrors.InvalidParameterCount.name());
+        }
+    }
+
+    @Override
+    protected Long getTotalEntities() {
+        Long totalEntities = null;
 
         if(!hasExecutionErrors()) {
-            var applicationEditorUseName = form.getApplicationEditorUseName();
-            var applicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
+            totalEntities = applicationEditorUse == null ? applicationControl.countApplicationEditorUseDescriptionsByLanguage(language)
+                    : applicationControl.countApplicationEditorUseDescriptionsByApplicationEditorUse(applicationEditorUse);
+        }
+
+        return totalEntities;
+    }
+
+    @Override
+    protected Collection<ApplicationEditorUseDescription> getEntities() {
+        Collection<ApplicationEditorUseDescription> applicationEditorUseDescriptions = null;
+
+        if(!hasExecutionErrors()) {
+            applicationEditorUseDescriptions = applicationEditorUse == null ? applicationControl.getApplicationEditorUseDescriptionsByLanguage(language)
+                    : applicationControl.getApplicationEditorUseDescriptionsByApplicationEditorUse(applicationEditorUse);
+        }
+
+        return applicationEditorUseDescriptions;
+    }
+
+    @Override
+    protected BaseResult getResult(Collection<ApplicationEditorUseDescription> applicationEditorUseDescriptions) {
+        var result = CoreResultFactory.getGetApplicationEditorUseDescriptionsResult();
+
+        if(applicationEditorUseDescriptions != null) {
+            var userVisit = getUserVisit();
 
             if(applicationEditorUse != null) {
-                result.setApplicationEditorUse(applicationControl.getApplicationEditorUseTransfer(getUserVisit(), applicationEditorUse));
-                result.setApplicationEditorUseDescriptions(applicationControl.getApplicationEditorUseDescriptionTransfersByApplicationEditorUse(getUserVisit(), applicationEditorUse));
-            } else {
-                addExecutionError(ExecutionErrors.UnknownApplicationEditorUseName.name(), applicationName, applicationEditorUseName);
+                result.setApplicationEditorUse(applicationControl.getApplicationEditorUseTransfer(userVisit, applicationEditorUse));
             }
-        }        
+
+            if(language != null) {
+                result.setLanguage(partyControl.getLanguageTransfer(userVisit, language));
+            }
+
+            if(session.hasLimit(ApplicationEditorUseDescriptionFactory.class)) {
+                result.setApplicationEditorUseDescriptionCount(getTotalEntities());
+            }
+
+            result.setApplicationEditorUseDescriptions(applicationControl.getApplicationEditorUseDescriptionTransfers(userVisit, applicationEditorUseDescriptions));
+        }
+
         return result;
     }
     

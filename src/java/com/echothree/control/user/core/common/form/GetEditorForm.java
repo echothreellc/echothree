@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.EditorSpec;
+import com.echothree.control.user.core.common.spec.EditorUniversalSpec;
 
 public interface GetEditorForm
-        extends EditorSpec {
+        extends EditorUniversalSpec {
     
-    // Nothing additional beyond EditorSpec
+    // Nothing additional beyond EditorUniversalSpec
     
 }

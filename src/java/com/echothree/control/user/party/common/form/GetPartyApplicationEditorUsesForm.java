@@ -16,11 +16,12 @@
 
 package com.echothree.control.user.party.common.form;
 
-import com.echothree.control.user.party.common.spec.PartySpec;
+import com.echothree.control.user.core.common.spec.EditorSpec;
+import com.echothree.control.user.party.common.spec.PartyApplicationEditorUseSpec;
 
 public interface GetPartyApplicationEditorUsesForm
-        extends PartySpec {
+        extends PartyApplicationEditorUseSpec, EditorSpec {
     
-    // Nothing additional beyond PartySpec
+    // Nothing additional beyond PartyApplicationEditorUseSpec, EditorSpec
     
 }

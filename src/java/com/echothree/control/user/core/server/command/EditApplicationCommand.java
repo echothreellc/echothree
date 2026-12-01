@@ -23,12 +23,11 @@ import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationResult;
 import com.echothree.control.user.core.common.spec.ApplicationSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Application;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -71,7 +70,9 @@ public class EditApplicationCommand
     @Inject
     ApplicationControl applicationControl;
 
-    
+    @Inject
+    ApplicationLogic applicationLogic;
+
     /** Creates a new instance of EditApplicationCommand */
     public EditApplicationCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -89,20 +90,7 @@ public class EditApplicationCommand
 
     @Override
     public Application getEntity(EditApplicationResult result) {
-        Application application;
-        var applicationName = spec.getApplicationName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            application = applicationControl.getApplicationByName(applicationName);
-        } else { // EditMode.UPDATE
-            application = applicationControl.getApplicationByNameForUpdate(applicationName);
-        }
-
-        if(application == null) {
-            addExecutionError(ExecutionErrors.UnknownApplicationName.name(), applicationName);
-        }
-
-        return application;
+        return applicationLogic.getApplicationByName(this, spec.getApplicationName(), editModeToEntityPermission(editMode));
     }
 
     @Override

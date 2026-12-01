@@ -18,16 +18,24 @@ package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.form.GetPartyApplicationEditorUsesForm;
 import com.echothree.control.user.party.common.result.PartyResultFactory;
+import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
 import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.party.server.logic.PartyLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
+import com.echothree.model.data.core.server.entity.ApplicationEditor;
+import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.model.data.party.server.entity.PartyApplicationEditorUse;
 import com.echothree.model.data.party.server.factory.PartyApplicationEditorUseFactory;
 import com.echothree.util.common.command.BaseResult;
+import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BasePaginatedMultipleEntitiesCommand;
@@ -56,7 +64,10 @@ public class GetPartyApplicationEditorUsesCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null)
+                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null)
         );
     }
 
@@ -69,29 +80,95 @@ public class GetPartyApplicationEditorUsesCommand
     @Inject
     PartyLogic partyLogic;
 
+    @Inject
+    ApplicationControl applicationControl;
+
+    @Inject
+    ApplicationLogic applicationLogic;
+
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
+    ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
+    EditorLogic editorLogic;
+
 
     /** Creates a new instance of GetPartyApplicationEditorUsesCommand */
     public GetPartyApplicationEditorUsesCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
     }
     
-    Party party;
+    private Party party;
+    private ApplicationEditorUse applicationEditorUse;
+    private ApplicationEditor applicationEditor;
 
     @Override
     protected void handleForm() {
         var partyName = form.getPartyName();
+        var applicationName = form.getApplicationName();
+        var applicationEditorUseName = form.getApplicationEditorUseName();
+        var editorName = form.getEditorName();
 
-        party = partyName == null ? getParty() : partyLogic.getPartyByName(this, partyName);
+        if(applicationName == null && applicationEditorUseName == null && editorName == null) {
+            party = partyName == null ? getParty() : partyLogic.getPartyByName(this, partyName);
+
+            if(party == null && !hasExecutionErrors()) {
+                addExecutionError(ExecutionErrors.InvalidParameterCount.name());
+            }
+        } else if(partyName == null && applicationName != null && (applicationEditorUseName != null) != (editorName != null)) {
+            var application = applicationLogic.getApplicationByName(this, applicationName);
+
+            if(!hasExecutionErrors()) {
+                if(applicationEditorUseName != null) {
+                    applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+                } else {
+                    var editor = editorLogic.getEditorByName(this, editorName);
+
+                    if(!hasExecutionErrors()) {
+                        applicationEditor = applicationEditorLogic.getApplicationEditor(this, application, editor);
+                    }
+                }
+            }
+        } else {
+            addExecutionError(ExecutionErrors.InvalidParameterCount.name());
+        }
     }
 
     @Override
     protected Long getTotalEntities() {
-        return hasExecutionErrors() ? null : partyApplicationEditorUseControl.countPartyApplicationEditorUsesByParty(party);
+        Long totalEntities = null;
+
+        if(!hasExecutionErrors()) {
+            if(party != null) {
+                totalEntities = partyApplicationEditorUseControl.countPartyApplicationEditorUsesByParty(party);
+            } else if(applicationEditorUse != null) {
+                totalEntities = partyApplicationEditorUseControl.countPartyApplicationEditorUsesByApplicationEditorUse(applicationEditorUse);
+            } else {
+                totalEntities = partyApplicationEditorUseControl.countPartyApplicationEditorUsesByApplicationEditor(applicationEditor);
+            }
+        }
+
+        return totalEntities;
     }
 
     @Override
     protected Collection<PartyApplicationEditorUse> getEntities() {
-        return hasExecutionErrors() ? null : partyApplicationEditorUseControl.getPartyApplicationEditorUsesByParty(party);
+        Collection<PartyApplicationEditorUse> entities = null;
+
+        if(!hasExecutionErrors()) {
+            if(party != null) {
+                entities = partyApplicationEditorUseControl.getPartyApplicationEditorUsesByParty(party);
+            } else if(applicationEditorUse != null) {
+                entities = partyApplicationEditorUseControl.getPartyApplicationEditorUsesByApplicationEditorUse(applicationEditorUse);
+            } else {
+                entities = partyApplicationEditorUseControl.getPartyApplicationEditorUsesByApplicationEditor(applicationEditor);
+            }
+        }
+
+        return entities;
     }
 
     @Override
@@ -99,13 +176,21 @@ public class GetPartyApplicationEditorUsesCommand
         var result = PartyResultFactory.getGetPartyApplicationEditorUsesResult();
 
         if(entities != null) {
-            result.setParty(partyControl.getPartyTransfer(getUserVisit(), party));
+            var userVisit = getUserVisit();
+
+            if(party != null) {
+                result.setParty(partyControl.getPartyTransfer(userVisit, party));
+            } else if(applicationEditorUse != null) {
+                result.setApplicationEditorUse(applicationControl.getApplicationEditorUseTransfer(userVisit, applicationEditorUse));
+            } else {
+                result.setApplicationEditor(applicationControl.getApplicationEditorTransfer(userVisit, applicationEditor));
+            }
 
             if(session.hasLimit(PartyApplicationEditorUseFactory.class)) {
                 result.setPartyApplicationEditorUseCount(getTotalEntities());
             }
 
-            result.setPartyApplicationEditorUses(partyApplicationEditorUseControl.getPartyApplicationEditorUseTransfers(new ArrayList<>(entities), getUserVisit()));
+            result.setPartyApplicationEditorUses(partyApplicationEditorUseControl.getPartyApplicationEditorUseTransfers(new ArrayList<>(entities), userVisit));
         }
 
         return result;

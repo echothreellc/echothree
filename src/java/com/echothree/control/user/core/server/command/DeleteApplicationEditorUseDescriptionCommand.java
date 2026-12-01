@@ -18,12 +18,12 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.DeleteApplicationEditorUseDescriptionForm;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -62,7 +62,10 @@ public class DeleteApplicationEditorUseDescriptionCommand
     ApplicationControl applicationControl;
 
     @Inject
-    PartyControl partyControl;
+    LanguageLogic languageLogic;
+
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
 
     @Inject
     ApplicationLogic applicationLogic;
@@ -80,13 +83,13 @@ public class DeleteApplicationEditorUseDescriptionCommand
 
         if(!hasExecutionErrors()) {
             var applicationEditorUseName = form.getApplicationEditorUseName();
-            var applicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
+            var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
 
-            if(applicationEditorUse != null) {
+            if(!hasExecutionErrors()) {
                 var languageIsoName = form.getLanguageIsoName();
-                var language = partyControl.getLanguageByIsoName(languageIsoName);
+                var language = languageLogic.getLanguageByName(this, languageIsoName);
 
-                if(language != null) {
+                if(!hasExecutionErrors()) {
                     var applicationEditorUseDescription = applicationControl.getApplicationEditorUseDescriptionForUpdate(applicationEditorUse, language);
 
                     if(applicationEditorUseDescription != null) {
@@ -94,11 +97,7 @@ public class DeleteApplicationEditorUseDescriptionCommand
                     } else {
                         addExecutionError(ExecutionErrors.UnknownApplicationEditorUseDescription.name(), applicationName, applicationEditorUseName, languageIsoName);
                     }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
                 }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownApplicationEditorUseName.name(), applicationName, applicationEditorUseName);
             }
         }
         

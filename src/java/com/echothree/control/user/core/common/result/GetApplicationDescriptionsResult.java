@@ -18,15 +18,22 @@ package com.echothree.control.user.core.common.result;
 
 import com.echothree.model.control.core.common.transfer.ApplicationDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationTransfer;
+import com.echothree.model.control.party.common.transfer.LanguageTransfer;
 import com.echothree.util.common.command.BaseResult;
 import java.util.List;
 
 public interface GetApplicationDescriptionsResult
         extends BaseResult {
-    
+
     ApplicationTransfer getApplication();
     void setApplication(ApplicationTransfer application);
-    
+
+    LanguageTransfer getLanguage();
+    void setLanguage(LanguageTransfer language);
+
+    Long getApplicationDescriptionCount();
+    void setApplicationDescriptionCount(Long applicationDescriptionCount);
+
     List<ApplicationDescriptionTransfer> getApplicationDescriptions();
     void setApplicationDescriptions(List<ApplicationDescriptionTransfer> applicationDescriptions);
     

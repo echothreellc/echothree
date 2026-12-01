@@ -16,21 +16,19 @@
 
 package com.echothree.control.user.core.server.command;
 
-import com.echothree.control.user.core.common.edit.CoreEditFactory;
 import com.echothree.control.user.core.common.edit.EditorDescriptionEdit;
-import com.echothree.control.user.core.common.form.EditEditorDescriptionForm;
+import com.echothree.control.user.core.common.edit.CoreEditFactory;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditEditorDescriptionResult;
 import com.echothree.control.user.core.common.spec.EditorDescriptionSpec;
 import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.model.data.core.server.entity.EditorDescription;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -72,9 +70,11 @@ public class EditEditorDescriptionCommand
     EditorControl editorControl;
 
     @Inject
-    PartyControl partyControl;
+    EditorLogic editorLogic;
 
-    
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of EditEditorDescriptionCommand */
     public EditEditorDescriptionCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -92,29 +92,18 @@ public class EditEditorDescriptionCommand
 
     @Override
     public EditorDescription getEntity(EditEditorDescriptionResult result) {
-        EditorDescription editorDescription = null;
         var editorName = spec.getEditorName();
-        var editor = editorControl.getEditorByName(editorName);
+        var languageIsoName = spec.getLanguageIsoName();
+        var editor = editorLogic.getEditorByName(this, editorName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+        EditorDescription editorDescription = null;
 
-        if(editor != null) {
-            var languageIsoName = spec.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
+        if(!hasExecutionErrors()) {
+            editorDescription = editorControl.getEditorDescription(editor, language, editModeToEntityPermission(editMode));
 
-            if(language != null) {
-                if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                    editorDescription = editorControl.getEditorDescription(editor, language);
-                } else { // EditMode.UPDATE
-                    editorDescription = editorControl.getEditorDescriptionForUpdate(editor, language);
-                }
-
-                if(editorDescription == null) {
-                    addExecutionError(ExecutionErrors.UnknownEditorDescription.name(), editorName, languageIsoName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+            if(editorDescription == null) {
+                addExecutionError(ExecutionErrors.UnknownEditorDescription.name(), editorName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownEditorName.name(), editorName);
         }
 
         return editorDescription;

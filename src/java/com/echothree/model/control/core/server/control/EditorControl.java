@@ -34,6 +34,8 @@ import com.echothree.model.data.core.server.value.EditorDetailValue;
 import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.model.data.user.server.entity.UserVisit;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.EDITORS_ACTIVE_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.EDITORS_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.EDITOR_DESCRIPTIONS_EDITOR_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.EDITOR_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.tables.core.EditorDescriptions.EditorDescriptions;
 import static com.echothree.model.jooq.server.tables.core.EditorDetails.EditorDetails;
@@ -128,7 +130,7 @@ public class EditorControl
                 .orElse(0L);
     }
 
-    private Editor getEditorByName(String editorName, EntityPermission entityPermission) {
+    public Editor getEditorByName(String editorName, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(Editors.fields())
                 .from(Editors)
@@ -370,7 +372,7 @@ public class EditorControl
     @Inject
     EditorDescriptionTransferCache editorDescriptionTransferCache;
 
-        public EditorDescription createEditorDescription(Editor editor, Language language, String description, BasePK createdBy) {
+    public EditorDescription createEditorDescription(Editor editor, Language language, String description, BasePK createdBy) {
         var editorDescription = editorDescriptionFactory.create(editor, language, description,
                 session.getStartTime(), Session.MAX_TIME);
 
@@ -379,7 +381,7 @@ public class EditorControl
         return editorDescription;
     }
 
-    private EditorDescription getEditorDescription(Editor editor, Language language, EntityPermission entityPermission) {
+    public EditorDescription getEditorDescription(Editor editor, Language language, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(EditorDescriptions.fields())
                 .from(EditorDescriptions)
@@ -440,36 +442,73 @@ public class EditorControl
         return getEditorDescriptionsByEditor(editor, EntityPermission.READ_WRITE);
     }
 
-    public String getBestEditorDescription(Editor editor, Language language) {
-        String description;
+    public long countEditorDescriptionsByEditor(Editor editor) {
+        return session.getDslContext()
+                .selectCount()
+                .from(EditorDescriptions)
+                .where(EditorDescriptions.EDITOR.eq(editor.getPrimaryKey()),
+                        EditorDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<EditorDescription> getEditorDescriptionsByLanguage(Language language) {
+        var query = session.getDslContext()
+                .select(EditorDescriptions.fields())
+                .from(EditorDescriptions)
+                .join(Editors).onKey(EDITOR_DESCRIPTIONS_EDITOR_FK)
+                .join(EditorDetails).onKey(EDITORS_LAST_DETAIL_FK)
+                .where(EditorDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        EditorDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(EditorDetails.SORT_ORDER, EditorDetails.EDITOR_NAME);
+
+        return editorDescriptionFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY,
+                session.applyLimit(query, EditorDescriptionFactory.class));
+    }
+
+    public long countEditorDescriptionsByLanguage(Language language) {
+        return session.getDslContext()
+                .selectCount()
+                .from(EditorDescriptions)
+                .where(EditorDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        EditorDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public EditorDescription getBestEditorDescriptionEntity(Editor editor, Language language) {
         var editorDescription = getEditorDescription(editor, language);
 
         if(editorDescription == null && !language.getIsDefault()) {
             editorDescription = getEditorDescription(editor, partyControl.getDefaultLanguage());
         }
 
-        if(editorDescription == null) {
-            description = editor.getLastDetail().getEditorName();
-        } else {
-            description = editorDescription.getDescription();
-        }
+        return editorDescription;
+    }
 
-        return description;
+    public String getBestEditorDescription(Editor editor, Language language) {
+        var editorDescription = getBestEditorDescriptionEntity(editor, language);
+
+        return editorDescription == null ? editor.getLastDetail().getEditorName() : editorDescription.getDescription();
     }
 
     public EditorDescriptionTransfer getEditorDescriptionTransfer(UserVisit userVisit, EditorDescription editorDescription) {
         return editorDescriptionTransferCache.getEditorDescriptionTransfer(userVisit, editorDescription);
     }
 
-    public List<EditorDescriptionTransfer> getEditorDescriptionTransfersByEditor(UserVisit userVisit, Editor editor) {
-        var editorDescriptions = getEditorDescriptionsByEditor(editor);
+    public List<EditorDescriptionTransfer> getEditorDescriptionTransfers(UserVisit userVisit,
+            Collection<EditorDescription> editorDescriptions) {
         List<EditorDescriptionTransfer> editorDescriptionTransfers = new ArrayList<>(editorDescriptions.size());
 
         editorDescriptions.forEach((editorDescription) ->
-                editorDescriptionTransfers.add(editorDescriptionTransferCache.getEditorDescriptionTransfer(userVisit, editorDescription))
+                editorDescriptionTransfers.add(getEditorDescriptionTransfer(userVisit, editorDescription))
         );
 
         return editorDescriptionTransfers;
+    }
+
+    public List<EditorDescriptionTransfer> getEditorDescriptionTransfersByEditor(UserVisit userVisit, Editor editor) {
+        return getEditorDescriptionTransfers(userVisit, getEditorDescriptionsByEditor(editor));
     }
 
     public void updateEditorDescriptionFromValue(EditorDescriptionValue editorDescriptionValue, BasePK updatedBy) {

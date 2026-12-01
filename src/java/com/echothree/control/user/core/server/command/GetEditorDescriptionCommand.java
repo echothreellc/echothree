@@ -19,16 +19,17 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetEditorDescriptionForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.core.server.entity.EditorDescription;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.BaseSingleEntityCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
@@ -38,7 +39,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class GetEditorDescriptionCommand
-        extends BaseSimpleCommand<GetEditorDescriptionForm> {
+        extends BaseSingleEntityCommand<EditorDescription, GetEditorDescriptionForm> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
@@ -52,7 +53,8 @@ public class GetEditorDescriptionCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 
@@ -60,8 +62,10 @@ public class GetEditorDescriptionCommand
     EditorControl editorControl;
 
     @Inject
-    PartyControl partyControl;
+    EditorLogic editorLogic;
 
+    @Inject
+    LanguageLogic languageLogic;
     
     /** Creates a new instance of GetEditorDescriptionCommand */
     public GetEditorDescriptionCommand() {
@@ -69,28 +73,30 @@ public class GetEditorDescriptionCommand
     }
     
     @Override
-    protected BaseResult execute() {
-        var result = CoreResultFactory.getGetEditorDescriptionResult();
+    protected EditorDescription getEntity() {
         var editorName = form.getEditorName();
-        var editor = editorControl.getEditorByName(editorName);
+        var languageIsoName = form.getLanguageIsoName();
+        var editor = editorLogic.getEditorByName(this, editorName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+        EditorDescription editorDescription = null;
 
-        if(editor != null) {
-            var languageIsoName = form.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
+        if(!hasExecutionErrors()) {
+            editorDescription = editorControl.getEditorDescription(editor, language);
 
-            if(language != null) {
-                var editorDescription = editorControl.getEditorDescription(editor, language);
-
-                if(editorDescription != null) {
-                    result.setEditorDescription(editorControl.getEditorDescriptionTransfer(getUserVisit(), editorDescription));
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownEditorDescription.name(), editorName, languageIsoName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+            if(editorDescription == null) {
+                addExecutionError(ExecutionErrors.UnknownEditorDescription.name(), editorName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownEditorName.name(), editorName);
+        }
+
+        return editorDescription;
+    }
+
+    @Override
+    protected BaseResult getResult(EditorDescription editorDescription) {
+        var result = CoreResultFactory.getGetEditorDescriptionResult();
+
+        if(editorDescription != null) {
+            result.setEditorDescription(editorControl.getEditorDescriptionTransfer(getUserVisit(), editorDescription));
         }
 
         return result;

@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.common.edit.ApplicationEditorEdit;
 import com.echothree.control.user.core.common.form.EditApplicationEditorForm;
 import com.echothree.control.user.core.common.result.EditApplicationEditorResult;
-import com.echothree.control.user.core.common.spec.ApplicationEditorSpec;
+import com.echothree.control.user.core.common.spec.ApplicationEditorUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -46,12 +46,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ApplicationEditorSpec, ApplicationEditorEdit, EditApplicationEditorForm, EditApplicationEditorResult> {
+        extends MainBaseEditAction<EditActionForm, ApplicationEditorUniversalSpec, ApplicationEditorEdit, EditApplicationEditorForm, EditApplicationEditorResult> {
     
     @Override
-    protected ApplicationEditorSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ApplicationEditorUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getApplicationEditorSpec();
+        var spec = CoreUtil.getHome().getApplicationEditorUniversalSpec();
         
         spec.setApplicationName(findParameter(request, ParameterConstants.APPLICATION_NAME, actionForm.getApplicationName()));
         spec.setEditorName(findParameter(request, ParameterConstants.EDITOR_NAME, actionForm.getEditorName()));
@@ -77,7 +77,8 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditApplicationEditorResult result, ApplicationEditorSpec spec, ApplicationEditorEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditApplicationEditorResult result,
+            ApplicationEditorUniversalSpec spec, ApplicationEditorEdit edit) {
         actionForm.setApplicationName(spec.getApplicationName());
         actionForm.setEditorName(spec.getEditorName());
         actionForm.setIsDefault(Boolean.valueOf(edit.getIsDefault()));

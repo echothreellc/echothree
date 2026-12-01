@@ -20,7 +20,7 @@ import com.echothree.control.user.party.common.PartyUtil;
 import com.echothree.control.user.party.common.edit.PartyApplicationEditorUseEdit;
 import com.echothree.control.user.party.common.form.EditPartyApplicationEditorUseForm;
 import com.echothree.control.user.party.common.result.EditPartyApplicationEditorUseResult;
-import com.echothree.control.user.party.common.spec.PartyApplicationEditorUseSpec;
+import com.echothree.control.user.party.common.spec.PartyApplicationEditorUseUniversalSpec;
 import com.echothree.ui.web.main.action.humanresources.employeeapplicationeditoruse.BaseEmployeeApplicationEditorUseAction;
 import com.echothree.ui.web.main.action.humanresources.employeeapplicationeditoruse.EditActionForm;
 import com.echothree.ui.web.main.framework.AttributeConstants;
@@ -47,12 +47,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, PartyApplicationEditorUseSpec, PartyApplicationEditorUseEdit, EditPartyApplicationEditorUseForm, EditPartyApplicationEditorUseResult> {
+        extends MainBaseEditAction<EditActionForm, PartyApplicationEditorUseUniversalSpec, PartyApplicationEditorUseEdit, EditPartyApplicationEditorUseForm, EditPartyApplicationEditorUseResult> {
 
     @Override
-    protected PartyApplicationEditorUseSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected PartyApplicationEditorUseUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = PartyUtil.getHome().getPartyApplicationEditorUseSpec();
+        var spec = PartyUtil.getHome().getPartyApplicationEditorUseUniversalSpec();
 
         spec.setApplicationName(findParameter(request, ParameterConstants.APPLICATION_NAME, actionForm.getApplicationName()));
         spec.setApplicationEditorUseName(findParameter(request, ParameterConstants.APPLICATION_EDITOR_USE_NAME, actionForm.getApplicationEditorUseName()));
@@ -79,7 +79,7 @@ public class EditAction
     }
 
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditPartyApplicationEditorUseResult result, PartyApplicationEditorUseSpec spec, PartyApplicationEditorUseEdit edit)
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditPartyApplicationEditorUseResult result, PartyApplicationEditorUseUniversalSpec spec, PartyApplicationEditorUseEdit edit)
             throws NamingException {
         actionForm.setApplicationName(spec.getApplicationName());
         actionForm.setApplicationEditorUseName(spec.getApplicationEditorUseName());

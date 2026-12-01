@@ -18,12 +18,12 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateApplicationEditorUseDescriptionForm;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -63,7 +63,10 @@ public class CreateApplicationEditorUseDescriptionCommand
     ApplicationControl applicationControl;
 
     @Inject
-    PartyControl partyControl;
+    LanguageLogic languageLogic;
+
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
 
     @Inject
     ApplicationLogic applicationLogic;
@@ -81,24 +84,20 @@ public class CreateApplicationEditorUseDescriptionCommand
 
         if(!hasExecutionErrors()) {
             var applicationEditorUseName = form.getApplicationEditorUseName();
-            var applicationEditorUse = applicationLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+            var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
 
             if(!hasExecutionErrors()) {
                 var languageIsoName = form.getLanguageIsoName();
-                var language = partyControl.getLanguageByIsoName(languageIsoName);
+                var language = languageLogic.getLanguageByName(this, languageIsoName);
 
-                if(language != null) {
+                if(!hasExecutionErrors()) {
                     var applicationEditorUseDescription = applicationControl.getApplicationEditorUseDescription(applicationEditorUse, language);
 
                     if(applicationEditorUseDescription == null) {
-                        var description = form.getDescription();
-
-                        applicationControl.createApplicationEditorUseDescription(applicationEditorUse, language, description, getPartyPK());
+                        applicationControl.createApplicationEditorUseDescription(applicationEditorUse, language, form.getDescription(), getPartyPK());
                     } else {
-                        addExecutionError(ExecutionErrors.DuplicateApplicationEditorUseDescription.name(), applicationEditorUseName, languageIsoName);
+                        addExecutionError(ExecutionErrors.DuplicateApplicationEditorUseDescription.name(), applicationName, applicationEditorUseName, languageIsoName);
                     }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
                 }
             }
         }

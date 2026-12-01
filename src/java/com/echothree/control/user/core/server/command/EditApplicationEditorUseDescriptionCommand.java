@@ -18,20 +18,18 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.ApplicationEditorUseDescriptionEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
-import com.echothree.control.user.core.common.form.EditApplicationEditorUseDescriptionForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationEditorUseDescriptionResult;
 import com.echothree.control.user.core.common.spec.ApplicationEditorUseDescriptionSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUseDescription;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -74,7 +72,10 @@ public class EditApplicationEditorUseDescriptionCommand
     ApplicationControl applicationControl;
 
     @Inject
-    PartyControl partyControl;
+    LanguageLogic languageLogic;
+
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
 
     @Inject
     ApplicationLogic applicationLogic;
@@ -103,27 +104,20 @@ public class EditApplicationEditorUseDescriptionCommand
 
         if(!hasExecutionErrors()) {
             var applicationEditorUseName = spec.getApplicationEditorUseName();
-            var applicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
+            var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
 
-            if(applicationEditorUse != null) {
+            if(!hasExecutionErrors()) {
                 var languageIsoName = spec.getLanguageIsoName();
-                var language = partyControl.getLanguageByIsoName(languageIsoName);
+                var language = languageLogic.getLanguageByName(this, languageIsoName);
 
-                if(language != null) {
-                    if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                        applicationEditorUseDescription = applicationControl.getApplicationEditorUseDescription(applicationEditorUse, language);
-                    } else { // EditMode.UPDATE
-                        applicationEditorUseDescription = applicationControl.getApplicationEditorUseDescriptionForUpdate(applicationEditorUse, language);
-                    }
+                if(!hasExecutionErrors()) {
+                    applicationEditorUseDescription = applicationControl.getApplicationEditorUseDescription(applicationEditorUse, language,
+                            editModeToEntityPermission(editMode));
 
                     if(applicationEditorUseDescription == null) {
                         addExecutionError(ExecutionErrors.UnknownApplicationEditorUseDescription.name(), applicationName, applicationEditorUseName, languageIsoName);
                     }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
                 }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownApplicationEditorUseName.name(), applicationName, applicationEditorUseName);
             }
         }
         

@@ -17,6 +17,8 @@
 package com.echothree.model.control.core.server.graphql;
 
 import com.echothree.model.control.graphql.server.graphql.BaseObject;
+import com.echothree.model.control.party.server.graphql.LanguageObject;
+import com.echothree.model.control.party.server.graphql.PartySecurityUtils;
 import com.echothree.model.data.core.server.entity.EntityInstanceDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
@@ -40,9 +42,8 @@ public class EntityInstanceDescriptionObject
     }
 
     @GraphQLField
-    @GraphQLNonNull
-    public String getLanguageIsoName() {
-        return entityInstanceDescription.getLanguage().getLanguageIsoName();
+    public LanguageObject getLanguage(final DataFetchingEnvironment env) {
+        return PartySecurityUtils.getHasLanguageAccess(env) ? new LanguageObject(entityInstanceDescription.getLanguage()) : null;
     }
 
     @GraphQLField

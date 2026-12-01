@@ -18,20 +18,15 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.ApplicationEditorEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
-import com.echothree.control.user.core.common.form.EditApplicationEditorForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationEditorResult;
-import com.echothree.control.user.core.common.spec.ApplicationEditorSpec;
+import com.echothree.control.user.core.common.spec.ApplicationEditorUniversalSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
-import com.echothree.model.control.core.server.logic.ApplicationLogic;
-import com.echothree.model.control.core.server.logic.EditorLogic;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseEditCommand;
@@ -44,7 +39,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditApplicationEditorCommand
-        extends BaseEditCommand<ApplicationEditorSpec, ApplicationEditorEdit, EditApplicationEditorResult, ApplicationEditor, ApplicationEditor> {
+        extends BaseEditCommand<ApplicationEditorUniversalSpec, ApplicationEditorEdit, EditApplicationEditorResult, ApplicationEditor, ApplicationEditor> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -59,8 +54,10 @@ public class EditApplicationEditorCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -73,12 +70,8 @@ public class EditApplicationEditorCommand
     ApplicationControl applicationControl;
 
     @Inject
-    ApplicationLogic applicationLogic;
+    ApplicationEditorLogic applicationEditorLogic;
 
-    @Inject
-    EditorLogic editorLogic;
-
-    
     /** Creates a new instance of EditApplicationEditorCommand */
     public EditApplicationEditorCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -96,28 +89,7 @@ public class EditApplicationEditorCommand
 
     @Override
     public ApplicationEditor getEntity(EditApplicationEditorResult result) {
-        ApplicationEditor applicationEditor = null;
-        var applicationName = spec.getApplicationName();
-        var application = applicationLogic.getApplicationByName(this, applicationName);
-        
-        if(!hasExecutionErrors()) {
-            var editorName = spec.getEditorName();
-            var editor = editorLogic.getEditorByName(this, editorName);
-            
-            if(!hasExecutionErrors()) {
-                if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                    applicationEditor = applicationControl.getApplicationEditor(application, editor);
-                } else { // EditMode.UPDATE
-                    applicationEditor = applicationControl.getApplicationEditorForUpdate(application, editor);
-                }
-
-                if(applicationEditor == null) {
-                    addExecutionError(ExecutionErrors.UnknownApplicationEditor.name(), applicationName, editorName);
-                }
-            }
-        }
-
-        return applicationEditor;
+        return applicationEditorLogic.getApplicationEditorByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override
