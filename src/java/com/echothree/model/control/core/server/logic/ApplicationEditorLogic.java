@@ -24,6 +24,7 @@ import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
+import com.echothree.util.server.persistence.EntityPermission;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 
@@ -38,8 +39,9 @@ public class ApplicationEditorLogic
         super();
     }
 
-    public ApplicationEditor getApplicationEditor(final ExecutionErrorAccumulator eea, final Application application, final Editor editor) {
-        var applicationEditor = applicationControl.getApplicationEditor(application, editor);
+    public ApplicationEditor getApplicationEditor(final ExecutionErrorAccumulator eea, final Application application, final Editor editor,
+            final EntityPermission entityPermission) {
+        var applicationEditor = applicationControl.getApplicationEditor(application, editor, entityPermission);
 
         if(applicationEditor == null) {
             handleExecutionError(UnknownApplicationEditorException.class, eea, ExecutionErrors.UnknownApplicationEditor.name(),
@@ -47,6 +49,10 @@ public class ApplicationEditorLogic
         }
 
         return applicationEditor;
+    }
+
+    public ApplicationEditor getApplicationEditor(final ExecutionErrorAccumulator eea, final Application application, final Editor editor) {
+        return getApplicationEditor(eea, application, editor, EntityPermission.READ_ONLY);
     }
 
 }

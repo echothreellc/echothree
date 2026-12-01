@@ -134,6 +134,118 @@ public class ApplicationTest
     }
 
     @Test
+    public void applicationEditorMutationsPreserveFieldsAndMaintainTheDefaultEditor()
+            throws Exception {
+        login();
+
+        var applicationName = "TEST_APP_EDITOR_" + UUID.randomUUID().toString().substring(0, 8);
+        var createdApplication = executeUsingPost("""
+                mutation {
+                    createApplication(input: { applicationName: "%s", isDefault: "false", sortOrder: "20" }) {
+                        commandResult { hasErrors }
+                    }
+                }
+                """.formatted(applicationName));
+        assertThat(getBoolean(createdApplication, "data.createApplication.commandResult.hasErrors")).isFalse();
+
+        try {
+            var created = executeUsingPost("""
+                    mutation {
+                        first: createApplicationEditor(input: { applicationName: "%1$s", editorName: "TINYMCE", isDefault: "false", sortOrder: "10" }) {
+                            commandResult { hasErrors }
+                        }
+                        second: createApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", isDefault: "false", sortOrder: "20" }) {
+                            id commandResult { hasErrors }
+                        }
+                        duplicate: createApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", isDefault: "false", sortOrder: "30" }) {
+                            commandResult { executionErrors { key } }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(created, "data.first.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(created, "data.second.commandResult.hasErrors")).isFalse();
+            var applicationEditorId = getString(created, "data.second.id");
+            assertThat(applicationEditorId).isNotBlank();
+            var duplicateErrors = getList(created, "data.duplicate.commandResult.executionErrors");
+            assertThat(duplicateErrors).hasSize(1);
+            assertThat(getString(duplicateErrors.getFirst(), "key")).isEqualTo("DuplicateApplicationEditor");
+
+            var readEditors = """
+                    query {
+                        first: applicationEditor(applicationName: "%1$s", editorName: "TINYMCE") { isDefault sortOrder }
+                        second: applicationEditor(applicationName: "%1$s", editorName: "TEXT_AREA") { isDefault sortOrder }
+                        main: applicationEditor(applicationName: "main", editorName: "TINYMCE") { isDefault }
+                    }
+                    """.formatted(applicationName);
+            var initialEditors = executeUsingPost(readEditors);
+            assertThat(getBoolean(initialEditors, "data.first.isDefault")).isTrue();
+            assertThat(getBoolean(initialEditors, "data.second.isDefault")).isFalse();
+
+            var edited = executeUsingPost("""
+                    mutation {
+                        rejected: editApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", sortOrder: null }) {
+                            commandResult { hasValidationErrors }
+                        }
+                        reordered: editApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", sortOrder: "40" }) {
+                            id commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(edited, "data.rejected.commandResult.hasValidationErrors")).isTrue();
+            assertThat(getBoolean(edited, "data.reordered.commandResult.hasErrors")).isFalse();
+            assertThat(getString(edited, "data.reordered.id")).isEqualTo(applicationEditorId);
+
+            var reorderedEditors = executeUsingPost(readEditors);
+            assertThat(getBoolean(reorderedEditors, "data.first.isDefault")).isTrue();
+            assertThat(getBoolean(reorderedEditors, "data.second.isDefault")).isFalse();
+            assertThat(getInteger(reorderedEditors, "data.second.sortOrder")).isEqualTo(40);
+
+            var switched = executeUsingPost("""
+                    mutation {
+                        editApplicationEditor(input: { applicationName: "%s", editorName: "TEXT_AREA", isDefault: "true" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(switched, "data.editApplicationEditor.commandResult.hasErrors")).isFalse();
+
+            var switchedEditors = executeUsingPost(readEditors);
+            assertThat(getBoolean(switchedEditors, "data.first.isDefault")).isFalse();
+            assertThat(getBoolean(switchedEditors, "data.second.isDefault")).isTrue();
+            assertThat(getBoolean(switchedEditors, "data.main.isDefault")).isTrue();
+            assertThat(getInteger(switchedEditors, "data.second.sortOrder")).isEqualTo(40);
+
+            var deleteMutation = """
+                    mutation {
+                        deleteApplicationEditor(input: { applicationName: "%s", editorName: "TEXT_AREA" }) {
+                            commandResult { hasErrors executionErrors { key } }
+                        }
+                    }
+                    """.formatted(applicationName);
+            var deleted = executeUsingPost(deleteMutation);
+            assertThat(getBoolean(deleted, "data.deleteApplicationEditor.commandResult.hasErrors")).isFalse();
+
+            var remainingEditors = executeUsingPost(readEditors);
+            assertThat(getBoolean(remainingEditors, "data.first.isDefault")).isTrue();
+            assertThat(getMap(remainingEditors, "data.second")).isNull();
+
+            var missing = executeUsingPost(deleteMutation);
+            var missingErrors = getList(missing, "data.deleteApplicationEditor.commandResult.executionErrors");
+            assertThat(missingErrors).hasSize(1);
+            assertThat(getString(missingErrors.getFirst(), "key")).isEqualTo("UnknownApplicationEditor");
+        } finally {
+            var deletedApplication = executeUsingPost("""
+                    mutation {
+                        deleteApplication(input: { applicationName: "%s" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(deletedApplication, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
+    }
+
+    @Test
     public void applicationQueriesWithoutAuthorization()
             throws Exception {
         var body = executeUsingPost("""

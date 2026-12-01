@@ -79,6 +79,35 @@ public class ApplicationSchemaTest {
     }
 
     @Test
+    public void applicationEditorMutationsExposeTheirCompositeKeyAndEditableFields() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+
+        for(var action : List.of("create", "edit", "delete")) {
+            var field = mutation.getFieldDefinition(action + "ApplicationEditor");
+            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+
+            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("applicationName").getType());
+            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("editorName").getType());
+            assertNull(input.getFieldDefinition("id"));
+
+            for(var value : List.of("isDefault", "sortOrder")) {
+                var fieldDefinition = input.getFieldDefinition(value);
+                switch(action) {
+                    case "create" -> assertInstanceOf(GraphQLNonNull.class, fieldDefinition.getType());
+                    case "edit" -> assertFalse(fieldDefinition.getType() instanceof GraphQLNonNull);
+                    case "delete" -> assertNull(fieldDefinition);
+                }
+            }
+
+            var result = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(field.getType());
+            assertNotNull(result.getFieldDefinition("commandResult"));
+            if(!action.equals("delete")) {
+                assertNotNull(result.getFieldDefinition("id"));
+            }
+        }
+    }
+
+    @Test
     public void queriesExposeApplicationAndCountedConnection() {
         var schemas = GraphQlSchemaUtils.getInstance();
 

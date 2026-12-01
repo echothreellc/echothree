@@ -654,7 +654,7 @@ public class ApplicationControl
                 .orElse(0L);
     }
 
-    private ApplicationEditor getApplicationEditor(Application application, Editor editor, EntityPermission entityPermission) {
+    public ApplicationEditor getApplicationEditor(Application application, Editor editor, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(ApplicationEditors.fields())
                 .from(ApplicationEditors)

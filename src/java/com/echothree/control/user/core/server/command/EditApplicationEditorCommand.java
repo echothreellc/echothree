@@ -18,20 +18,17 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.ApplicationEditorEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
-import com.echothree.control.user.core.common.form.EditApplicationEditorForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationEditorResult;
 import com.echothree.control.user.core.common.spec.ApplicationEditorSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseEditCommand;
@@ -73,12 +70,14 @@ public class EditApplicationEditorCommand
     ApplicationControl applicationControl;
 
     @Inject
+    ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     @Inject
     EditorLogic editorLogic;
 
-    
     /** Creates a new instance of EditApplicationEditorCommand */
     public EditApplicationEditorCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -96,25 +95,12 @@ public class EditApplicationEditorCommand
 
     @Override
     public ApplicationEditor getEntity(EditApplicationEditorResult result) {
+        var application = applicationLogic.getApplicationByName(this, spec.getApplicationName());
+        var editor = editorLogic.getEditorByName(this, spec.getEditorName());
         ApplicationEditor applicationEditor = null;
-        var applicationName = spec.getApplicationName();
-        var application = applicationLogic.getApplicationByName(this, applicationName);
-        
-        if(!hasExecutionErrors()) {
-            var editorName = spec.getEditorName();
-            var editor = editorLogic.getEditorByName(this, editorName);
-            
-            if(!hasExecutionErrors()) {
-                if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                    applicationEditor = applicationControl.getApplicationEditor(application, editor);
-                } else { // EditMode.UPDATE
-                    applicationEditor = applicationControl.getApplicationEditorForUpdate(application, editor);
-                }
 
-                if(applicationEditor == null) {
-                    addExecutionError(ExecutionErrors.UnknownApplicationEditor.name(), applicationName, editorName);
-                }
-            }
+        if(!hasExecutionErrors()) {
+            applicationEditor = applicationEditorLogic.getApplicationEditor(this, application, editor, editModeToEntityPermission(editMode));
         }
 
         return applicationEditor;
