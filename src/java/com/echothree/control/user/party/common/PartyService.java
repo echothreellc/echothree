@@ -489,4 +489,18 @@ public interface PartyService
 
     CommandResult<VoidResult> deletePartyApplicationEditorUse(UserVisitPK userVisitPK, DeletePartyApplicationEditorUseForm form);
 
+    // --------------------------------------------------------------------------------
+    //   Party Entity Instance Positions
+    // --------------------------------------------------------------------------------
+
+    CommandResult<VoidResult> createPartyEntityInstancePosition(UserVisitPK userVisitPK, CreatePartyEntityInstancePositionForm form);
+
+    CommandResult<EditPartyEntityInstancePositionResult> editPartyEntityInstancePosition(UserVisitPK userVisitPK, EditPartyEntityInstancePositionForm form);
+
+    CommandResult<GetPartyEntityInstancePositionResult> getPartyEntityInstancePosition(UserVisitPK userVisitPK, GetPartyEntityInstancePositionForm form);
+
+    CommandResult<GetPartyEntityInstancePositionsResult> getPartyEntityInstancePositions(UserVisitPK userVisitPK, GetPartyEntityInstancePositionsForm form);
+
+    CommandResult<VoidResult> deletePartyEntityInstancePosition(UserVisitPK userVisitPK, DeletePartyEntityInstancePositionForm form);
+
 }

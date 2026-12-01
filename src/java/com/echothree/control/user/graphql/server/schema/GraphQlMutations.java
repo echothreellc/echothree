@@ -11544,6 +11544,119 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createPartyEntityInstancePosition(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("entityInstanceId") @GraphQLID @GraphQLNonNull final String entityInstanceId,
+            @GraphQLName("x") @GraphQLNonNull final String x,
+            @GraphQLName("y") @GraphQLNonNull final String y,
+            @GraphQLName("z") @GraphQLNonNull final String z) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var commandForm = PartyUtil.getHome().getCreatePartyEntityInstancePositionForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setUuid(entityInstanceId);
+            commandForm.setX(x);
+            commandForm.setY(y);
+            commandForm.setZ(z);
+
+            mutationResultObject.setCommandResult(
+                    PartyUtil.getHome().createPartyEntityInstancePosition(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editPartyEntityInstancePosition(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("entityInstanceId") @GraphQLID @GraphQLNonNull final String entityInstanceId,
+            @GraphQLName("x") final String x,
+            @GraphQLName("y") final String y,
+            @GraphQLName("z") final String z) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = partyService.getPartyEntityInstancePositionSpec();
+
+            spec.setPartyName(partyName);
+            spec.setApplicationName(applicationName);
+            spec.setUuid(entityInstanceId);
+
+            var commandForm = partyService.getEditPartyEntityInstancePositionForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = partyService.editPartyEntityInstancePosition(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var edit = commandResult.getExecutionResult().getResult().getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                if(arguments.containsKey("x")) {
+                    edit.setX(x);
+                }
+                if(arguments.containsKey("y")) {
+                    edit.setY(y);
+                }
+                if(arguments.containsKey("z")) {
+                    edit.setZ(z);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = partyService.editPartyEntityInstancePosition(userVisitPK, commandForm);
+
+                if(commandResult.hasValidationErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    partyService.editPartyEntityInstancePosition(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deletePartyEntityInstancePosition(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("entityInstanceId") @GraphQLID @GraphQLNonNull final String entityInstanceId) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var commandForm = PartyUtil.getHome().getDeletePartyEntityInstancePositionForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setUuid(entityInstanceId);
+
+            mutationResultObject.setCommandResult(PartyUtil.getHome().deletePartyEntityInstancePosition(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createPartyApplicationEditorUse(final DataFetchingEnvironment env,
             @GraphQLName("partyName") final String partyName,
             @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,

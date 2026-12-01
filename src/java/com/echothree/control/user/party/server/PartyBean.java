@@ -957,4 +957,33 @@ public class PartyBean
         return CDI.current().select(DeletePartyApplicationEditorUseCommand.class).get().run(userVisitPK, form);
     }
 
+    // --------------------------------------------------------------------------------
+    //   Party Entity Instance Positions
+    // --------------------------------------------------------------------------------
+
+    @Override
+    public CommandResult<VoidResult> createPartyEntityInstancePosition(UserVisitPK userVisitPK, CreatePartyEntityInstancePositionForm form) {
+        return CDI.current().select(CreatePartyEntityInstancePositionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<EditPartyEntityInstancePositionResult> editPartyEntityInstancePosition(UserVisitPK userVisitPK, EditPartyEntityInstancePositionForm form) {
+        return CDI.current().select(EditPartyEntityInstancePositionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetPartyEntityInstancePositionResult> getPartyEntityInstancePosition(UserVisitPK userVisitPK, GetPartyEntityInstancePositionForm form) {
+        return CDI.current().select(GetPartyEntityInstancePositionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetPartyEntityInstancePositionsResult> getPartyEntityInstancePositions(UserVisitPK userVisitPK, GetPartyEntityInstancePositionsForm form) {
+        return CDI.current().select(GetPartyEntityInstancePositionsCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deletePartyEntityInstancePosition(UserVisitPK userVisitPK, DeletePartyEntityInstancePositionForm form) {
+        return CDI.current().select(DeletePartyEntityInstancePositionCommand.class).get().run(userVisitPK, form);
+    }
+
 }

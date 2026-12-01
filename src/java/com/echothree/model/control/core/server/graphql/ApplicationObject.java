@@ -24,11 +24,15 @@ import com.echothree.model.control.graphql.server.graphql.count.CountingDataConn
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
+import com.echothree.model.control.party.server.graphql.PartyEntityInstancePositionObject;
+import com.echothree.model.control.party.server.graphql.PartySecurityUtils;
 import com.echothree.model.data.core.common.ApplicationDescriptionConstants;
 import com.echothree.model.data.core.common.ApplicationEditorConstants;
 import com.echothree.model.data.core.common.ApplicationEditorUseConstants;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationDetail;
+import com.echothree.model.data.party.common.PartyEntityInstancePositionConstants;
 import com.echothree.util.server.persistence.Session;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
@@ -174,6 +178,30 @@ public class ApplicationObject
                         .toList();
 
                 result = new CountedObjects<>(objectLimiter, applicationEditorUses);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("positions for this application")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyEntityInstancePositionObject> getPartyEntityInstancePositions(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyEntityInstancePositionObject> result = Connections.emptyConnection();
+
+        if(PartySecurityUtils.getHasPartyEntityInstancePositionsAccess(env)) {
+            var partyEntityInstancePositionControl = Session.getModelController(PartyEntityInstancePositionControl.class);
+            var totalCount = partyEntityInstancePositionControl.countPartyEntityInstancePositionsByApplication(application);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyEntityInstancePositionConstants.COMPONENT_VENDOR_NAME,
+                    PartyEntityInstancePositionConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var partyEntityInstancePositions = partyEntityInstancePositionControl.getPartyEntityInstancePositionsByApplication(application).stream()
+                        .map(PartyEntityInstancePositionObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, partyEntityInstancePositions);
             }
         }
 

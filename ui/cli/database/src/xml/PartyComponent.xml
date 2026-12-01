@@ -1272,6 +1272,42 @@
                         </index>
                     </indexes>
                 </table>
+                <table namePlural="PartyEntityInstancePositions" nameSingular="PartyEntityInstancePosition" columnPrefix="parenipst">
+                    <columns>
+                        <column name="PartyEntityInstancePositionId" type="EID" nullAllowed="false" />
+                        <column name="PartyId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="Parties" destinationColumn="PartyId" />
+                        <column name="ApplicationId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="Applications" destinationColumn="ApplicationId" />
+                        <column name="EntityInstanceId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="EntityInstances" destinationColumn="EntityInstanceId" />
+                        <column name="X" type="Long" nullAllowed="false" />
+                        <column name="Y" type="Long" nullAllowed="false" />
+                        <column name="Z" type="Long" nullAllowed="false" />
+                        <column name="FromTime" type="Time" nullAllowed="false" />
+                        <column name="ThruTime" type="Time" nullAllowed="false" />
+                    </columns>
+                    <indexes>
+                        <index type="PrimaryKey">
+                            <indexColumn name="PartyEntityInstancePositionId" />
+                        </index>
+                        <index type="Unique" name="Index1">
+                            <indexColumn name="PartyId" />
+                            <indexColumn name="ApplicationId" />
+                            <indexColumn name="EntityInstanceId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index2">
+                            <indexColumn name="PartyId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index3">
+                            <indexColumn name="ApplicationId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index4">
+                            <indexColumn name="EntityInstanceId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                    </indexes>
+                </table>
                 <table namePlural="PartyApplicationEditorUses" nameSingular="PartyApplicationEditorUse" columnPrefix="parappledtruse">
                     <columns>
                         <column name="PartyApplicationEditorUseId" type="EID" nullAllowed="false" />
