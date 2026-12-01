@@ -913,12 +913,133 @@ public class ApplicationTest
     }
 
     @Test
-    public void applicationDescriptionQueriesWithoutAuthorization()
+    public void applicationEditorUseDescriptionsCanBeReadByOwnerOrLanguage()
+            throws Exception {
+        login();
+
+        var applicationName = "TEST_APP_" + UUID.randomUUID().toString().substring(0, 8);
+        var created = executeUsingPost("""
+                mutation {
+                    createApplication(input: { applicationName: "%1$s", isDefault: "false", sortOrder: "20" }) {
+                        commandResult { hasErrors }
+                    }
+                    createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE",
+                            isDefault: "false", sortOrder: "20", description: "Test use" }) {
+                        commandResult { hasErrors }
+                    }
+                }
+                """.formatted(applicationName));
+        assertThat(getBoolean(created, "data.createApplication.commandResult.hasErrors")).isFalse();
+
+        try {
+            assertThat(getBoolean(created, "data.createApplicationEditorUse.commandResult.hasErrors")).isFalse();
+            var coreService = CoreUtil.getHome();
+            var authenticationService = AuthenticationUtil.getHome();
+            var userVisitPK = authenticationService.getDataLoaderUserVisit();
+
+            try {
+                var createForm = coreService.getCreateApplicationEditorUseDescriptionForm();
+                createForm.setApplicationName(applicationName);
+                createForm.setApplicationEditorUseName("TEST_USE");
+                createForm.setLanguageIsoName("fr");
+                createForm.setDescription("Description française");
+                assertThat(coreService.createApplicationEditorUseDescription(userVisitPK, createForm).hasErrors()).isFalse();
+
+                var listForm = coreService.getGetApplicationEditorUseDescriptionsForm();
+                listForm.setApplicationName(applicationName);
+                listForm.setApplicationEditorUseName("TEST_USE");
+                var byOwner = coreService.getApplicationEditorUseDescriptions(userVisitPK, listForm);
+                assertThat(byOwner.hasErrors()).isFalse();
+                assertThat(byOwner.getExecutionResult().getResult().getApplicationEditorUse().getApplicationEditorUseName()).isEqualTo("TEST_USE");
+                assertThat(byOwner.getExecutionResult().getResult().getApplicationEditorUseDescriptions()).hasSize(2);
+
+                listForm = coreService.getGetApplicationEditorUseDescriptionsForm();
+                listForm.setLanguageIsoName("fr");
+                var byLanguage = coreService.getApplicationEditorUseDescriptions(userVisitPK, listForm);
+                assertThat(byLanguage.hasErrors()).isFalse();
+                assertThat(byLanguage.getExecutionResult().getResult().getLanguage().getLanguageIsoName()).isEqualTo("fr");
+            } finally {
+                authenticationService.invalidateUserVisit(userVisitPK);
+            }
+
+            var read = executeUsingPost("""
+                    query {
+                        exact: applicationEditorUseDescription(applicationName: "%1$s", applicationEditorUseName: "TEST_USE", languageIsoName: "fr") {
+                            description language { languageIsoName }
+                            applicationEditorUse { applicationEditorUseName application { applicationName } }
+                        }
+                        missing: applicationEditorUseDescription(applicationName: "%1$s", applicationEditorUseName: "TEST_USE", languageIsoName: "de") {
+                            description
+                        }
+                        byOwner: applicationEditorUseDescriptions(applicationName: "%1$s", applicationEditorUseName: "TEST_USE", first: 1) {
+                            totalCount edges { cursor node { language { languageIsoName } } }
+                        }
+                        byLanguage: applicationEditorUseDescriptions(languageIsoName: "fr") {
+                            totalCount edges { node { description language { languageIsoName } } }
+                        }
+                        partial: applicationEditorUseDescriptions(applicationName: "%1$s") { totalCount }
+                        mixed: applicationEditorUseDescriptions(applicationName: "%1$s", applicationEditorUseName: "TEST_USE", languageIsoName: "fr") {
+                            totalCount
+                        }
+                        applicationEditorUse(applicationName: "%1$s", applicationEditorUseName: "TEST_USE") {
+                            applicationEditorUseDescription { description }
+                            applicationEditorUseDescriptions { totalCount edges { node { language { languageIsoName } } } }
+                        }
+                    }
+                    """.formatted(applicationName));
+
+            assertThat(read).doesNotContainKey("errors");
+            assertThat(getString(read, "data.exact.description")).isEqualTo("Description française");
+            assertThat(getString(read, "data.exact.language.languageIsoName")).isEqualTo("fr");
+            assertThat(getString(read, "data.exact.applicationEditorUse.applicationEditorUseName")).isEqualTo("TEST_USE");
+            assertThat(getString(read, "data.exact.applicationEditorUse.application.applicationName")).isEqualTo(applicationName);
+            assertThat(getMap(read, "data.missing")).isNull();
+            assertThat(getLong(read, "data.byOwner.totalCount")).isEqualTo(2);
+            var ownerEdges = getList(read, "data.byOwner.edges");
+            assertThat(ownerEdges).hasSize(1);
+            assertThat(getString(ownerEdges.getFirst(), "node.language.languageIsoName")).isEqualTo("en");
+            var languageEdges = getList(read, "data.byLanguage.edges");
+            assertThat(languageEdges).hasSize(Math.toIntExact(getLong(read, "data.byLanguage.totalCount")));
+            assertThat(languageEdges).anySatisfy(edge -> assertThat(getString(edge, "node.description")).isEqualTo("Description française"));
+            assertThat(languageEdges).allSatisfy(edge -> assertThat(getString(edge, "node.language.languageIsoName")).isEqualTo("fr"));
+            assertThat(getLong(read, "data.partial.totalCount")).isZero();
+            assertThat(getLong(read, "data.mixed.totalCount")).isZero();
+            assertThat(getString(read, "data.applicationEditorUse.applicationEditorUseDescription.description")).isEqualTo("Test use");
+            assertThat(getLong(read, "data.applicationEditorUse.applicationEditorUseDescriptions.totalCount")).isEqualTo(2);
+
+            var remaining = executeUsingPost("""
+                    query {
+                        applicationEditorUseDescriptions(applicationName: "%s", applicationEditorUseName: "TEST_USE", after: "%s") {
+                            totalCount edges { node { language { languageIsoName } } }
+                        }
+                    }
+                    """.formatted(applicationName, getString(ownerEdges.getFirst(), "cursor")));
+            assertThat(remaining).doesNotContainKey("errors");
+            assertThat(getLong(remaining, "data.applicationEditorUseDescriptions.totalCount")).isEqualTo(2);
+            var remainingEdges = getList(remaining, "data.applicationEditorUseDescriptions.edges");
+            assertThat(remainingEdges).hasSize(1);
+            assertThat(getString(remainingEdges.getFirst(), "node.language.languageIsoName")).isEqualTo("fr");
+        } finally {
+            var deleted = executeUsingPost("""
+                    mutation {
+                        deleteApplication(input: { applicationName: "%s" }) { commandResult { hasErrors } }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(deleted, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
+    }
+
+    @Test
+    public void descriptionQueriesWithoutAuthorization()
             throws Exception {
         var body = executeUsingPost("""
                 query {
                     applicationDescription(applicationName: "main", languageIsoName: "en") { description }
                     applicationDescriptions(applicationName: "main") { totalCount edges { node { description } } }
+                    applicationEditorUseDescription(applicationName: "main", applicationEditorUseName: "DESCRIPTION", languageIsoName: "en") {
+                        description
+                    }
+                    applicationEditorUseDescriptions(languageIsoName: "en") { totalCount edges { node { description } } }
                 }
                 """);
 
@@ -926,6 +1047,9 @@ public class ApplicationTest
         assertThat(getMap(body, "data.applicationDescription")).isNull();
         assertThat(getLong(body, "data.applicationDescriptions.totalCount")).isZero();
         assertThat(getList(body, "data.applicationDescriptions.edges")).isEmpty();
+        assertThat(getMap(body, "data.applicationEditorUseDescription")).isNull();
+        assertThat(getLong(body, "data.applicationEditorUseDescriptions.totalCount")).isZero();
+        assertThat(getList(body, "data.applicationEditorUseDescriptions.edges")).isEmpty();
     }
 
 }

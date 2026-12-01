@@ -135,6 +135,8 @@ import com.echothree.control.user.core.server.command.GetApplicationDescriptionC
 import com.echothree.control.user.core.server.command.GetApplicationDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorUseCommand;
+import com.echothree.control.user.core.server.command.GetApplicationEditorUseDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetApplicationEditorUseDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorUsesCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationsCommand;
@@ -639,6 +641,7 @@ import com.echothree.model.control.core.server.graphql.AppearanceObject;
 import com.echothree.model.control.core.server.graphql.ApplicationDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ApplicationEditorObject;
 import com.echothree.model.control.core.server.graphql.ApplicationEditorUseObject;
+import com.echothree.model.control.core.server.graphql.ApplicationEditorUseDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ApplicationObject;
 import com.echothree.model.control.core.server.graphql.ColorObject;
 import com.echothree.model.control.core.server.graphql.ComponentVendorObject;
@@ -987,6 +990,7 @@ import com.echothree.model.data.core.common.ApplicationConstants;
 import com.echothree.model.data.core.common.ApplicationDescriptionConstants;
 import com.echothree.model.data.core.common.ApplicationEditorConstants;
 import com.echothree.model.data.core.common.ApplicationEditorUseConstants;
+import com.echothree.model.data.core.common.ApplicationEditorUseDescriptionConstants;
 import com.echothree.model.data.core.common.ColorConstants;
 import com.echothree.model.data.core.common.ComponentVendorConstants;
 import com.echothree.model.data.core.common.EditorConstants;
@@ -1013,6 +1017,7 @@ import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationDescription;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
+import com.echothree.model.data.core.server.entity.ApplicationEditorUseDescription;
 import com.echothree.model.data.core.server.entity.Color;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.Editor;
@@ -5757,6 +5762,69 @@ public interface GraphQlQueries {
         }
 
         return applicationEditorUse == null ? null : new ApplicationEditorUseObject(applicationEditorUse);
+    }
+
+    @GraphQLField
+    @GraphQLName("applicationEditorUseDescription")
+    static ApplicationEditorUseDescriptionObject applicationEditorUseDescription(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationEditorUseName") @GraphQLNonNull final String applicationEditorUseName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        ApplicationEditorUseDescription applicationEditorUseDescription;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetApplicationEditorUseDescriptionForm();
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationEditorUseName(applicationEditorUseName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            applicationEditorUseDescription = CDI.current().select(GetApplicationEditorUseDescriptionCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return applicationEditorUseDescription == null ? null : new ApplicationEditorUseDescriptionObject(applicationEditorUseDescription);
+    }
+
+    @GraphQLField
+    @GraphQLName("applicationEditorUseDescriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<ApplicationEditorUseDescriptionObject> applicationEditorUseDescriptions(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("applicationEditorUseName") final String applicationEditorUseName,
+            @GraphQLName("languageIsoName") final String languageIsoName) {
+        CountingPaginatedData<ApplicationEditorUseDescriptionObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetApplicationEditorUseDescriptionsForm();
+            var command = CDI.current().select(GetApplicationEditorUseDescriptionsCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationEditorUseName(applicationEditorUseName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, ApplicationEditorUseDescriptionConstants.COMPONENT_VENDOR_NAME,
+                        ApplicationEditorUseDescriptionConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var applicationEditorUseDescriptions = command.getEntitiesForGraphQl(userVisitPK, commandForm).stream()
+                            .map(ApplicationEditorUseDescriptionObject::new)
+                            .toList();
+
+                    data = new CountedObjects<>(objectLimiter, applicationEditorUseDescriptions);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
     }
 
     @GraphQLField

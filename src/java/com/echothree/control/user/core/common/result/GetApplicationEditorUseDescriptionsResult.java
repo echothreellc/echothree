@@ -18,6 +18,7 @@ package com.echothree.control.user.core.common.result;
 
 import com.echothree.model.control.core.common.transfer.ApplicationEditorUseDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationEditorUseTransfer;
+import com.echothree.model.control.party.common.transfer.LanguageTransfer;
 import com.echothree.util.common.command.BaseResult;
 import java.util.List;
 
@@ -27,6 +28,12 @@ public interface GetApplicationEditorUseDescriptionsResult
     ApplicationEditorUseTransfer getApplicationEditorUse();
     void setApplicationEditorUse(ApplicationEditorUseTransfer applicationEditorUse);
     
+    LanguageTransfer getLanguage();
+    void setLanguage(LanguageTransfer language);
+
+    Long getApplicationEditorUseDescriptionCount();
+    void setApplicationEditorUseDescriptionCount(Long applicationEditorUseDescriptionCount);
+
     List<ApplicationEditorUseDescriptionTransfer> getApplicationEditorUseDescriptions();
     void setApplicationEditorUseDescriptions(List<ApplicationEditorUseDescriptionTransfer> applicationEditorUseDescriptions);
     

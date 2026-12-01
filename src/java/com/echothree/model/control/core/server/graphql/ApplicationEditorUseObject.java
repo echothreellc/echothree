@@ -18,7 +18,13 @@ package com.echothree.model.control.core.server.graphql;
 
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
+import com.echothree.model.control.graphql.server.graphql.count.Connections;
+import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
+import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
+import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
+import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.data.core.common.ApplicationEditorUseDescriptionConstants;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUseDetail;
 import com.echothree.util.server.persistence.Session;
@@ -26,6 +32,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import graphql.annotations.connection.GraphQLConnection;
 import graphql.schema.DataFetchingEnvironment;
 
 @GraphQLDescription("application editor use object")
@@ -113,6 +120,48 @@ public class ApplicationEditorUseObject
         var applicationControl = Session.getModelController(ApplicationControl.class);
 
         return applicationControl.getBestApplicationEditorUseDescription(applicationEditorUse, BaseGraphQl.getLanguageEntity(env));
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application editor use description in the preferred or default language")
+    public ApplicationEditorUseDescriptionObject getApplicationEditorUseDescription(final DataFetchingEnvironment env) {
+        ApplicationEditorUseDescriptionObject result = null;
+
+        if(CoreSecurityUtils.getHasApplicationEditorUseDescriptionAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var language = BaseGraphQl.getLanguageEntity(env);
+            var applicationEditorUseDescription = applicationControl.getBestApplicationEditorUseDescriptionEntity(applicationEditorUse, language);
+
+            if(applicationEditorUseDescription != null) {
+                result = new ApplicationEditorUseDescriptionObject(applicationEditorUseDescription);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application editor use descriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ApplicationEditorUseDescriptionObject> getApplicationEditorUseDescriptions(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ApplicationEditorUseDescriptionObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasApplicationEditorUseDescriptionsAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var totalCount = applicationControl.countApplicationEditorUseDescriptionsByApplicationEditorUse(applicationEditorUse);
+
+            try(var objectLimiter = new ObjectLimiter(env, ApplicationEditorUseDescriptionConstants.COMPONENT_VENDOR_NAME,
+                    ApplicationEditorUseDescriptionConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var applicationEditorUseDescriptions = applicationControl.getApplicationEditorUseDescriptionsByApplicationEditorUse(applicationEditorUse).stream()
+                        .map(ApplicationEditorUseDescriptionObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, applicationEditorUseDescriptions);
+            }
+        }
+
+        return result;
     }
 
 }
