@@ -232,11 +232,14 @@ public class ApplicationTest
                     mutation {
                         linked: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "LINKED_USE",
                                 defaultEditorName: "TEXT_AREA", isDefault: "true", sortOrder: "10" }) { commandResult { hasErrors } }
+                        linkedOther: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "LINKED_OTHER",
+                                defaultEditorName: "TEXT_AREA", isDefault: "false", sortOrder: "20" }) { commandResult { hasErrors } }
                         other: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "OTHER_USE",
-                                isDefault: "false", sortOrder: "20" }) { commandResult { hasErrors } }
+                                isDefault: "false", sortOrder: "30" }) { commandResult { hasErrors } }
                     }
                     """.formatted(applicationName));
             assertThat(getBoolean(createdUses, "data.linked.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(createdUses, "data.linkedOther.commandResult.hasErrors")).isFalse();
             assertThat(getBoolean(createdUses, "data.other.commandResult.hasErrors")).isFalse();
 
             var deleteMutation = """
@@ -268,10 +271,12 @@ public class ApplicationTest
             var remainingUses = executeUsingPost("""
                     query {
                         linked: applicationEditorUse(applicationName: "%1$s", applicationEditorUseName: "LINKED_USE") { id }
+                        linkedOther: applicationEditorUse(applicationName: "%1$s", applicationEditorUseName: "LINKED_OTHER") { id }
                         other: applicationEditorUse(applicationName: "%1$s", applicationEditorUseName: "OTHER_USE") { isDefault }
                     }
                     """.formatted(applicationName));
             assertThat(getMap(remainingUses, "data.linked")).isNull();
+            assertThat(getMap(remainingUses, "data.linkedOther")).isNull();
             assertThat(getBoolean(remainingUses, "data.other.isDefault")).isTrue();
 
             var missing = executeUsingPost(deleteMutation);
