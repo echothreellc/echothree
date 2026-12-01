@@ -5677,8 +5677,9 @@ public interface GraphQlQueries {
     @GraphQLField
     @GraphQLName("applicationEditor")
     static ApplicationEditorObject applicationEditor(final DataFetchingEnvironment env,
-            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
-            @GraphQLName("editorName") @GraphQLNonNull final String editorName) {
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("editorName") final String editorName,
+            @GraphQLName("id") @GraphQLID final String id) {
         ApplicationEditor applicationEditor;
 
         try {
@@ -5686,6 +5687,7 @@ public interface GraphQlQueries {
 
             commandForm.setApplicationName(applicationName);
             commandForm.setEditorName(editorName);
+            commandForm.setUuid(id);
 
             applicationEditor = CDI.current().select(GetApplicationEditorCommand.class).get()
                     .getEntityForGraphQl(getUserVisitPK(env), commandForm);

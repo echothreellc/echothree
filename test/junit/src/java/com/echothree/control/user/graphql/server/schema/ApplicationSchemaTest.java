@@ -86,9 +86,17 @@ public class ApplicationSchemaTest {
             var field = mutation.getFieldDefinition(action + "ApplicationEditor");
             var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
 
-            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("applicationName").getType());
-            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("editorName").getType());
-            assertNull(input.getFieldDefinition("id"));
+            if(action.equals("create")) {
+                assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("applicationName").getType());
+                assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("editorName").getType());
+                assertNull(input.getFieldDefinition("id"));
+            } else {
+                for(var argument : List.of("applicationName", "editorName", "id")) {
+                    assertFalse(input.getFieldDefinition(argument).getType() instanceof GraphQLNonNull);
+                }
+                assertEquals("ID", GraphQLTypeUtil.unwrapAll(input.getFieldDefinition("id").getType()).getName());
+            }
+            assertNull(input.getFieldDefinition("entityRef"));
 
             for(var value : List.of("isDefault", "sortOrder")) {
                 var fieldDefinition = input.getFieldDefinition(value);
@@ -148,9 +156,12 @@ public class ApplicationSchemaTest {
 
             assertEquals("ApplicationEditor", GraphQLTypeUtil.unwrapAll(applicationEditor.getType()).getName());
             for(var argument : List.of("applicationName", "editorName")) {
-                assertInstanceOf(GraphQLNonNull.class, applicationEditor.getArgument(argument).getType());
+                assertFalse(applicationEditor.getArgument(argument).getType() instanceof GraphQLNonNull);
                 assertFalse(applicationEditors.getArgument(argument).getType() instanceof GraphQLNonNull);
             }
+            assertFalse(applicationEditor.getArgument("id").getType() instanceof GraphQLNonNull);
+            assertEquals("ID", GraphQLTypeUtil.unwrapAll(applicationEditor.getArgument("id").getType()).getName());
+            assertNull(applicationEditor.getArgument("entityRef"));
 
             var application = schema.getObjectType("Application");
             var editor = schema.getObjectType("Editor");

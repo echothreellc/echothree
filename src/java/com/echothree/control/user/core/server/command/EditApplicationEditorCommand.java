@@ -20,11 +20,9 @@ import com.echothree.control.user.core.common.edit.ApplicationEditorEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationEditorResult;
-import com.echothree.control.user.core.common.spec.ApplicationEditorSpec;
+import com.echothree.control.user.core.common.spec.ApplicationEditorUniversalSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
-import com.echothree.model.control.core.server.logic.ApplicationLogic;
-import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
@@ -41,7 +39,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditApplicationEditorCommand
-        extends BaseEditCommand<ApplicationEditorSpec, ApplicationEditorEdit, EditApplicationEditorResult, ApplicationEditor, ApplicationEditor> {
+        extends BaseEditCommand<ApplicationEditorUniversalSpec, ApplicationEditorEdit, EditApplicationEditorResult, ApplicationEditor, ApplicationEditor> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -56,8 +54,10 @@ public class EditApplicationEditorCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -71,12 +71,6 @@ public class EditApplicationEditorCommand
 
     @Inject
     ApplicationEditorLogic applicationEditorLogic;
-
-    @Inject
-    ApplicationLogic applicationLogic;
-
-    @Inject
-    EditorLogic editorLogic;
 
     /** Creates a new instance of EditApplicationEditorCommand */
     public EditApplicationEditorCommand() {
@@ -95,15 +89,7 @@ public class EditApplicationEditorCommand
 
     @Override
     public ApplicationEditor getEntity(EditApplicationEditorResult result) {
-        var application = applicationLogic.getApplicationByName(this, spec.getApplicationName());
-        var editor = editorLogic.getEditorByName(this, spec.getEditorName());
-        ApplicationEditor applicationEditor = null;
-
-        if(!hasExecutionErrors()) {
-            applicationEditor = applicationEditorLogic.getApplicationEditor(this, application, editor, editModeToEntityPermission(editMode));
-        }
-
-        return applicationEditor;
+        return applicationEditorLogic.getApplicationEditorByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override

@@ -186,12 +186,18 @@ public class ApplicationTest
                         rejected: editApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", sortOrder: null }) {
                             commandResult { hasValidationErrors }
                         }
-                        reordered: editApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", sortOrder: "40" }) {
+                        mixed: editApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", id: "%2$s", sortOrder: "50" }) {
+                            commandResult { executionErrors { key } }
+                        }
+                        reordered: editApplicationEditor(input: { id: "%2$s", sortOrder: "40" }) {
                             id commandResult { hasErrors }
                         }
                     }
-                    """.formatted(applicationName));
+                    """.formatted(applicationName, applicationEditorId));
             assertThat(getBoolean(edited, "data.rejected.commandResult.hasValidationErrors")).isTrue();
+            var mixedErrors = getList(edited, "data.mixed.commandResult.executionErrors");
+            assertThat(mixedErrors).hasSize(1);
+            assertThat(getString(mixedErrors.getFirst(), "key")).isEqualTo("InvalidParameterCount");
             assertThat(getBoolean(edited, "data.reordered.commandResult.hasErrors")).isFalse();
             assertThat(getString(edited, "data.reordered.id")).isEqualTo(applicationEditorId);
 
@@ -222,8 +228,20 @@ public class ApplicationTest
                         }
                     }
                     """.formatted(applicationName);
-            var deleted = executeUsingPost(deleteMutation);
-            assertThat(getBoolean(deleted, "data.deleteApplicationEditor.commandResult.hasErrors")).isFalse();
+            var deleted = executeUsingPost("""
+                    mutation {
+                        incomplete: deleteApplicationEditor(input: { editorName: "TEXT_AREA" }) {
+                            commandResult { executionErrors { key } }
+                        }
+                        byId: deleteApplicationEditor(input: { id: "%s" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationEditorId));
+            var incompleteErrors = getList(deleted, "data.incomplete.commandResult.executionErrors");
+            assertThat(incompleteErrors).hasSize(1);
+            assertThat(getString(incompleteErrors.getFirst(), "key")).isEqualTo("InvalidParameterCount");
+            assertThat(getBoolean(deleted, "data.byId.commandResult.hasErrors")).isFalse();
 
             var remainingEditors = executeUsingPost(readEditors);
             assertThat(getBoolean(remainingEditors, "data.first.isDefault")).isTrue();
@@ -342,6 +360,44 @@ public class ApplicationTest
         for(var edge : remainingEditorEdges) {
             assertThat(getString(edge, "node.defaultApplicationEditor.editor.editorName")).isEqualTo("TINYMCE");
         }
+    }
+
+    @Test
+    public void applicationEditorRequiresEitherTheNamePairOrTheId()
+            throws Exception {
+        login();
+
+        var named = executeUsingPost("""
+                query {
+                    applicationEditor(applicationName: "main", editorName: "TINYMCE") {
+                        id
+                        editor { id }
+                    }
+                }
+                """);
+        assertThat(named).doesNotContainKey("errors");
+        var applicationEditorId = getString(named, "data.applicationEditor.id");
+        var editorId = getString(named, "data.applicationEditor.editor.id");
+
+        var reads = executeUsingPost("""
+                query {
+                    byId: applicationEditor(id: "%1$s") { id application { applicationName } editor { editorName } }
+                    mixed: applicationEditor(applicationName: "main", editorName: "TINYMCE", id: "%1$s") { id }
+                    partialMixed: applicationEditor(editorName: "TINYMCE", id: "%1$s") { id }
+                    partial: applicationEditor(applicationName: "main") { id }
+                    neither: applicationEditor { id }
+                    wrongEntity: applicationEditor(id: "%2$s") { id }
+                }
+                """.formatted(applicationEditorId, editorId));
+        assertThat(reads).doesNotContainKey("errors");
+        assertThat(getString(reads, "data.byId.id")).isEqualTo(applicationEditorId);
+        assertThat(getString(reads, "data.byId.application.applicationName")).isEqualTo("main");
+        assertThat(getString(reads, "data.byId.editor.editorName")).isEqualTo("TINYMCE");
+        assertThat(getMap(reads, "data.mixed")).isNull();
+        assertThat(getMap(reads, "data.partialMixed")).isNull();
+        assertThat(getMap(reads, "data.partial")).isNull();
+        assertThat(getMap(reads, "data.neither")).isNull();
+        assertThat(getMap(reads, "data.wrongEntity")).isNull();
     }
 
     @Test

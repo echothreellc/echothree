@@ -5489,8 +5489,9 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject editApplicationEditor(final DataFetchingEnvironment env,
-            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
-            @GraphQLName("editorName") @GraphQLNonNull final String editorName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("editorName") final String editorName,
+            @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("isDefault") final String isDefault,
             @GraphQLName("sortOrder") final String sortOrder) {
         var mutationResultObject = new MutationResultWithIdObject();
@@ -5498,10 +5499,11 @@ public interface GraphQlMutations {
         try {
             var coreService = CoreUtil.getHome();
             var userVisitPK = BaseGraphQl.getUserVisitPK(env);
-            var spec = coreService.getApplicationEditorSpec();
+            var spec = coreService.getApplicationEditorUniversalSpec();
 
             spec.setApplicationName(applicationName);
             spec.setEditorName(editorName);
+            spec.setUuid(id);
 
             var commandForm = coreService.getEditApplicationEditorForm();
 
@@ -5546,8 +5548,9 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteApplicationEditor(final DataFetchingEnvironment env,
-            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
-            @GraphQLName("editorName") @GraphQLNonNull final String editorName) {
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("editorName") final String editorName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
@@ -5556,6 +5559,7 @@ public interface GraphQlMutations {
 
             commandForm.setApplicationName(applicationName);
             commandForm.setEditorName(editorName);
+            commandForm.setUuid(id);
 
             mutationResultObject.setCommandResult(coreService.deleteApplicationEditor(BaseGraphQl.getUserVisitPK(env), commandForm));
         } catch (NamingException ex) {

@@ -16,6 +16,10 @@
 
 package com.echothree.model.control.core.server.logic;
 
+import com.echothree.control.user.core.common.spec.ApplicationEditorUniversalSpec;
+import com.echothree.model.control.core.common.ComponentVendors;
+import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.UnknownApplicationEditorException;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.data.core.server.entity.Application;
@@ -35,6 +39,15 @@ public class ApplicationEditorLogic
     @Inject
     protected ApplicationControl applicationControl;
 
+    @Inject
+    protected ApplicationLogic applicationLogic;
+
+    @Inject
+    protected EditorLogic editorLogic;
+
+    @Inject
+    protected EntityInstanceLogic entityInstanceLogic;
+
     protected ApplicationEditorLogic() {
         super();
     }
@@ -53,6 +66,44 @@ public class ApplicationEditorLogic
 
     public ApplicationEditor getApplicationEditor(final ExecutionErrorAccumulator eea, final Application application, final Editor editor) {
         return getApplicationEditor(eea, application, editor, EntityPermission.READ_ONLY);
+    }
+
+    public ApplicationEditor getApplicationEditorByUniversalSpec(final ExecutionErrorAccumulator eea,
+            final ApplicationEditorUniversalSpec universalSpec, final EntityPermission entityPermission) {
+        ApplicationEditor applicationEditor = null;
+        var applicationName = universalSpec.getApplicationName();
+        var editorName = universalSpec.getEditorName();
+        var entitySpecCount = entityInstanceLogic.countPossibleEntitySpecs(universalSpec);
+
+        if(applicationName != null && editorName != null && entitySpecCount == 0) {
+            var application = applicationLogic.getApplicationByName(eea, applicationName);
+            var editor = editorLogic.getEditorByName(eea, editorName);
+
+            if(eea == null || !eea.hasExecutionErrors()) {
+                applicationEditor = getApplicationEditor(eea, application, editor, entityPermission);
+            }
+        } else if(applicationName == null && editorName == null && entitySpecCount == 1) {
+            var entityInstance = entityInstanceLogic.getEntityInstance(eea, universalSpec,
+                    ComponentVendors.ECHO_THREE.name(), EntityTypes.ApplicationEditor.name());
+
+            if(eea == null || !eea.hasExecutionErrors()) {
+                applicationEditor = applicationControl.getApplicationEditorByEntityInstance(entityInstance, entityPermission);
+            }
+        } else {
+            handleExecutionError(InvalidParameterCountException.class, eea, ExecutionErrors.InvalidParameterCount.name());
+        }
+
+        return applicationEditor;
+    }
+
+    public ApplicationEditor getApplicationEditorByUniversalSpec(final ExecutionErrorAccumulator eea,
+            final ApplicationEditorUniversalSpec universalSpec) {
+        return getApplicationEditorByUniversalSpec(eea, universalSpec, EntityPermission.READ_ONLY);
+    }
+
+    public ApplicationEditor getApplicationEditorByUniversalSpecForUpdate(final ExecutionErrorAccumulator eea,
+            final ApplicationEditorUniversalSpec universalSpec) {
+        return getApplicationEditorByUniversalSpec(eea, universalSpec, EntityPermission.READ_WRITE);
     }
 
 }

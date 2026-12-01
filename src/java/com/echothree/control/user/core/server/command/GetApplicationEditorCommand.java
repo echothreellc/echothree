@@ -21,8 +21,6 @@ import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
-import com.echothree.model.control.core.server.logic.ApplicationLogic;
-import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
@@ -54,8 +52,10 @@ public class GetApplicationEditorCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
@@ -65,12 +65,6 @@ public class GetApplicationEditorCommand
     @Inject
     protected ApplicationEditorLogic applicationEditorLogic;
 
-    @Inject
-    protected ApplicationLogic applicationLogic;
-
-    @Inject
-    protected EditorLogic editorLogic;
-
     /** Creates a new instance of GetApplicationEditorCommand */
     public GetApplicationEditorCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
@@ -78,21 +72,10 @@ public class GetApplicationEditorCommand
     
     @Override
     protected ApplicationEditor getEntity() {
-        ApplicationEditor applicationEditor = null;
-        var applicationName = form.getApplicationName();
-        var application = applicationLogic.getApplicationByName(this, applicationName);
-        
-        if(!hasExecutionErrors()) {
-            var editorName = form.getEditorName();
-            var editor = editorLogic.getEditorByName(this, editorName);
-            
-            if(!hasExecutionErrors()) {
-                applicationEditor = applicationEditorLogic.getApplicationEditor(this, application, editor);
-                
-                if(!hasExecutionErrors()) {
-                    sendEvent(applicationEditor.getPrimaryKey(), EventTypes.READ, null, null, getPartyPK());
-                }
-            }
+        var applicationEditor = applicationEditorLogic.getApplicationEditorByUniversalSpec(this, form);
+
+        if(applicationEditor != null) {
+            sendEvent(applicationEditor.getPrimaryKey(), EventTypes.READ, null, null, getPartyPK());
         }
         
         return applicationEditor;
