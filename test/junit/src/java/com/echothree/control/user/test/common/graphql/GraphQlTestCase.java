@@ -124,7 +124,7 @@ public abstract class GraphQlTestCase {
         client = HttpClientBuilder
                 .create()
                 .setDefaultRequestConfig(RequestConfig.custom()
-                        .setSocketTimeout(5000)
+                        .setSocketTimeout(Integer.getInteger("echothree.graphql.test.socketTimeoutMillis", 5000))
                         .setConnectTimeout(5000)
                         .setConnectionRequestTimeout(5000)
                         .build())
@@ -159,6 +159,11 @@ public abstract class GraphQlTestCase {
 
     protected Map<String, Object> executeUsingPost(String query)
             throws IOException, URISyntaxException {
+        return executeUsingPost(query, null);
+    }
+
+    protected Map<String, Object> executeUsingPost(String query, String idempotencyKey)
+            throws IOException, URISyntaxException {
         var builder = getURIBuilder();
         Map<String, Object> map = new HashMap<>();
 
@@ -168,6 +173,11 @@ public abstract class GraphQlTestCase {
 
         var httpPost = new HttpPost(builder.build());
         httpPost.setHeader("Content-type", "application/json");
+
+        if(idempotencyKey != null) {
+            httpPost.setHeader("Idempotency-Key", idempotencyKey);
+        }
+
         var requestEntity = new StringEntity(GraphQlUtils.getInstance().toJson(map));
         httpPost.setEntity(requestEntity);
 

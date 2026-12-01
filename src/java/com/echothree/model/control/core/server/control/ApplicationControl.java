@@ -31,6 +31,7 @@ import com.echothree.model.control.core.server.transfer.ApplicationEditorUseDesc
 import com.echothree.model.control.core.server.transfer.ApplicationEditorUseTransferCache;
 import com.echothree.model.control.core.server.transfer.ApplicationTransferCache;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
+import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
 import com.echothree.model.data.core.common.pk.ApplicationEditorPK;
 import com.echothree.model.data.core.common.pk.ApplicationEditorUsePK;
 import com.echothree.model.data.core.common.pk.ApplicationPK;
@@ -100,6 +101,9 @@ public class ApplicationControl
 
     @Inject
     protected PartyApplicationEditorUseControl partyApplicationEditorUseControl;
+
+    @Inject
+    protected PartyEntityInstancePositionControl partyEntityInstancePositionControl;
 
     /** Creates a new instance of ApplicationControl */
     protected ApplicationControl() {
@@ -354,6 +358,7 @@ public class ApplicationControl
     private void deleteApplication(Application application, boolean checkDefault, BasePK deletedBy) {
         var applicationDetail = application.getLastDetailForUpdate();
 
+        partyEntityInstancePositionControl.deletePartyEntityInstancePositionsByApplication(application, deletedBy);
         deleteApplicationDescriptionsByApplication(application, deletedBy);
         deleteApplicationEditorsByApplication(application, deletedBy);
         deleteApplicationEditorUsesByApplication(application, deletedBy);

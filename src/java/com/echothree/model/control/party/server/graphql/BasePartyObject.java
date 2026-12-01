@@ -32,6 +32,8 @@ import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
 import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
+import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
+import com.echothree.model.data.party.common.PartyEntityInstancePositionConstants;
 import static com.echothree.model.control.graphql.server.util.BaseGraphQl.getUserVisitPK;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
 import com.echothree.model.control.inventory.server.control.BucketControl;
@@ -314,6 +316,30 @@ public abstract class BasePartyObject
         } else {
             return Connections.emptyConnection();
         }
+    }
+
+    @GraphQLField
+    @GraphQLDescription("positions for this party")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyEntityInstancePositionObject> getPartyEntityInstancePositions(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyEntityInstancePositionObject> result = Connections.emptyConnection();
+
+        if(PartySecurityUtils.getHasPartyEntityInstancePositionsAccess(env)) {
+            var partyEntityInstancePositionControl = Session.getModelController(PartyEntityInstancePositionControl.class);
+            var totalCount = partyEntityInstancePositionControl.countPartyEntityInstancePositionsByParty(party);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyEntityInstancePositionConstants.COMPONENT_VENDOR_NAME,
+                    PartyEntityInstancePositionConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var partyEntityInstancePositions = partyEntityInstancePositionControl.getPartyEntityInstancePositionsByParty(party).stream()
+                        .map(PartyEntityInstancePositionObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, partyEntityInstancePositions);
+            }
+        }
+
+        return result;
     }
 
     @GraphQLField
