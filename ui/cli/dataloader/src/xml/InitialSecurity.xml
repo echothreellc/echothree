@@ -8183,6 +8183,24 @@
                 <securityRoleDescription languageIsoName="en" description="Entity Appearance Review" />
             </securityRole>
         </securityRoleGroup>
+        <securityRoleGroup securityRoleGroupName="PartyEntityInstancePosition" parentSecurityRoleGroupName="PartyComponent" isDefault="false" sortOrder="1">
+            <securityRoleGroupDescription languageIsoName="en" description="Party Entity Instance Position" />
+            <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Entity Instance Position Create" />
+            </securityRole>
+            <securityRole securityRoleName="Edit" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Entity Instance Position Edit" />
+            </securityRole>
+            <securityRole securityRoleName="Delete" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Entity Instance Position Delete" />
+            </securityRole>
+            <securityRole securityRoleName="Review" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Entity Instance Position Review" />
+            </securityRole>
+            <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Entity Instance Position List" />
+            </securityRole>
+        </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="PartyEntityType" parentSecurityRoleGroupName="PartyComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Party Entity Type" />
             <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
@@ -10740,6 +10758,11 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityAppearance" securityRoleName="Edit" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityAppearance" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityAppearance" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityInstancePosition" securityRoleName="Create" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityInstancePosition" securityRoleName="Edit" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityInstancePosition" securityRoleName="Delete" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityInstancePosition" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityInstancePosition" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityType" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityType" securityRoleName="Edit" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityType" securityRoleName="Delete" />

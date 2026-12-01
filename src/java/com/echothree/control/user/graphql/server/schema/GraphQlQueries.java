@@ -390,6 +390,8 @@ import com.echothree.control.user.party.server.command.GetPartyAliasesCommand;
 import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUseCommand;
 import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUsesCommand;
 import com.echothree.control.user.party.server.command.GetPartyCommand;
+import com.echothree.control.user.party.server.command.GetPartyEntityInstancePositionCommand;
+import com.echothree.control.user.party.server.command.GetPartyEntityInstancePositionsCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypeCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypesCommand;
 import com.echothree.control.user.party.server.command.GetPartyTypeCommand;
@@ -779,6 +781,7 @@ import com.echothree.model.control.party.server.graphql.PartyAliasObject;
 import com.echothree.model.control.party.server.graphql.PartyAliasTypeObject;
 import com.echothree.model.control.party.server.graphql.PartyEntityTypeObject;
 import com.echothree.model.control.party.server.graphql.PartyApplicationEditorUseObject;
+import com.echothree.model.control.party.server.graphql.PartyEntityInstancePositionObject;
 import com.echothree.model.control.party.server.graphql.PartyObject;
 import com.echothree.model.control.party.server.graphql.PartyTypeObject;
 import com.echothree.model.control.party.server.graphql.PersonalTitleObject;
@@ -1204,6 +1207,7 @@ import com.echothree.model.data.party.common.PartyApplicationEditorUseConstants;
 import com.echothree.model.data.party.common.PartyConstants;
 import com.echothree.model.data.party.common.PartyDepartmentConstants;
 import com.echothree.model.data.party.common.PartyDivisionConstants;
+import com.echothree.model.data.party.common.PartyEntityInstancePositionConstants;
 import com.echothree.model.data.party.common.PartyEntityTypeConstants;
 import com.echothree.model.data.party.common.PartyTypeConstants;
 import com.echothree.model.data.party.common.PersonalTitleConstants;
@@ -1218,6 +1222,7 @@ import com.echothree.model.data.party.server.entity.PartyAliasType;
 import com.echothree.model.data.party.server.entity.PartyCompany;
 import com.echothree.model.data.party.server.entity.PartyDepartment;
 import com.echothree.model.data.party.server.entity.PartyDivision;
+import com.echothree.model.data.party.server.entity.PartyEntityInstancePosition;
 import com.echothree.model.data.party.server.entity.PartyEntityType;
 import com.echothree.model.data.party.server.entity.PartyType;
 import com.echothree.model.data.party.server.entity.RoleType;
@@ -16637,6 +16642,70 @@ public interface GraphQlQueries {
                             .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
 
                     data = new CountedObjects<>(objectLimiter, linkTypeTranslations);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("partyEntityInstancePosition")
+    static PartyEntityInstancePositionObject partyEntityInstancePosition(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("entityInstanceId") @GraphQLID @GraphQLNonNull final String entityInstanceId) {
+        PartyEntityInstancePosition partyEntityInstancePosition;
+
+        try {
+            var commandForm = PartyUtil.getHome().getGetPartyEntityInstancePositionForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setUuid(entityInstanceId);
+
+            partyEntityInstancePosition = CDI.current().select(GetPartyEntityInstancePositionCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return partyEntityInstancePosition == null ? null : new PartyEntityInstancePositionObject(partyEntityInstancePosition);
+    }
+
+    @GraphQLField
+    @GraphQLName("partyEntityInstancePositions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<PartyEntityInstancePositionObject> partyEntityInstancePositions(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("entityInstanceId") @GraphQLID final String entityInstanceId) {
+        CountingPaginatedData<PartyEntityInstancePositionObject> data;
+
+        try {
+            var commandForm = PartyUtil.getHome().getGetPartyEntityInstancePositionsForm();
+            var command = CDI.current().select(GetPartyEntityInstancePositionsCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setUuid(entityInstanceId);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, PartyEntityInstancePositionConstants.COMPONENT_VENDOR_NAME,
+                        PartyEntityInstancePositionConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var entities = command.getEntitiesForGraphQl(userVisitPK, commandForm);
+                    var partyEntityInstancePositions = entities.stream()
+                            .map(PartyEntityInstancePositionObject::new)
+                            .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                    data = new CountedObjects<>(objectLimiter, partyEntityInstancePositions);
                 }
             }
         } catch (NamingException ex) {

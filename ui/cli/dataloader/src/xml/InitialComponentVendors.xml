@@ -2269,6 +2269,9 @@
             <entityType entityTypeName="EventSubscriberEntityInstance" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Event Subscriber Entity Instance" />
             </entityType>
+            <entityType entityTypeName="PartyEntityInstancePosition" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeDescription languageIsoName="en" description="Party Entity Instance Position" />
+            </entityType>
             <entityType entityTypeName="PartyEntityType" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Party Entity Type" />
             </entityType>

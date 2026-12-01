@@ -191,5 +191,8 @@
                 <applicationEditorUseDescription languageIsoName="en" description="Entity Attribute" />
             </applicationEditorUse>
         </application>
+        <application applicationName="ontology-explorer" isDefault="false" sortOrder="2">
+            <applicationDescription languageIsoName="en" description="Ontology Explorer" />
+        </application>
     </applications>
 </initialData>

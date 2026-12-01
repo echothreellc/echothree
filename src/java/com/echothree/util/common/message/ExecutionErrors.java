@@ -1441,6 +1441,8 @@ public enum ExecutionErrors {
     UnknownNextChainActionSetName,
     DuplicatePartyEntityType,
     UnknownPartyEntityType,
+    DuplicatePartyEntityInstancePosition,
+    UnknownPartyEntityInstancePosition,
     UnpublishedForumThread,
     UnpublishedForumMessage,
     UnknownEmailAddressStatusChoice,
