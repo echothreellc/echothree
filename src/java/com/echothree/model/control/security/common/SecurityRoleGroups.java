@@ -263,6 +263,7 @@ public enum SecurityRoleGroups {
     PartyContactListStatus,
     PartyDocument,
     PartyEntityInstancePosition,
+    PartyApplicationViewCamera,
     PartyEntityType,
     PartyInventoryLevel,
     PartyPaymentMethod,

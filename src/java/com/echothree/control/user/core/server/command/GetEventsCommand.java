@@ -34,6 +34,7 @@ import com.echothree.util.server.control.BasePaginatedMultipleEntitiesCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
+import com.echothree.util.server.persistence.EntityPermission;
 import java.util.Collection;
 import java.util.List;
 import javax.enterprise.context.Dependent;
@@ -88,9 +89,9 @@ public class GetEventsCommand
 
         if(parameterCount == 1) {
             if(entityRef != null || uuid != null) {
-                entityInstance = entityInstanceLogic.getEntityInstance(this, entityRef, uuid, null);
+                entityInstance = entityInstanceLogic.getEntityInstance(this, entityRef, uuid, EntityPermission.READ_ONLY);
             } else {
-                createdBy = entityInstanceLogic.getEntityInstance(this, createdByEntityRef, createdByUuid, null);
+                createdBy = entityInstanceLogic.getEntityInstance(this, createdByEntityRef, createdByUuid, EntityPermission.READ_ONLY);
             }
         } else {
             addExecutionError(ExecutionErrors.InvalidParameterCount.name());

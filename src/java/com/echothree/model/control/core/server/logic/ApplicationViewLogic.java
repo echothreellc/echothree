@@ -23,8 +23,11 @@ import com.echothree.model.control.core.common.exception.DuplicateApplicationVie
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.UnknownApplicationViewNameException;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.party.common.exception.ApplicationViewHasActiveCamerasException;
+import com.echothree.model.control.party.server.control.PartyApplicationViewCameraControl;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationView;
+import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
@@ -41,6 +44,9 @@ public class ApplicationViewLogic
     protected ApplicationControl applicationControl;
 
     @Inject
+    protected PartyApplicationViewCameraControl partyApplicationViewCameraControl;
+
+    @Inject
     protected ApplicationLogic applicationLogic;
 
     @Inject
@@ -51,12 +57,23 @@ public class ApplicationViewLogic
     }
 
     public void createApplicationView(final ExecutionErrorAccumulator eea, final Application application,
-            final String applicationViewName, final Boolean requiresContext, final BasePK createdBy) {
+            final String applicationViewName, final Boolean requiresContext, final EntityType contextEntityType, final BasePK createdBy) {
         if(applicationControl.getApplicationViewByName(application, applicationViewName, EntityPermission.READ_WRITE) == null) {
-            applicationControl.createApplicationView(application, applicationViewName, requiresContext, createdBy);
+            applicationControl.createApplicationView(application, applicationViewName, requiresContext, contextEntityType, createdBy);
         } else {
             handleExecutionError(DuplicateApplicationViewNameException.class, eea, ExecutionErrors.DuplicateApplicationViewName.name(),
                     application.getLastDetail().getApplicationName(), applicationViewName);
+        }
+    }
+
+    public void checkRequiresContext(final ExecutionErrorAccumulator eea, final ApplicationView applicationView,
+            final Boolean requiresContext) {
+        var applicationViewDetail = applicationView.getLastDetailForUpdate();
+
+        if(!requiresContext.equals(applicationViewDetail.getRequiresContext())
+                && partyApplicationViewCameraControl.hasActiveCamerasForUpdate(applicationView)) {
+            handleExecutionError(ApplicationViewHasActiveCamerasException.class, eea, ExecutionErrors.ApplicationViewHasActiveCameras.name(),
+                    applicationViewDetail.getApplication().getLastDetail().getApplicationName(), applicationViewDetail.getApplicationViewName());
         }
     }
 

@@ -35,6 +35,7 @@ import com.echothree.model.control.core.server.transfer.ApplicationEditorUseTran
 import com.echothree.model.control.core.server.transfer.ApplicationViewTransferCache;
 import com.echothree.model.control.core.server.transfer.ApplicationTransferCache;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
+import com.echothree.model.control.party.server.control.PartyApplicationViewCameraControl;
 import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
 import com.echothree.model.data.core.common.pk.ApplicationEditorPK;
 import com.echothree.model.data.core.common.pk.ApplicationEditorUsePK;
@@ -45,6 +46,7 @@ import com.echothree.model.data.core.server.entity.ApplicationDescription;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.core.server.entity.ApplicationView;
+import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUseDescription;
 import com.echothree.model.data.core.server.entity.ApplicationViewDescription;
 import com.echothree.model.data.core.server.entity.Editor;
@@ -118,6 +120,9 @@ public class ApplicationControl
 
     @Inject
     protected PartyApplicationEditorUseControl partyApplicationEditorUseControl;
+
+    @Inject
+    protected PartyApplicationViewCameraControl partyApplicationViewCameraControl;
 
     @Inject
     protected PartyEntityInstancePositionControl partyEntityInstancePositionControl;
@@ -1523,10 +1528,11 @@ public class ApplicationControl
     @Inject
     ApplicationViewTransferCache applicationViewTransferCache;
 
-    public ApplicationView createApplicationView(Application application, String applicationViewName, Boolean requiresContext, BasePK createdBy) {
+    public ApplicationView createApplicationView(Application application, String applicationViewName, Boolean requiresContext,
+            EntityType contextEntityType, BasePK createdBy) {
         var applicationView = applicationViewFactory.create();
         var applicationViewDetail = applicationViewDetailFactory.create(applicationView, application, applicationViewName,
-                requiresContext, session.getStartTime(), Session.MAX_TIME);
+                requiresContext, contextEntityType, session.getStartTime(), Session.MAX_TIME);
 
         applicationView = applicationViewFactory.getEntityFromPK(EntityPermission.READ_WRITE, applicationView.getPrimaryKey());
         applicationView.setActiveDetail(applicationViewDetail);
@@ -1630,7 +1636,8 @@ public class ApplicationControl
             applicationViewDetail.store();
 
             var updatedDetail = applicationViewDetailFactory.create(applicationView, applicationViewDetail.getApplication(),
-                    applicationViewName, requiresContext, session.getStartTime(), Session.MAX_TIME);
+                    applicationViewName, requiresContext, applicationViewDetail.getContextEntityType(),
+                    session.getStartTime(), Session.MAX_TIME);
             applicationView.setActiveDetail(updatedDetail);
             applicationView.setLastDetail(updatedDetail);
             applicationView.store();
@@ -1642,6 +1649,7 @@ public class ApplicationControl
     public void deleteApplicationView(ApplicationView applicationView, BasePK deletedBy) {
         var applicationViewDetail = applicationView.getLastDetailForUpdate();
 
+        partyApplicationViewCameraControl.deletePartyApplicationViewCamerasByApplicationView(applicationView, deletedBy);
         deleteApplicationViewDescriptionsByApplicationView(applicationView, deletedBy);
 
         applicationViewDetail.setThruTime(session.getStartTime());

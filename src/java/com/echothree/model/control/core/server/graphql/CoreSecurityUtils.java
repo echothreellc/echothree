@@ -108,7 +108,7 @@ public interface CoreSecurityUtils {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationEditorUseDescriptionsCommand.class);
     }
 
-    static boolean getHasApplicationViewAccess(final DataFetchingEnvironment env) {
+    public static boolean getHasApplicationViewAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationViewCommand.class);
     }
 
