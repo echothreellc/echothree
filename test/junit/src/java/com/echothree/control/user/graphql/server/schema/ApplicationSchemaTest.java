@@ -352,6 +352,27 @@ public class ApplicationSchemaTest {
     }
 
     @Test
+    public void createPartyApplicationEditorUseExposesItsRequiredKeyAndOptionalPreference() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+        var create = schemas.getSchema().getMutationType().getFieldDefinition("createPartyApplicationEditorUse");
+        var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
+
+        for(var field : List.of("partyName", "applicationName", "applicationEditorUseName")) {
+            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition(field).getType());
+        }
+        for(var field : List.of("editorName", "preferredHeight", "preferredWidth")) {
+            assertFalse(input.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
+        }
+        assertNull(input.getFieldDefinition("id"));
+        assertNull(input.getFieldDefinition("entityRef"));
+
+        var result = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(create.getType());
+        assertNotNull(result.getFieldDefinition("id"));
+        assertNotNull(result.getFieldDefinition("commandResult"));
+        assertNull(schemas.getReadOnlySchema().getMutationType());
+    }
+
+    @Test
     public void queriesExposePartyApplicationEditorUseKeysAndConnections() {
         var schemas = GraphQlSchemaUtils.getInstance();
 

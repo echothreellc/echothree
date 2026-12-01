@@ -11544,6 +11544,43 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject createPartyApplicationEditorUse(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") @GraphQLNonNull final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationEditorUseName") @GraphQLNonNull final String applicationEditorUseName,
+            @GraphQLName("editorName") final String editorName,
+            @GraphQLName("preferredHeight") final String preferredHeight,
+            @GraphQLName("preferredWidth") final String preferredWidth) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var commandForm = partyService.getCreatePartyApplicationEditorUseForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationEditorUseName(applicationEditorUseName);
+            commandForm.setEditorName(editorName);
+            commandForm.setPreferredHeight(preferredHeight);
+            commandForm.setPreferredWidth(preferredWidth);
+
+            var commandResult = partyService.createPartyApplicationEditorUse(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultObject createPartyEntityType(final DataFetchingEnvironment env,
             @GraphQLName("partyName") final String partyName,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
