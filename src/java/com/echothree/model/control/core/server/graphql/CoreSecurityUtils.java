@@ -21,6 +21,7 @@ import com.echothree.control.user.core.server.command.GetAppearancesCommand;
 import com.echothree.control.user.core.server.command.GetApplicationCommand;
 import com.echothree.control.user.core.server.command.GetApplicationDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetApplicationDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetApplicationEditorsCommand;
 import com.echothree.control.user.core.server.command.GetEditorCommand;
 import com.echothree.control.user.core.server.command.GetEditorDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetEditorDescriptionsCommand;
@@ -80,6 +81,10 @@ public interface CoreSecurityUtils {
 
     static boolean getHasApplicationDescriptionsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationDescriptionsCommand.class);
+    }
+
+    static boolean getHasApplicationEditorsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationEditorsCommand.class);
     }
 
     static boolean getHasEditorAccess(final DataFetchingEnvironment env) {

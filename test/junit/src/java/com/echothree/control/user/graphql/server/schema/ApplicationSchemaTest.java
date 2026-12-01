@@ -109,6 +109,44 @@ public class ApplicationSchemaTest {
     }
 
     @Test
+    public void queriesExposeApplicationEditorKeysAndCountedConnections() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+
+        for(var schema : List.of(schemas.getSchema(), schemas.getReadOnlySchema())) {
+            var query = schema.getQueryType();
+            var applicationEditor = query.getFieldDefinition("applicationEditor");
+            var applicationEditors = query.getFieldDefinition("applicationEditors");
+
+            assertEquals("ApplicationEditor", GraphQLTypeUtil.unwrapAll(applicationEditor.getType()).getName());
+            for(var argument : List.of("applicationName", "editorName")) {
+                assertInstanceOf(GraphQLNonNull.class, applicationEditor.getArgument(argument).getType());
+                assertFalse(applicationEditors.getArgument(argument).getType() instanceof GraphQLNonNull);
+            }
+
+            var application = schema.getObjectType("Application");
+            for(var field : List.of(applicationEditors, application.getFieldDefinition("applicationEditors"))) {
+                assertInstanceOf(GraphQLNonNull.class, field.getType());
+                assertNotNull(field.getArgument("first"));
+                assertNotNull(field.getArgument("after"));
+
+                var connection = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(field.getType());
+                assertNotNull(connection.getFieldDefinition("totalCount"));
+                assertNotNull(connection.getFieldDefinition("edges"));
+            }
+
+            var applicationEditorType = schema.getObjectType("ApplicationEditor");
+            var linkedApplication = applicationEditorType.getFieldDefinition("application");
+            var linkedEditor = applicationEditorType.getFieldDefinition("editor");
+            assertEquals("Application", GraphQLTypeUtil.unwrapAll(linkedApplication.getType()).getName());
+            assertEquals("Editor", GraphQLTypeUtil.unwrapAll(linkedEditor.getType()).getName());
+            assertFalse(linkedApplication.getType() instanceof GraphQLNonNull);
+            assertFalse(linkedEditor.getType() instanceof GraphQLNonNull);
+            assertInstanceOf(GraphQLNonNull.class, applicationEditorType.getFieldDefinition("isDefault").getType());
+            assertInstanceOf(GraphQLNonNull.class, applicationEditorType.getFieldDefinition("sortOrder").getType());
+        }
+    }
+
+    @Test
     public void queriesExposeExactAndPaginatedApplicationDescriptionReads() {
         var schemas = GraphQlSchemaUtils.getInstance();
 
