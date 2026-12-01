@@ -60,6 +60,25 @@ public class ApplicationSchemaTest {
     }
 
     @Test
+    public void descriptionMutationsExposeTheirRequiredKeyAndDescriptionInput() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+
+        for(var action : List.of("create", "edit", "delete")) {
+            var field = mutation.getFieldDefinition(action + "ApplicationDescription");
+            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+
+            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("applicationName").getType());
+            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("languageIsoName").getType());
+
+            var description = input.getFieldDefinition("description");
+            switch(action) {
+                case "create", "edit" -> assertInstanceOf(GraphQLNonNull.class, description.getType());
+                case "delete" -> assertNull(description);
+            }
+        }
+    }
+
+    @Test
     public void queriesExposeApplicationAndCountedConnection() {
         var schemas = GraphQlSchemaUtils.getInstance();
 

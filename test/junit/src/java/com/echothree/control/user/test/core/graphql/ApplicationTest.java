@@ -220,6 +220,117 @@ public class ApplicationTest
     }
 
     @Test
+    public void applicationDescriptionMutationsReplaceTheDescriptionAndPreserveItsOwner()
+            throws Exception {
+        login();
+
+        var applicationName = "TEST_APP_DESC_" + UUID.randomUUID().toString().substring(0, 8);
+        var createdApplication = executeUsingPost("""
+                mutation {
+                    createApplication(input: { applicationName: "%s", isDefault: "false", sortOrder: "20" }) {
+                        id
+                        commandResult { hasErrors }
+                    }
+                }
+                """.formatted(applicationName));
+        assertThat(getBoolean(createdApplication, "data.createApplication.commandResult.hasErrors")).isFalse();
+
+        try {
+            var applicationId = getString(createdApplication, "data.createApplication.id");
+            var createMutation = """
+                    mutation {
+                        createApplicationDescription(input: { applicationName: "%s", languageIsoName: "fr", description: "Original" }) {
+                            commandResult { hasErrors executionErrors { key } }
+                        }
+                    }
+                    """.formatted(applicationName);
+            var created = executeUsingPost(createMutation);
+            assertThat(getBoolean(created, "data.createApplicationDescription.commandResult.hasErrors")).isFalse();
+
+            var duplicate = executeUsingPost(createMutation);
+            var duplicateErrors = getList(duplicate, "data.createApplicationDescription.commandResult.executionErrors");
+            assertThat(duplicateErrors).hasSize(1);
+            assertThat(getString(duplicateErrors.getFirst(), "key")).isEqualTo("DuplicateApplicationDescription");
+
+            var edits = executeUsingPost("""
+                    mutation {
+                        rejected: editApplicationDescription(input: { applicationName: "%1$s", languageIsoName: "fr", description: "" }) {
+                            commandResult { hasValidationErrors }
+                        }
+                        updated: editApplicationDescription(input: { applicationName: "%1$s", languageIsoName: "fr", description: "Updated" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(edits, "data.rejected.commandResult.hasValidationErrors")).isTrue();
+            assertThat(getBoolean(edits, "data.updated.commandResult.hasErrors")).isFalse();
+
+            var updated = executeUsingPost("""
+                    query {
+                        applicationDescription(applicationName: "%s", languageIsoName: "fr") {
+                            description
+                            application {
+                                id
+                                applicationDescriptions { totalCount }
+                                entityInstance {
+                                    events {
+                                        edges {
+                                            node {
+                                                relatedEventType { eventTypeName }
+                                                relatedEntityInstance { entityUniqueId }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(updated).doesNotContainKey("errors");
+            assertThat(getString(updated, "data.applicationDescription.description")).isEqualTo("Updated");
+            assertThat(getString(updated, "data.applicationDescription.application.id")).isEqualTo(applicationId);
+            assertThat(getLong(updated, "data.applicationDescription.application.applicationDescriptions.totalCount")).isEqualTo(1);
+
+            Long createdDescriptionId = null;
+            Long updatedDescriptionId = null;
+            for(var event : getList(updated, "data.applicationDescription.application.entityInstance.events.edges")) {
+                if(getMap(event, "node.relatedEventType") != null) {
+                    switch(getString(event, "node.relatedEventType.eventTypeName")) {
+                        case "CREATE" -> createdDescriptionId = getLong(event, "node.relatedEntityInstance.entityUniqueId");
+                        case "MODIFY" -> updatedDescriptionId = getLong(event, "node.relatedEntityInstance.entityUniqueId");
+                    }
+                }
+            }
+            assertThat(createdDescriptionId).isNotNull();
+            assertThat(updatedDescriptionId).isNotNull().isNotEqualTo(createdDescriptionId);
+
+            var deleteMutation = """
+                    mutation {
+                        deleteApplicationDescription(input: { applicationName: "%s", languageIsoName: "fr" }) {
+                            commandResult { hasErrors executionErrors { key } }
+                        }
+                    }
+                    """.formatted(applicationName);
+            var deleted = executeUsingPost(deleteMutation);
+            assertThat(getBoolean(deleted, "data.deleteApplicationDescription.commandResult.hasErrors")).isFalse();
+
+            var missing = executeUsingPost(deleteMutation);
+            var missingErrors = getList(missing, "data.deleteApplicationDescription.commandResult.executionErrors");
+            assertThat(missingErrors).hasSize(1);
+            assertThat(getString(missingErrors.getFirst(), "key")).isEqualTo("UnknownApplicationDescription");
+        } finally {
+            var deletedApplication = executeUsingPost("""
+                    mutation {
+                        deleteApplication(input: { applicationName: "%s" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(deletedApplication, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
+    }
+
+    @Test
     public void applicationDescriptionReadsUseExactLanguageAndExposeTheirApplication()
             throws Exception {
         login();

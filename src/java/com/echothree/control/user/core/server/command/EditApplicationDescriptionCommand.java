@@ -18,19 +18,17 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.ApplicationDescriptionEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
-import com.echothree.control.user.core.common.form.EditApplicationDescriptionForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationDescriptionResult;
 import com.echothree.control.user.core.common.spec.ApplicationDescriptionSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationDescription;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -72,9 +70,11 @@ public class EditApplicationDescriptionCommand
     ApplicationControl applicationControl;
 
     @Inject
-    PartyControl partyControl;
+    ApplicationLogic applicationLogic;
 
-    
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of EditApplicationDescriptionCommand */
     public EditApplicationDescriptionCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -92,29 +92,18 @@ public class EditApplicationDescriptionCommand
 
     @Override
     public ApplicationDescription getEntity(EditApplicationDescriptionResult result) {
-        ApplicationDescription applicationDescription = null;
         var applicationName = spec.getApplicationName();
-        var application = applicationControl.getApplicationByName(applicationName);
+        var languageIsoName = spec.getLanguageIsoName();
+        var application = applicationLogic.getApplicationByName(this, applicationName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+        ApplicationDescription applicationDescription = null;
 
-        if(application != null) {
-            var languageIsoName = spec.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
+        if(!hasExecutionErrors()) {
+            applicationDescription = applicationControl.getApplicationDescription(application, language, editModeToEntityPermission(editMode));
 
-            if(language != null) {
-                if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                    applicationDescription = applicationControl.getApplicationDescription(application, language);
-                } else { // EditMode.UPDATE
-                    applicationDescription = applicationControl.getApplicationDescriptionForUpdate(application, language);
-                }
-
-                if(applicationDescription == null) {
-                    addExecutionError(ExecutionErrors.UnknownApplicationDescription.name(), applicationName, languageIsoName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+            if(applicationDescription == null) {
+                addExecutionError(ExecutionErrors.UnknownApplicationDescription.name(), applicationName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownApplicationName.name(), applicationName);
         }
 
         return applicationDescription;
@@ -138,6 +127,7 @@ public class EditApplicationDescriptionCommand
     @Override
     public void doUpdate(ApplicationDescription applicationDescription) {
         var applicationDescriptionValue = applicationControl.getApplicationDescriptionValue(applicationDescription);
+
         applicationDescriptionValue.setDescription(edit.getDescription());
 
         applicationControl.updateApplicationDescriptionFromValue(applicationDescriptionValue, getPartyPK());
