@@ -116,6 +116,37 @@ public class ApplicationSchemaTest {
     }
 
     @Test
+    public void applicationEditorUseMutationsAcceptAlternativeIdentifiers() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+        var create = mutation.getFieldDefinition("createApplicationEditorUse");
+        var edit = mutation.getFieldDefinition("editApplicationEditorUse");
+        var delete = mutation.getFieldDefinition("deleteApplicationEditorUse");
+        var createInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
+        var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
+        var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
+
+        for(var field : List.of("applicationName", "applicationEditorUseName", "isDefault", "sortOrder")) {
+            assertInstanceOf(GraphQLNonNull.class, createInput.getFieldDefinition(field).getType());
+        }
+        for(var field : List.of("defaultEditorName", "defaultHeight", "defaultWidth", "description")) {
+            assertFalse(createInput.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
+        }
+        assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(create.getType())).getFieldDefinition("id"));
+
+        for(var input : List.of(editInput, deleteInput)) {
+            assertFalse(input.getFieldDefinition("applicationName").getType() instanceof GraphQLNonNull);
+            assertFalse(input.getFieldDefinition("id").getType() instanceof GraphQLNonNull);
+            assertEquals("ID", GraphQLTypeUtil.unwrapAll(input.getFieldDefinition("id").getType()).getName());
+            assertNull(input.getFieldDefinition("entityRef"));
+        }
+        assertFalse(editInput.getFieldDefinition("originalApplicationEditorUseName").getType() instanceof GraphQLNonNull);
+        for(var field : List.of("applicationEditorUseName", "defaultEditorName", "defaultHeight", "defaultWidth", "isDefault", "sortOrder", "description")) {
+            assertFalse(editInput.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
+        }
+        assertFalse(deleteInput.getFieldDefinition("applicationEditorUseName").getType() instanceof GraphQLNonNull);
+    }
+
+    @Test
     public void queriesExposeApplicationAndCountedConnection() {
         var schemas = GraphQlSchemaUtils.getInstance();
 
@@ -198,8 +229,11 @@ public class ApplicationSchemaTest {
             var rootList = query.getFieldDefinition("applicationEditorUses");
 
             assertEquals("ApplicationEditorUse", GraphQLTypeUtil.unwrapAll(exact.getType()).getName());
-            assertInstanceOf(GraphQLNonNull.class, exact.getArgument("applicationName").getType());
-            assertInstanceOf(GraphQLNonNull.class, exact.getArgument("applicationEditorUseName").getType());
+            for(var argument : List.of("applicationName", "applicationEditorUseName", "id")) {
+                assertFalse(exact.getArgument(argument).getType() instanceof GraphQLNonNull);
+            }
+            assertEquals("ID", GraphQLTypeUtil.unwrapAll(exact.getArgument("id").getType()).getName());
+            assertNull(exact.getArgument("entityRef"));
             assertInstanceOf(GraphQLNonNull.class, rootList.getArgument("applicationName").getType());
             assertFalse(rootList.getArgument("defaultEditorName").getType() instanceof GraphQLNonNull);
 

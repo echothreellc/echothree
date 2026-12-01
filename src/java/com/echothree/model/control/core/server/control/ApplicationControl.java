@@ -1010,7 +1010,7 @@ public class ApplicationControl
                 .orElse(0L);
     }
 
-    private ApplicationEditorUse getApplicationEditorUseByName(Application application, String applicationEditorUseName, EntityPermission entityPermission) {
+    public ApplicationEditorUse getApplicationEditorUseByName(Application application, String applicationEditorUseName, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(ApplicationEditorUses.fields())
                 .from(ApplicationEditorUses)

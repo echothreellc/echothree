@@ -16,6 +16,8 @@
 
 package com.echothree.control.user.test.core.graphql;
 
+import com.echothree.control.user.authentication.common.AuthenticationUtil;
+import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -286,6 +288,166 @@ public class ApplicationTest
         assertThat(getList(body, "data.applicationEditors.edges")).isEmpty();
         assertThat(getMap(body, "data.applicationEditorUse")).isNull();
         assertThat(getLong(body, "data.applicationEditorUses.totalCount")).isZero();
+    }
+
+    @Test
+    public void applicationEditorUseMutationsSupportUniversalIdentifiersAndDefaults()
+            throws Exception {
+        login();
+
+        var applicationName = "TEST_APP_USE_" + UUID.randomUUID().toString().substring(0, 8);
+        var createdApplication = executeUsingPost("""
+                mutation {
+                    createApplication(input: { applicationName: "%s", isDefault: "false", sortOrder: "20" }) {
+                        commandResult { hasErrors }
+                    }
+                }
+                """.formatted(applicationName));
+        assertThat(getBoolean(createdApplication, "data.createApplication.commandResult.hasErrors")).isFalse();
+
+        try {
+            var createdUses = executeUsingPost("""
+                    mutation {
+                        editor: createApplicationEditor(input: { applicationName: "%1$s", editorName: "TINYMCE", isDefault: "false", sortOrder: "20" }) {
+                            commandResult { hasErrors }
+                        }
+                        first: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE",
+                                defaultEditorName: "TINYMCE", defaultHeight: "20", defaultWidth: "60",
+                                isDefault: "false", sortOrder: "20", description: "Test use" }) {
+                            id commandResult { hasErrors }
+                        }
+                        second: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "OTHER_USE",
+                                isDefault: "false", sortOrder: "30" }) {
+                            id commandResult { hasErrors }
+                        }
+                        duplicate: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE",
+                                isDefault: "false", sortOrder: "40" }) {
+                            commandResult { executionErrors { key } }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(createdUses, "data.editor.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(createdUses, "data.first.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(createdUses, "data.second.commandResult.hasErrors")).isFalse();
+            assertThat(getString(getList(createdUses, "data.duplicate.commandResult.executionErrors").getFirst(), "key"))
+                    .isEqualTo("DuplicateApplicationEditorUseName");
+            var id = getString(createdUses, "data.first.id");
+            var secondId = getString(createdUses, "data.second.id");
+            assertThat(id).isNotBlank();
+            assertThat(secondId).isNotBlank();
+
+            var named = executeUsingPost("""
+                    query {
+                        applicationEditorUse(applicationName: "%s", applicationEditorUseName: "TEST_USE") {
+                            id defaultHeight defaultWidth isDefault description
+                            defaultApplicationEditor { editor { editorName } }
+                            entityInstance { entityRef }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getString(named, "data.applicationEditorUse.id")).isEqualTo(id);
+            assertThat(getString(named, "data.applicationEditorUse.defaultApplicationEditor.editor.editorName")).isEqualTo("TINYMCE");
+            assertThat(getInteger(named, "data.applicationEditorUse.defaultHeight")).isEqualTo(20);
+            assertThat(getInteger(named, "data.applicationEditorUse.defaultWidth")).isEqualTo(60);
+            assertThat(getBoolean(named, "data.applicationEditorUse.isDefault")).isTrue();
+            assertThat(getString(named, "data.applicationEditorUse.description")).isEqualTo("Test use");
+
+            var coreService = CoreUtil.getHome();
+            var authenticationService = AuthenticationUtil.getHome();
+            var userVisitPK = authenticationService.getDataLoaderUserVisit();
+
+            try {
+                var getForm = coreService.getGetApplicationEditorUseForm();
+                getForm.setEntityRef(getString(named, "data.applicationEditorUse.entityInstance.entityRef"));
+                var found = coreService.getApplicationEditorUse(userVisitPK, getForm);
+                assertThat(found.hasErrors()).isFalse();
+                assertThat(found.getExecutionResult().getResult().getApplicationEditorUse().getApplicationEditorUseName()).isEqualTo("TEST_USE");
+            } finally {
+                authenticationService.invalidateUserVisit(userVisitPK);
+            }
+
+            var edited = executeUsingPost("""
+                    mutation {
+                        mixed: editApplicationEditorUse(input: { applicationName: "%1$s", originalApplicationEditorUseName: "TEST_USE", id: "%2$s" }) {
+                            commandResult { executionErrors { key } }
+                        }
+                        unknownEditor: editApplicationEditorUse(input: { id: "%2$s", defaultEditorName: "TEST_UNREGISTERED_EDITOR" }) {
+                            commandResult { executionErrors { key } }
+                        }
+                        renamed: editApplicationEditorUse(input: { id: "%2$s", applicationEditorUseName: "RENAMED_USE" }) {
+                            id commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName, id));
+            assertThat(getString(getList(edited, "data.mixed.commandResult.executionErrors").getFirst(), "key")).isEqualTo("InvalidParameterCount");
+            assertThat(getString(getList(edited, "data.unknownEditor.commandResult.executionErrors").getFirst(), "key")).isEqualTo("UnknownDefaultEditorName");
+            assertThat(getBoolean(edited, "data.renamed.commandResult.hasErrors")).isFalse();
+            assertThat(getString(edited, "data.renamed.id")).isEqualTo(id);
+
+            var read = executeUsingPost("""
+                    query {
+                        byId: applicationEditorUse(id: "%1$s") { applicationEditorUseName defaultWidth application { applicationName } }
+                        partial: applicationEditorUse(applicationName: "%2$s") { id }
+                        mixed: applicationEditorUse(applicationEditorUseName: "RENAMED_USE", id: "%1$s") { id }
+                    }
+                    """.formatted(id, applicationName));
+            assertThat(read).doesNotContainKey("errors");
+            assertThat(getString(read, "data.byId.applicationEditorUseName")).isEqualTo("RENAMED_USE");
+            assertThat(getString(read, "data.byId.application.applicationName")).isEqualTo(applicationName);
+            assertThat(getInteger(read, "data.byId.defaultWidth")).isEqualTo(60);
+            assertThat(getMap(read, "data.partial")).isNull();
+            assertThat(getMap(read, "data.mixed")).isNull();
+
+            var setDefault = executeUsingPost("""
+                    mutation {
+                        editApplicationEditorUse(input: { applicationName: "%s", originalApplicationEditorUseName: "OTHER_USE", isDefault: "true" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(setDefault, "data.editApplicationEditorUse.commandResult.hasErrors")).isFalse();
+
+            var defaults = executeUsingPost("""
+                    query {
+                        first: applicationEditorUse(id: "%s") { isDefault }
+                        second: applicationEditorUse(id: "%s") { isDefault }
+                    }
+                    """.formatted(id, secondId));
+            assertThat(getBoolean(defaults, "data.first.isDefault")).isFalse();
+            assertThat(getBoolean(defaults, "data.second.isDefault")).isTrue();
+
+            var deleted = executeUsingPost("""
+                    mutation {
+                        incomplete: deleteApplicationEditorUse(input: { applicationEditorUseName: "RENAMED_USE" }) {
+                            commandResult { executionErrors { key } }
+                        }
+                        byId: deleteApplicationEditorUse(input: { id: "%s" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(secondId));
+            assertThat(getString(getList(deleted, "data.incomplete.commandResult.executionErrors").getFirst(), "key"))
+                    .isEqualTo("InvalidParameterCount");
+            assertThat(getBoolean(deleted, "data.byId.commandResult.hasErrors")).isFalse();
+
+            var remaining = executeUsingPost("""
+                    query {
+                        first: applicationEditorUse(id: "%s") { isDefault }
+                        second: applicationEditorUse(id: "%s") { id }
+                    }
+                    """.formatted(id, secondId));
+            assertThat(getBoolean(remaining, "data.first.isDefault")).isTrue();
+            assertThat(getMap(remaining, "data.second")).isNull();
+        } finally {
+            var deletedApplication = executeUsingPost("""
+                    mutation {
+                        deleteApplication(input: { applicationName: "%s" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(deletedApplication, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
     }
 
     @Test

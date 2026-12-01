@@ -18,22 +18,18 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.ApplicationEditorUseEdit;
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
-import com.echothree.control.user.core.common.form.EditApplicationEditorUseForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationEditorUseResult;
-import com.echothree.control.user.core.common.spec.ApplicationEditorUseSpec;
+import com.echothree.control.user.core.common.spec.ApplicationEditorUseUniversalSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.control.EditorControl;
 import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
-import com.echothree.model.control.core.server.logic.ApplicationLogic;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -47,7 +43,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditApplicationEditorUseCommand
-        extends BaseEditCommand<ApplicationEditorUseSpec, ApplicationEditorUseEdit, EditApplicationEditorUseResult, ApplicationEditorUse, ApplicationEditorUse> {
+        extends BaseEditCommand<ApplicationEditorUseUniversalSpec, ApplicationEditorUseEdit, EditApplicationEditorUseResult, ApplicationEditorUse, ApplicationEditorUse> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -62,8 +58,10 @@ public class EditApplicationEditorUseCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ApplicationEditorUseName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -87,9 +85,8 @@ public class EditApplicationEditorUseCommand
     ApplicationEditorLogic applicationEditorLogic;
 
     @Inject
-    ApplicationLogic applicationLogic;
+    ApplicationEditorUseLogic applicationEditorUseLogic;
 
-    
     /** Creates a new instance of EditApplicationEditorUseCommand */
     public EditApplicationEditorUseCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -105,30 +102,9 @@ public class EditApplicationEditorUseCommand
         return CoreEditFactory.getApplicationEditorUseEdit();
     }
 
-    Application application;
-    
     @Override
     public ApplicationEditorUse getEntity(EditApplicationEditorUseResult result) {
-        ApplicationEditorUse applicationEditorUse = null;
-        var applicationName = spec.getApplicationName();
-        
-        application = applicationLogic.getApplicationByName(this, applicationName);
-        
-        if(!hasExecutionErrors()) {
-            var applicationEditorUseName = spec.getApplicationEditorUseName();
-
-            if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                applicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
-            } else { // EditMode.UPDATE
-                applicationEditorUse = applicationControl.getApplicationEditorUseByNameForUpdate(application, applicationEditorUseName);
-            }
-
-            if(applicationEditorUse == null) {
-                addExecutionError(ExecutionErrors.UnknownApplicationEditorUseName.name(), applicationName, applicationEditorUseName);
-            }
-        }
-        
-        return applicationEditorUse;
+        return applicationEditorUseLogic.getApplicationEditorUseByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override
@@ -141,7 +117,7 @@ public class EditApplicationEditorUseCommand
         result.setApplicationEditorUse(applicationControl.getApplicationEditorUseTransfer(getUserVisit(), applicationEditorUse));
     }
 
-    ApplicationEditor applicationEditor;
+    ApplicationEditor defaultApplicationEditor;
     
     @Override
     public void doLock(ApplicationEditorUseEdit edit, ApplicationEditorUse applicationEditorUse) {
@@ -150,7 +126,7 @@ public class EditApplicationEditorUseCommand
         var defaultHeight = applicationEditorUseDetail.getDefaultHeight();
         var defaultWidth = applicationEditorUseDetail.getDefaultWidth();
 
-        applicationEditor = applicationEditorUseDetail.getDefaultApplicationEditor();
+        var applicationEditor = applicationEditorUseDetail.getDefaultApplicationEditor();
        
         edit.setApplicationEditorUseName(applicationEditorUseDetail.getApplicationEditorUseName());
         edit.setDefaultEditorName(applicationEditor == null ? null : applicationEditor.getLastDetail().getEditor().getLastDetail().getEditorName());
@@ -166,17 +142,21 @@ public class EditApplicationEditorUseCommand
 
     @Override
     public void canUpdate(ApplicationEditorUse applicationEditorUse) {
+        var application = applicationEditorUse.getLastDetail().getApplication();
         var applicationEditorUseName = edit.getApplicationEditorUseName();
         var duplicateApplicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
 
         if(duplicateApplicationEditorUse != null && !applicationEditorUse.equals(duplicateApplicationEditorUse)) {
-            addExecutionError(ExecutionErrors.DuplicateApplicationEditorUseName.name(), applicationEditorUseName);
+            addExecutionError(ExecutionErrors.DuplicateApplicationEditorUseName.name(),
+                    application.getLastDetail().getApplicationName(), applicationEditorUseName);
         } else {
             var defaultEditorName = edit.getDefaultEditorName();
             var editor = defaultEditorName == null ? null : editorControl.getEditorByName(defaultEditorName);
 
             if(defaultEditorName == null || editor != null) {
-                applicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
+                defaultApplicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
+            } else {
+                addExecutionError(ExecutionErrors.UnknownDefaultEditorName.name(), defaultEditorName);
             }
         }
     }
@@ -193,7 +173,7 @@ public class EditApplicationEditorUseCommand
         var description = edit.getDescription();
 
         applicationEditorUseDetailValue.setApplicationEditorUseName(edit.getApplicationEditorUseName());
-        applicationEditorUseDetailValue.setDefaultApplicationEditorPK(applicationEditor == null ? null : applicationEditor.getPrimaryKey());
+        applicationEditorUseDetailValue.setDefaultApplicationEditorPK(defaultApplicationEditor == null ? null : defaultApplicationEditor.getPrimaryKey());
         applicationEditorUseDetailValue.setDefaultHeight(defaultHeight);
         applicationEditorUseDetailValue.setDefaultWidth(defaultWidth);
         applicationEditorUseDetailValue.setIsDefault(Boolean.valueOf(edit.getIsDefault()));
