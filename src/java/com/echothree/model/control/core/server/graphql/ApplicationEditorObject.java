@@ -16,13 +16,22 @@
 
 package com.echothree.model.control.core.server.graphql;
 
+import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
+import com.echothree.model.control.graphql.server.graphql.count.Connections;
+import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
+import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
+import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
+import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.data.core.common.ApplicationEditorUseConstants;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorDetail;
+import com.echothree.util.server.persistence.Session;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import graphql.annotations.connection.GraphQLConnection;
 import graphql.schema.DataFetchingEnvironment;
 
 @GraphQLDescription("application editor object")
@@ -72,6 +81,30 @@ public class ApplicationEditorObject
     @GraphQLNonNull
     public int getSortOrder() {
         return getApplicationEditorDetail().getSortOrder();
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application editor uses that default to this application editor")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ApplicationEditorUseObject> getApplicationEditorUses(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ApplicationEditorUseObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasApplicationEditorUsesAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var totalCount = applicationControl.countApplicationEditorUsesByDefaultApplicationEditor(applicationEditor);
+
+            try(var objectLimiter = new ObjectLimiter(env, ApplicationEditorUseConstants.COMPONENT_VENDOR_NAME,
+                    ApplicationEditorUseConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var applicationEditorUses = applicationControl.getApplicationEditorUsesByDefaultApplicationEditor(applicationEditor).stream()
+                        .map(ApplicationEditorUseObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, applicationEditorUses);
+            }
+        }
+
+        return result;
     }
 
 }

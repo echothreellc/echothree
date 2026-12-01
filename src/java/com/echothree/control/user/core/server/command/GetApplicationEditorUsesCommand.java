@@ -19,11 +19,14 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetApplicationEditorUsesForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Application;
+import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.core.server.factory.ApplicationEditorUseFactory;
 import com.echothree.util.common.command.BaseResult;
@@ -54,7 +57,8 @@ public class GetApplicationEditorUsesCommand
         ));
 
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("DefaultEditorName", FieldType.ENTITY_NAME, false, null, null)
         );
     }
 
@@ -62,7 +66,13 @@ public class GetApplicationEditorUsesCommand
     ApplicationControl applicationControl;
 
     @Inject
+    ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
+
+    @Inject
+    EditorLogic editorLogic;
 
     /** Creates a new instance of GetApplicationEditorUsesCommand */
     public GetApplicationEditorUsesCommand() {
@@ -70,22 +80,46 @@ public class GetApplicationEditorUsesCommand
     }
 
     Application application;
+    ApplicationEditor defaultApplicationEditor;
 
     @Override
     protected void handleForm() {
         var applicationName = form.getApplicationName();
+        var defaultEditorName = form.getDefaultEditorName();
 
         application = applicationLogic.getApplicationByName(this, applicationName);
+
+        if(defaultEditorName != null) {
+            var defaultEditor = editorLogic.getEditorByName(this, defaultEditorName);
+
+            if(!hasExecutionErrors()) {
+                defaultApplicationEditor = applicationEditorLogic.getApplicationEditor(this, application, defaultEditor);
+            }
+        }
     }
 
     @Override
     protected Long getTotalEntities() {
-        return hasExecutionErrors() ? null : applicationControl.countApplicationEditorUsesByApplication(application);
+        Long totalEntities = null;
+
+        if(!hasExecutionErrors()) {
+            totalEntities = defaultApplicationEditor == null ? applicationControl.countApplicationEditorUsesByApplication(application)
+                    : applicationControl.countApplicationEditorUsesByDefaultApplicationEditor(defaultApplicationEditor);
+        }
+
+        return totalEntities;
     }
 
     @Override
     protected Collection<ApplicationEditorUse> getEntities() {
-        return hasExecutionErrors() ? null : applicationControl.getApplicationEditorUsesByApplication(application);
+        Collection<ApplicationEditorUse> applicationEditorUses = null;
+
+        if(!hasExecutionErrors()) {
+            applicationEditorUses = defaultApplicationEditor == null ? applicationControl.getApplicationEditorUsesByApplication(application)
+                    : applicationControl.getApplicationEditorUsesByDefaultApplicationEditor(defaultApplicationEditor);
+        }
+
+        return applicationEditorUses;
     }
 
     @Override
@@ -96,6 +130,10 @@ public class GetApplicationEditorUsesCommand
             var userVisit = getUserVisit();
 
             result.setApplication(applicationControl.getApplicationTransfer(userVisit, application));
+
+            if(defaultApplicationEditor != null) {
+                result.setDefaultApplicationEditor(applicationControl.getApplicationEditorTransfer(userVisit, defaultApplicationEditor));
+            }
 
             if(session.hasLimit(ApplicationEditorUseFactory.class)) {
                 result.setApplicationEditorUseCount(getTotalEntities());

@@ -26,6 +26,7 @@ import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
 import com.echothree.model.data.core.common.ApplicationDescriptionConstants;
 import com.echothree.model.data.core.common.ApplicationEditorConstants;
+import com.echothree.model.data.core.common.ApplicationEditorUseConstants;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationDetail;
 import com.echothree.util.server.persistence.Session;
@@ -149,6 +150,30 @@ public class ApplicationObject
                         .toList();
 
                 result = new CountedObjects<>(objectLimiter, applicationEditors);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application editor uses")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ApplicationEditorUseObject> getApplicationEditorUses(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ApplicationEditorUseObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasApplicationEditorUsesAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var totalCount = applicationControl.countApplicationEditorUsesByApplication(application);
+
+            try(var objectLimiter = new ObjectLimiter(env, ApplicationEditorUseConstants.COMPONENT_VENDOR_NAME,
+                    ApplicationEditorUseConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var applicationEditorUses = applicationControl.getApplicationEditorUsesByApplication(application).stream()
+                        .map(ApplicationEditorUseObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, applicationEditorUses);
             }
         }
 

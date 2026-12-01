@@ -254,6 +254,8 @@ public class ApplicationTest
                     applications { totalCount edges { node { applicationName } } }
                     applicationEditor(applicationName: "main", editorName: "TINYMCE") { isDefault }
                     applicationEditors(applicationName: "main") { totalCount edges { node { isDefault } } }
+                    applicationEditorUse(applicationName: "main", applicationEditorUseName: "CompanyContactMechanismComment") { isDefault }
+                    applicationEditorUses(applicationName: "main") { totalCount }
                 }
                 """);
 
@@ -264,6 +266,82 @@ public class ApplicationTest
         assertThat(getMap(body, "data.applicationEditor")).isNull();
         assertThat(getLong(body, "data.applicationEditors.totalCount")).isZero();
         assertThat(getList(body, "data.applicationEditors.edges")).isEmpty();
+        assertThat(getMap(body, "data.applicationEditorUse")).isNull();
+        assertThat(getLong(body, "data.applicationEditorUses.totalCount")).isZero();
+    }
+
+    @Test
+    public void applicationEditorUsesCanBeReadByApplicationOrDefaultEditor()
+            throws Exception {
+        login();
+
+        var body = executeUsingPost("""
+                query {
+                    exact: applicationEditorUse(applicationName: "main", applicationEditorUseName: "CompanyContactMechanismComment") {
+                        application { applicationName }
+                        defaultApplicationEditor { editor { editorName } }
+                        applicationEditorUseName defaultHeight defaultWidth isDefault sortOrder description
+                    }
+                    byApplication: applicationEditorUses(applicationName: "main", first: 1) {
+                        totalCount edges { cursor node { applicationEditorUseName } }
+                    }
+                    byDefaultEditor: applicationEditorUses(applicationName: "main", defaultEditorName: "TINYMCE", first: 1) {
+                        totalCount edges { cursor node { applicationEditorUseName } }
+                    }
+                    byTextArea: applicationEditorUses(applicationName: "main", defaultEditorName: "TEXT_AREA") { totalCount }
+                    application(applicationName: "main") {
+                        applicationEditorUses(first: 1) { totalCount edges { cursor node { applicationEditorUseName } } }
+                    }
+                    applicationEditor(applicationName: "main", editorName: "TINYMCE") {
+                        applicationEditorUses(first: 1) { totalCount edges { cursor node { applicationEditorUseName } } }
+                    }
+                }
+                """);
+
+        assertThat(body).doesNotContainKey("errors");
+        assertThat(getString(body, "data.exact.application.applicationName")).isEqualTo("main");
+        assertThat(getString(body, "data.exact.defaultApplicationEditor.editor.editorName")).isEqualTo("TINYMCE");
+        assertThat(getString(body, "data.exact.applicationEditorUseName")).isEqualTo("CompanyContactMechanismComment");
+        assertThat(getInteger(body, "data.exact.defaultHeight")).isEqualTo(20);
+        assertThat(getInteger(body, "data.exact.defaultWidth")).isEqualTo(60);
+        assertThat(getBoolean(body, "data.exact.isDefault")).isTrue();
+        assertThat(getInteger(body, "data.exact.sortOrder")).isEqualTo(1);
+        assertThat(getString(body, "data.exact.description")).isEqualTo("Company Contact Mechanism Comment");
+
+        var applicationTotal = getLong(body, "data.byApplication.totalCount");
+        var editorTotal = getLong(body, "data.byDefaultEditor.totalCount");
+        var applicationEdges = getList(body, "data.byApplication.edges");
+        var editorEdges = getList(body, "data.byDefaultEditor.edges");
+        assertThat(applicationTotal).isGreaterThan(1);
+        assertThat(editorTotal).isPositive().isLessThanOrEqualTo(applicationTotal);
+        assertThat(getLong(body, "data.byTextArea.totalCount")).isZero();
+        assertThat(applicationEdges).hasSize(1);
+        assertThat(editorEdges).hasSize(1);
+        assertThat(getLong(body, "data.application.applicationEditorUses.totalCount")).isEqualTo(applicationTotal);
+        assertThat(getList(body, "data.application.applicationEditorUses.edges")).isEqualTo(applicationEdges);
+        assertThat(getLong(body, "data.applicationEditor.applicationEditorUses.totalCount")).isEqualTo(editorTotal);
+        assertThat(getList(body, "data.applicationEditor.applicationEditorUses.edges")).isEqualTo(editorEdges);
+
+        var remaining = executeUsingPost("""
+                query {
+                    byApplication: applicationEditorUses(applicationName: "main", after: "%s") {
+                        totalCount edges { node { applicationEditorUseName } }
+                    }
+                    byDefaultEditor: applicationEditorUses(applicationName: "main", defaultEditorName: "TINYMCE", after: "%s") {
+                        totalCount edges { node { defaultApplicationEditor { editor { editorName } } } }
+                    }
+                }
+                """.formatted(getString(applicationEdges.getFirst(), "cursor"), getString(editorEdges.getFirst(), "cursor")));
+
+        assertThat(remaining).doesNotContainKey("errors");
+        assertThat(getLong(remaining, "data.byApplication.totalCount")).isEqualTo(applicationTotal);
+        assertThat(getList(remaining, "data.byApplication.edges")).hasSize(Math.toIntExact(applicationTotal - 1));
+        assertThat(getLong(remaining, "data.byDefaultEditor.totalCount")).isEqualTo(editorTotal);
+        var remainingEditorEdges = getList(remaining, "data.byDefaultEditor.edges");
+        assertThat(remainingEditorEdges).hasSize(Math.toIntExact(editorTotal - 1));
+        for(var edge : remainingEditorEdges) {
+            assertThat(getString(edge, "node.defaultApplicationEditor.editor.editorName")).isEqualTo("TINYMCE");
+        }
     }
 
     @Test

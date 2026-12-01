@@ -178,6 +178,45 @@ public class ApplicationSchemaTest {
     }
 
     @Test
+    public void queriesExposeApplicationEditorUseKeysAndCountedConnections() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+
+        for(var schema : List.of(schemas.getSchema(), schemas.getReadOnlySchema())) {
+            var query = schema.getQueryType();
+            var exact = query.getFieldDefinition("applicationEditorUse");
+            var rootList = query.getFieldDefinition("applicationEditorUses");
+
+            assertEquals("ApplicationEditorUse", GraphQLTypeUtil.unwrapAll(exact.getType()).getName());
+            assertInstanceOf(GraphQLNonNull.class, exact.getArgument("applicationName").getType());
+            assertInstanceOf(GraphQLNonNull.class, exact.getArgument("applicationEditorUseName").getType());
+            assertInstanceOf(GraphQLNonNull.class, rootList.getArgument("applicationName").getType());
+            assertFalse(rootList.getArgument("defaultEditorName").getType() instanceof GraphQLNonNull);
+
+            var application = schema.getObjectType("Application");
+            var applicationEditor = schema.getObjectType("ApplicationEditor");
+            for(var field : List.of(rootList, application.getFieldDefinition("applicationEditorUses"),
+                    applicationEditor.getFieldDefinition("applicationEditorUses"))) {
+                assertInstanceOf(GraphQLNonNull.class, field.getType());
+                assertNotNull(field.getArgument("first"));
+                assertNotNull(field.getArgument("after"));
+                var connection = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(field.getType());
+                assertNotNull(connection.getFieldDefinition("totalCount"));
+                assertNotNull(connection.getFieldDefinition("edges"));
+            }
+
+            var applicationEditorUse = schema.getObjectType("ApplicationEditorUse");
+            var defaultApplicationEditor = applicationEditorUse.getFieldDefinition("defaultApplicationEditor");
+            assertEquals("ApplicationEditor", GraphQLTypeUtil.unwrapAll(defaultApplicationEditor.getType()).getName());
+            assertFalse(defaultApplicationEditor.getType() instanceof GraphQLNonNull);
+            for(var dimension : List.of("defaultHeight", "defaultWidth")) {
+                var type = applicationEditorUse.getFieldDefinition(dimension).getType();
+                assertEquals("Int", GraphQLTypeUtil.unwrapAll(type).getName());
+                assertFalse(type instanceof GraphQLNonNull);
+            }
+        }
+    }
+
+    @Test
     public void queriesExposeExactAndPaginatedApplicationDescriptionReads() {
         var schemas = GraphQlSchemaUtils.getInstance();
 
