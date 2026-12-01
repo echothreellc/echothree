@@ -5455,6 +5455,257 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject createEditor(final DataFetchingEnvironment env,
+            @GraphQLName("editorName") @GraphQLNonNull final String editorName,
+            @GraphQLName("hasDimensions") @GraphQLNonNull final String hasDimensions,
+            @GraphQLName("minimumHeight") final String minimumHeight,
+            @GraphQLName("minimumWidth") final String minimumWidth,
+            @GraphQLName("maximumHeight") final String maximumHeight,
+            @GraphQLName("maximumWidth") final String maximumWidth,
+            @GraphQLName("defaultHeight") final String defaultHeight,
+            @GraphQLName("defaultWidth") final String defaultWidth,
+            @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
+            @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateEditorForm();
+
+            commandForm.setEditorName(editorName);
+            commandForm.setHasDimensions(hasDimensions);
+            commandForm.setMinimumHeight(minimumHeight);
+            commandForm.setMinimumWidth(minimumWidth);
+            commandForm.setMaximumHeight(maximumHeight);
+            commandForm.setMaximumWidth(maximumWidth);
+            commandForm.setDefaultHeight(defaultHeight);
+            commandForm.setDefaultWidth(defaultWidth);
+            commandForm.setIsDefault(isDefault);
+            commandForm.setSortOrder(sortOrder);
+            commandForm.setDescription(description);
+
+            var commandResult = coreService.createEditor(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteEditor(final DataFetchingEnvironment env,
+            @GraphQLName("editorName") @GraphQLNonNull final String editorName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteEditorForm();
+
+            commandForm.setEditorName(editorName);
+
+            var commandResult = coreService.deleteEditor(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editEditor(final DataFetchingEnvironment env,
+            @GraphQLName("originalEditorName") @GraphQLNonNull final String originalEditorName,
+            @GraphQLName("editorName") final String editorName,
+            @GraphQLName("hasDimensions") final String hasDimensions,
+            @GraphQLName("minimumHeight") final String minimumHeight,
+            @GraphQLName("minimumWidth") final String minimumWidth,
+            @GraphQLName("maximumHeight") final String maximumHeight,
+            @GraphQLName("maximumWidth") final String maximumWidth,
+            @GraphQLName("defaultHeight") final String defaultHeight,
+            @GraphQLName("defaultWidth") final String defaultWidth,
+            @GraphQLName("isDefault") final String isDefault,
+            @GraphQLName("sortOrder") final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getEditorSpec();
+
+            spec.setEditorName(originalEditorName);
+
+            var commandForm = coreService.getEditEditorForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editEditor(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getEditor().getEntityInstance());
+
+                if(arguments.containsKey("editorName")) {
+                    edit.setEditorName(editorName);
+                }
+                if(arguments.containsKey("hasDimensions")) {
+                    edit.setHasDimensions(hasDimensions);
+                }
+                if(arguments.containsKey("minimumHeight")) {
+                    edit.setMinimumHeight(minimumHeight);
+                }
+                if(arguments.containsKey("minimumWidth")) {
+                    edit.setMinimumWidth(minimumWidth);
+                }
+                if(arguments.containsKey("maximumHeight")) {
+                    edit.setMaximumHeight(maximumHeight);
+                }
+                if(arguments.containsKey("maximumWidth")) {
+                    edit.setMaximumWidth(maximumWidth);
+                }
+                if(arguments.containsKey("defaultHeight")) {
+                    edit.setDefaultHeight(defaultHeight);
+                }
+                if(arguments.containsKey("defaultWidth")) {
+                    edit.setDefaultWidth(defaultWidth);
+                }
+                if(arguments.containsKey("isDefault")) {
+                    edit.setIsDefault(isDefault);
+                }
+                if(arguments.containsKey("sortOrder")) {
+                    edit.setSortOrder(sortOrder);
+                }
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = coreService.editEditor(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editEditor(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject createEditorDescription(final DataFetchingEnvironment env,
+            @GraphQLName("editorName") @GraphQLNonNull final String editorName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") @GraphQLNonNull final String description) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateEditorDescriptionForm();
+
+            commandForm.setEditorName(editorName);
+            commandForm.setLanguageIsoName(languageIsoName);
+            commandForm.setDescription(description);
+
+            mutationResultObject.setCommandResult(coreService.createEditorDescription(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editEditorDescription(final DataFetchingEnvironment env,
+            @GraphQLName("editorName") @GraphQLNonNull final String editorName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") @GraphQLNonNull final String description) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getEditorDescriptionSpec();
+
+            spec.setEditorName(editorName);
+            spec.setLanguageIsoName(languageIsoName);
+
+            var commandForm = coreService.getEditEditorDescriptionForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editEditorDescription(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var edit = commandResult.getExecutionResult().getResult().getEdit();
+
+                edit.setDescription(description);
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = coreService.editEditorDescription(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editEditorDescription(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteEditorDescription(final DataFetchingEnvironment env,
+            @GraphQLName("editorName") @GraphQLNonNull final String editorName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteEditorDescriptionForm();
+
+            commandForm.setEditorName(editorName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            mutationResultObject.setCommandResult(coreService.deleteEditorDescription(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createComponentVendor(final DataFetchingEnvironment env,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
             @GraphQLName("description") final String description) {

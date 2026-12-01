@@ -21,6 +21,9 @@ import com.echothree.control.user.core.server.command.GetAppearancesCommand;
 import com.echothree.control.user.core.server.command.GetApplicationCommand;
 import com.echothree.control.user.core.server.command.GetApplicationDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetApplicationDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetEditorCommand;
+import com.echothree.control.user.core.server.command.GetEditorDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetEditorDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetEntityAliasCommand;
 import com.echothree.control.user.core.server.command.GetEntityAliasTypeCommand;
 import com.echothree.control.user.core.server.command.GetEntityAliasTypesCommand;
@@ -77,6 +80,18 @@ public interface CoreSecurityUtils {
 
     static boolean getHasApplicationDescriptionsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationDescriptionsCommand.class);
+    }
+
+    static boolean getHasEditorAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEditorCommand.class);
+    }
+
+    static boolean getHasEditorDescriptionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEditorDescriptionCommand.class);
+    }
+
+    static boolean getHasEditorDescriptionsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEditorDescriptionsCommand.class);
     }
 
     static boolean getHasEventsAccess(final DataFetchingEnvironment env) {
