@@ -18,6 +18,7 @@ package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.form.DeletePartyApplicationEditorUseForm;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.logic.PartyLogic;
@@ -62,6 +63,9 @@ public class DeletePartyApplicationEditorUseCommand
     PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     @Inject
@@ -84,7 +88,7 @@ public class DeletePartyApplicationEditorUseCommand
             
             if(!hasExecutionErrors()) {
                 var applicationEditorUseName = form.getApplicationEditorUseName();
-                var applicationEditorUse = applicationLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+                var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
                 
                 if(!hasExecutionErrors()) {
                     var partyApplicationEditorUse = partyApplicationEditorUseControl.getPartyApplicationEditorUseForUpdate(party, applicationEditorUse);

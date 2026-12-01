@@ -22,6 +22,8 @@ import com.echothree.control.user.party.common.form.EditPartyApplicationEditorUs
 import com.echothree.control.user.party.common.result.EditPartyApplicationEditorUseResult;
 import com.echothree.control.user.party.common.result.PartyResultFactory;
 import com.echothree.control.user.party.common.spec.PartyApplicationEditorUseSpec;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
@@ -78,6 +80,12 @@ public class EditPartyApplicationEditorUseCommand
     PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
+    ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     @Inject
@@ -117,7 +125,7 @@ public class EditPartyApplicationEditorUseCommand
             
             if(!hasExecutionErrors()) {
                 var applicationEditorUseName = spec.getApplicationEditorUseName();
-                var applicationEditorUse = applicationLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+                var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
                 
                 if(!hasExecutionErrors()) {
                     if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
@@ -167,7 +175,7 @@ public class EditPartyApplicationEditorUseCommand
         var editor = editorName == null ? null : editorLogic.getEditorByName(this, editorName);
 
         if(!hasExecutionErrors()) {
-            applicationEditor = editor == null ? null : applicationLogic.getApplicationEditor(this, application, editor);
+            applicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
         }
     }
 

@@ -20,6 +20,7 @@ import com.echothree.control.user.core.common.form.GetApplicationEditorUseForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
@@ -61,6 +62,9 @@ public class GetApplicationEditorUseCommand
     ApplicationControl applicationControl;
 
     @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     
@@ -78,7 +82,7 @@ public class GetApplicationEditorUseCommand
         if(!hasExecutionErrors()) {
             var applicationEditorUseName = form.getApplicationEditorUseName();
 
-            applicationEditorUse = applicationLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+            applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
         }
 
         return applicationEditorUse;

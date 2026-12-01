@@ -20,6 +20,7 @@ import com.echothree.control.user.core.common.form.GetApplicationEditorForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
@@ -62,6 +63,9 @@ public class GetApplicationEditorCommand
     protected ApplicationControl applicationControl;
 
     @Inject
+    protected ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
     protected ApplicationLogic applicationLogic;
 
     @Inject
@@ -83,7 +87,7 @@ public class GetApplicationEditorCommand
             var editor = editorLogic.getEditorByName(this, editorName);
             
             if(!hasExecutionErrors()) {
-                applicationEditor = applicationLogic.getApplicationEditor(this, application, editor);
+                applicationEditor = applicationEditorLogic.getApplicationEditor(this, application, editor);
                 
                 if(!hasExecutionErrors()) {
                     sendEvent(applicationEditor.getPrimaryKey(), EventTypes.READ, null, null, getPartyPK());

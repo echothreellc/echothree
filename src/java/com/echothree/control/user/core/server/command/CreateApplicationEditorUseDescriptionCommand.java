@@ -18,6 +18,7 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateApplicationEditorUseDescriptionForm;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.control.PartyControl;
@@ -66,6 +67,9 @@ public class CreateApplicationEditorUseDescriptionCommand
     PartyControl partyControl;
 
     @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     
@@ -81,7 +85,7 @@ public class CreateApplicationEditorUseDescriptionCommand
 
         if(!hasExecutionErrors()) {
             var applicationEditorUseName = form.getApplicationEditorUseName();
-            var applicationEditorUse = applicationLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+            var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
 
             if(!hasExecutionErrors()) {
                 var languageIsoName = form.getLanguageIsoName();

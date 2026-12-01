@@ -24,6 +24,7 @@ import com.echothree.control.user.core.common.result.EditApplicationEditorUseRes
 import com.echothree.control.user.core.common.spec.ApplicationEditorUseSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
@@ -81,6 +82,9 @@ public class EditApplicationEditorUseCommand
 
     @Inject
     EditorControl editorControl;
+
+    @Inject
+    ApplicationEditorLogic applicationEditorLogic;
 
     @Inject
     ApplicationLogic applicationLogic;
@@ -172,7 +176,7 @@ public class EditApplicationEditorUseCommand
             var editor = defaultEditorName == null ? null : editorControl.getEditorByName(defaultEditorName);
 
             if(defaultEditorName == null || editor != null) {
-                applicationEditor = editor == null ? null : applicationLogic.getApplicationEditor(this, application, editor);
+                applicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
             }
         }
     }

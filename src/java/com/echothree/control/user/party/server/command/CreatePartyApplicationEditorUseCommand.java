@@ -18,6 +18,8 @@ package com.echothree.control.user.party.server.command;
 
 import com.echothree.control.user.party.common.form.CreatePartyApplicationEditorUseForm;
 import com.echothree.control.user.party.common.result.PartyResultFactory;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
@@ -68,6 +70,12 @@ public class CreatePartyApplicationEditorUseCommand
     PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
+    ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     @Inject
@@ -95,7 +103,7 @@ public class CreatePartyApplicationEditorUseCommand
             
             if(!hasExecutionErrors()) {
                 var applicationEditorUseName = form.getApplicationEditorUseName();
-                var applicationEditorUse = applicationLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+                var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
                 
                 if(!hasExecutionErrors()) {
                     partyApplicationEditorUse = partyApplicationEditorUseControl.getPartyApplicationEditorUse(party, applicationEditorUse);
@@ -105,7 +113,7 @@ public class CreatePartyApplicationEditorUseCommand
                         var editor = editorName == null ? null : editorLogic.getEditorByName(this, editorName);
                         
                         if(!hasExecutionErrors()) {
-                            var applicationEditor = editor == null ? null : applicationLogic.getApplicationEditor(this, application, editor);
+                            var applicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
                             
                             if(!hasExecutionErrors()) {
                                 var strPreferredHeight = form.getPreferredHeight();

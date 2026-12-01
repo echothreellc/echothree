@@ -20,6 +20,7 @@ import com.echothree.control.user.party.common.form.GetPartyApplicationEditorUse
 import com.echothree.control.user.party.common.result.PartyResultFactory;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
@@ -68,6 +69,9 @@ public class GetPartyApplicationEditorUseCommand
     PartyApplicationEditorUseControl partyApplicationEditorUseControl;
 
     @Inject
+    ApplicationEditorUseLogic applicationEditorUseLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     @Inject
@@ -90,7 +94,7 @@ public class GetPartyApplicationEditorUseCommand
             
             if(!hasExecutionErrors()) {
                 var applicationEditorUseName = form.getApplicationEditorUseName();
-                var applicationEditorUse = applicationLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
+                var applicationEditorUse = applicationEditorUseLogic.getApplicationEditorUseByName(this, application, applicationEditorUseName);
                 
                 if(!hasExecutionErrors()) {
                     var partyPK = getPartyPK();

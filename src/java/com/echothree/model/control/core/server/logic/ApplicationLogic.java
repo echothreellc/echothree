@@ -20,14 +20,9 @@ import com.echothree.control.user.core.common.spec.ApplicationUniversalSpec;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
-import com.echothree.model.control.core.common.exception.UnknownApplicationEditorException;
-import com.echothree.model.control.core.common.exception.UnknownApplicationEditorUseNameException;
 import com.echothree.model.control.core.common.exception.UnknownApplicationNameException;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.data.core.server.entity.Application;
-import com.echothree.model.data.core.server.entity.ApplicationEditor;
-import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
-import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
@@ -94,28 +89,4 @@ public class ApplicationLogic
             final ApplicationUniversalSpec universalSpec) {
         return getApplicationByUniversalSpec(eea, universalSpec, EntityPermission.READ_ONLY);
     }
-    
-    public ApplicationEditor getApplicationEditor(final ExecutionErrorAccumulator eea, final Application application, final Editor editor) {
-        var applicationEditor = applicationControl.getApplicationEditor(application, editor);
-        
-        if(applicationEditor == null) {
-            handleExecutionError(UnknownApplicationEditorException.class, eea, ExecutionErrors.UnknownApplicationEditor.name(),
-                    application.getLastDetail().getApplicationName(), editor.getLastDetail().getEditorName());
-        }
-        
-        return applicationEditor;
-    }
-
-    public ApplicationEditorUse getApplicationEditorUseByName(final ExecutionErrorAccumulator eea, final Application application,
-            final String applicationEditorUseName) {
-        var applicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
-
-        if(applicationEditorUse == null) {
-            handleExecutionError(UnknownApplicationEditorUseNameException.class, eea, ExecutionErrors.UnknownApplicationEditorUseName.name(),
-                    application.getLastDetail().getApplicationName(), applicationEditorUseName);
-        }
-
-        return applicationEditorUse;
-    }
-    
 }
