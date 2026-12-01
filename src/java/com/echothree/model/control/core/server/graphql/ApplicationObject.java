@@ -30,6 +30,7 @@ import com.echothree.model.control.party.server.graphql.PartySecurityUtils;
 import com.echothree.model.data.core.common.ApplicationDescriptionConstants;
 import com.echothree.model.data.core.common.ApplicationEditorConstants;
 import com.echothree.model.data.core.common.ApplicationEditorUseConstants;
+import com.echothree.model.data.core.common.ApplicationViewConstants;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationDetail;
 import com.echothree.model.data.party.common.PartyEntityInstancePositionConstants;
@@ -178,6 +179,30 @@ public class ApplicationObject
                         .toList();
 
                 result = new CountedObjects<>(objectLimiter, applicationEditorUses);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application views")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ApplicationViewObject> getApplicationViews(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ApplicationViewObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasApplicationViewsAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var totalCount = applicationControl.countApplicationViewsByApplication(application);
+
+            try(var objectLimiter = new ObjectLimiter(env, ApplicationViewConstants.COMPONENT_VENDOR_NAME,
+                    ApplicationViewConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var applicationViews = applicationControl.getApplicationViewsByApplication(application).stream()
+                        .map(ApplicationViewObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, applicationViews);
             }
         }
 

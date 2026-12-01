@@ -1080,6 +1080,34 @@ public interface CoreService
     CommandResult<VoidResult> deleteApplicationEditorUseDescription(UserVisitPK userVisitPK, DeleteApplicationEditorUseDescriptionForm form);
     
     // --------------------------------------------------------------------------------
+    //   Application Views
+    // --------------------------------------------------------------------------------
+
+    CommandResult<VoidResult> createApplicationView(UserVisitPK userVisitPK, CreateApplicationViewForm form);
+
+    CommandResult<GetApplicationViewResult> getApplicationView(UserVisitPK userVisitPK, GetApplicationViewForm form);
+
+    CommandResult<GetApplicationViewsResult> getApplicationViews(UserVisitPK userVisitPK, GetApplicationViewsForm form);
+
+    CommandResult<EditApplicationViewResult> editApplicationView(UserVisitPK userVisitPK, EditApplicationViewForm form);
+
+    CommandResult<VoidResult> deleteApplicationView(UserVisitPK userVisitPK, DeleteApplicationViewForm form);
+
+    // --------------------------------------------------------------------------------
+    //   Application View Descriptions
+    // --------------------------------------------------------------------------------
+
+    CommandResult<VoidResult> createApplicationViewDescription(UserVisitPK userVisitPK, CreateApplicationViewDescriptionForm form);
+
+    CommandResult<GetApplicationViewDescriptionResult> getApplicationViewDescription(UserVisitPK userVisitPK, GetApplicationViewDescriptionForm form);
+
+    CommandResult<GetApplicationViewDescriptionsResult> getApplicationViewDescriptions(UserVisitPK userVisitPK, GetApplicationViewDescriptionsForm form);
+
+    CommandResult<EditApplicationViewDescriptionResult> editApplicationViewDescription(UserVisitPK userVisitPK, EditApplicationViewDescriptionForm form);
+
+    CommandResult<VoidResult> deleteApplicationViewDescription(UserVisitPK userVisitPK, DeleteApplicationViewDescriptionForm form);
+
+    // --------------------------------------------------------------------------------
     //   Appearances
     // --------------------------------------------------------------------------------
     
