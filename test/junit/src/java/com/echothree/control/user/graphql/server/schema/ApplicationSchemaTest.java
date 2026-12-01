@@ -63,17 +63,22 @@ public class ApplicationSchemaTest {
     public void descriptionMutationsExposeTheirRequiredKeyAndDescriptionInput() {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
 
-        for(var action : List.of("create", "edit", "delete")) {
-            var field = mutation.getFieldDefinition(action + "ApplicationDescription");
-            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+        for(var type : List.of("ApplicationDescription", "ApplicationEditorUseDescription")) {
+            for(var action : List.of("create", "edit", "delete")) {
+                var field = mutation.getFieldDefinition(action + type);
+                var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
 
-            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("applicationName").getType());
-            assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("languageIsoName").getType());
+                assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("applicationName").getType());
+                assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("languageIsoName").getType());
+                if(type.equals("ApplicationEditorUseDescription")) {
+                    assertInstanceOf(GraphQLNonNull.class, input.getFieldDefinition("applicationEditorUseName").getType());
+                }
 
-            var description = input.getFieldDefinition("description");
-            switch(action) {
-                case "create", "edit" -> assertInstanceOf(GraphQLNonNull.class, description.getType());
-                case "delete" -> assertNull(description);
+                var description = input.getFieldDefinition("description");
+                switch(action) {
+                    case "create", "edit" -> assertInstanceOf(GraphQLNonNull.class, description.getType());
+                    case "delete" -> assertNull(description);
+                }
             }
         }
     }

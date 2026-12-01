@@ -826,6 +826,128 @@ public class ApplicationTest
     }
 
     @Test
+    public void applicationEditorUseDescriptionMutationsReplaceTheDescriptionAndPreserveItsOwner()
+            throws Exception {
+        login();
+
+        var applicationName = "TEST_APP_DESC_" + UUID.randomUUID().toString().substring(0, 8);
+        var createdOwner = executeUsingPost("""
+                mutation {
+                    createApplication(input: { applicationName: "%1$s", isDefault: "false", sortOrder: "20" }) {
+                        commandResult { hasErrors }
+                    }
+                    createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE",
+                            isDefault: "false", sortOrder: "20" }) {
+                        id commandResult { hasErrors }
+                    }
+                }
+                """.formatted(applicationName));
+        assertThat(getBoolean(createdOwner, "data.createApplication.commandResult.hasErrors")).isFalse();
+
+        try {
+            assertThat(getBoolean(createdOwner, "data.createApplicationEditorUse.commandResult.hasErrors")).isFalse();
+            var applicationEditorUseId = getString(createdOwner, "data.createApplicationEditorUse.id");
+            var createMutation = """
+                    mutation {
+                        createApplicationEditorUseDescription(input: { applicationName: "%s", applicationEditorUseName: "TEST_USE", languageIsoName: "fr", description: "Original" }) {
+                            commandResult { hasErrors executionErrors { key } }
+                        }
+                    }
+                    """.formatted(applicationName);
+            var created = executeUsingPost(createMutation);
+            assertThat(getBoolean(created, "data.createApplicationEditorUseDescription.commandResult.hasErrors")).isFalse();
+
+            var duplicate = executeUsingPost(createMutation);
+            var duplicateErrors = getList(duplicate, "data.createApplicationEditorUseDescription.commandResult.executionErrors");
+            assertThat(duplicateErrors).hasSize(1);
+            assertThat(getString(duplicateErrors.getFirst(), "key")).isEqualTo("DuplicateApplicationEditorUseDescription");
+
+            var edits = executeUsingPost("""
+                    mutation {
+                        rejected: editApplicationEditorUseDescription(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE", languageIsoName: "fr", description: "" }) {
+                            commandResult { hasValidationErrors }
+                        }
+                        updated: editApplicationEditorUseDescription(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE", languageIsoName: "fr", description: "Updated" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(edits, "data.rejected.commandResult.hasValidationErrors")).isTrue();
+            assertThat(getBoolean(edits, "data.updated.commandResult.hasErrors")).isFalse();
+
+            var updated = executeUsingPost("""
+                    query {
+                        applicationEditorUseDescription(applicationName: "%s", applicationEditorUseName: "TEST_USE", languageIsoName: "fr") {
+                            description
+                            applicationEditorUse {
+                                id
+                                applicationEditorUseDescriptions { totalCount }
+                                entityInstance {
+                                    events {
+                                        edges {
+                                            node {
+                                                relatedEventType { eventTypeName }
+                                                relatedEntityInstance { entityUniqueId }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(updated).doesNotContainKey("errors");
+            assertThat(getString(updated, "data.applicationEditorUseDescription.description")).isEqualTo("Updated");
+            assertThat(getString(updated, "data.applicationEditorUseDescription.applicationEditorUse.id")).isEqualTo(applicationEditorUseId);
+            assertThat(getLong(updated, "data.applicationEditorUseDescription.applicationEditorUse.applicationEditorUseDescriptions.totalCount")).isEqualTo(1);
+
+            Long createdDescriptionId = null;
+            Long updatedDescriptionId = null;
+            for(var event : getList(updated, "data.applicationEditorUseDescription.applicationEditorUse.entityInstance.events.edges")) {
+                if(getMap(event, "node.relatedEventType") != null) {
+                    switch(getString(event, "node.relatedEventType.eventTypeName")) {
+                        case "CREATE" -> createdDescriptionId = getLong(event, "node.relatedEntityInstance.entityUniqueId");
+                        case "MODIFY" -> updatedDescriptionId = getLong(event, "node.relatedEntityInstance.entityUniqueId");
+                    }
+                }
+            }
+            assertThat(createdDescriptionId).isNotNull();
+            assertThat(updatedDescriptionId).isNotNull().isNotEqualTo(createdDescriptionId);
+
+            var deleteMutation = """
+                    mutation {
+                        deleteApplicationEditorUseDescription(input: { applicationName: "%s", applicationEditorUseName: "TEST_USE", languageIsoName: "fr" }) {
+                            commandResult { hasErrors executionErrors { key } }
+                        }
+                    }
+                    """.formatted(applicationName);
+            var deleted = executeUsingPost(deleteMutation);
+            assertThat(getBoolean(deleted, "data.deleteApplicationEditorUseDescription.commandResult.hasErrors")).isFalse();
+
+            var removed = executeUsingPost("""
+                    query {
+                        applicationEditorUse(id: "%s") { applicationEditorUseDescriptions { totalCount } }
+                    }
+                    """.formatted(applicationEditorUseId));
+            assertThat(getLong(removed, "data.applicationEditorUse.applicationEditorUseDescriptions.totalCount")).isZero();
+
+            var missing = executeUsingPost(deleteMutation);
+            var missingErrors = getList(missing, "data.deleteApplicationEditorUseDescription.commandResult.executionErrors");
+            assertThat(missingErrors).hasSize(1);
+            assertThat(getString(missingErrors.getFirst(), "key")).isEqualTo("UnknownApplicationEditorUseDescription");
+        } finally {
+            var deletedApplication = executeUsingPost("""
+                    mutation {
+                        deleteApplication(input: { applicationName: "%s" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(deletedApplication, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
+    }
+
+    @Test
     public void applicationDescriptionReadsUseExactLanguageAndExposeTheirApplication()
             throws Exception {
         login();
