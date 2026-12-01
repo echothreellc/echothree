@@ -168,7 +168,7 @@ public class ApplicationControl
                 .orElse(0L);
     }
 
-    private Application getApplicationByName(String applicationName, EntityPermission entityPermission) {
+    public Application getApplicationByName(String applicationName, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(Applications.fields())
                 .from(Applications)
