@@ -228,6 +228,17 @@ public class ApplicationTest
             assertThat(getBoolean(switchedEditors, "data.main.isDefault")).isTrue();
             assertThat(getInteger(switchedEditors, "data.second.sortOrder")).isEqualTo(40);
 
+            var createdUses = executeUsingPost("""
+                    mutation {
+                        linked: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "LINKED_USE",
+                                defaultEditorName: "TEXT_AREA", isDefault: "true", sortOrder: "10" }) { commandResult { hasErrors } }
+                        other: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "OTHER_USE",
+                                isDefault: "false", sortOrder: "20" }) { commandResult { hasErrors } }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(createdUses, "data.linked.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(createdUses, "data.other.commandResult.hasErrors")).isFalse();
+
             var deleteMutation = """
                     mutation {
                         deleteApplicationEditor(input: { applicationName: "%s", editorName: "TEXT_AREA" }) {
@@ -254,6 +265,15 @@ public class ApplicationTest
             assertThat(getBoolean(remainingEditors, "data.first.isDefault")).isTrue();
             assertThat(getMap(remainingEditors, "data.second")).isNull();
 
+            var remainingUses = executeUsingPost("""
+                    query {
+                        linked: applicationEditorUse(applicationName: "%1$s", applicationEditorUseName: "LINKED_USE") { id }
+                        other: applicationEditorUse(applicationName: "%1$s", applicationEditorUseName: "OTHER_USE") { isDefault }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getMap(remainingUses, "data.linked")).isNull();
+            assertThat(getBoolean(remainingUses, "data.other.isDefault")).isTrue();
+
             var missing = executeUsingPost(deleteMutation);
             var missingErrors = getList(missing, "data.deleteApplicationEditor.commandResult.executionErrors");
             assertThat(missingErrors).hasSize(1);
@@ -267,6 +287,70 @@ public class ApplicationTest
                     }
                     """.formatted(applicationName));
             assertThat(getBoolean(deletedApplication, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
+    }
+
+    @Test
+    public void deletingApplicationCascadesToLinkedAndUnlinkedEditorUses()
+            throws Exception {
+        login();
+
+        var applicationName = "TEST_APP_" + UUID.randomUUID().toString().substring(0, 8);
+        var deleteApplication = """
+                mutation {
+                    deleteApplication(input: { applicationName: "%s" }) { commandResult { hasErrors } }
+                }
+                """.formatted(applicationName);
+        var created = executeUsingPost("""
+                mutation {
+                    application: createApplication(input: { applicationName: "%1$s", isDefault: "false", sortOrder: "20" }) {
+                        id commandResult { hasErrors }
+                    }
+                    editor: createApplicationEditor(input: { applicationName: "%1$s", editorName: "TINYMCE", isDefault: "true", sortOrder: "10" }) {
+                        id commandResult { hasErrors }
+                    }
+                    linked: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "LINKED_USE",
+                            defaultEditorName: "TINYMCE", isDefault: "true", sortOrder: "10" }) { id commandResult { hasErrors } }
+                    other: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "OTHER_USE",
+                            isDefault: "false", sortOrder: "20" }) { id commandResult { hasErrors } }
+                }
+                """.formatted(applicationName));
+        assertThat(getBoolean(created, "data.application.commandResult.hasErrors")).isFalse();
+
+        var applicationDeleted = false;
+        try {
+            assertThat(getBoolean(created, "data.editor.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(created, "data.linked.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(created, "data.other.commandResult.hasErrors")).isFalse();
+
+            var deleted = executeUsingPost(deleteApplication);
+            assertThat(getBoolean(deleted, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+            applicationDeleted = true;
+
+            var remaining = executeUsingPost("""
+                    query {
+                        application(id: "%s") { id }
+                        editor: applicationEditor(id: "%s") { id }
+                        linked: applicationEditorUse(id: "%s") { id }
+                        other: applicationEditorUse(id: "%s") { id }
+                    }
+                    """.formatted(getString(created, "data.application.id"), getString(created, "data.editor.id"),
+                    getString(created, "data.linked.id"), getString(created, "data.other.id")));
+            assertThat(remaining).doesNotContainKey("errors");
+            assertThat(getMap(remaining, "data")).containsEntry("application", null).containsEntry("editor", null)
+                    .containsEntry("linked", null).containsEntry("other", null);
+        } finally {
+            if(!applicationDeleted) {
+                executeUsingPost("""
+                        mutation {
+                            deleteApplicationEditorUse(input: { applicationName: "%s", applicationEditorUseName: "OTHER_USE" }) {
+                                commandResult { hasErrors }
+                            }
+                        }
+                        """.formatted(applicationName));
+                var deleted = executeUsingPost(deleteApplication);
+                assertThat(getBoolean(deleted, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+            }
         }
     }
 

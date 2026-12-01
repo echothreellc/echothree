@@ -884,7 +884,7 @@ public class ApplicationControl
         var applicationEditorDetail = applicationEditor.getLastDetailForUpdate();
         var application = applicationEditorDetail.getApplication();
 
-        deleteApplicationEditorUsesByDefaultApplicationEditor(applicationEditor, deletedBy);
+        deleteApplicationEditorUsesByDefaultApplicationEditor(applicationEditor, checkDefault, deletedBy);
         partyApplicationEditorUseControl.deletePartyApplicationEditorUsesByApplicationEditor(applicationEditor, deletedBy);
 
         applicationEditorDetail.setThruTime(session.getStartTime());
@@ -1287,8 +1287,12 @@ public class ApplicationControl
         deleteApplicationEditorUses(getApplicationEditorUsesByApplicationForUpdate(application), false, deletedBy);
     }
 
+    private void deleteApplicationEditorUsesByDefaultApplicationEditor(ApplicationEditor defaultApplicationEditor, boolean checkDefault, BasePK deletedBy) {
+        deleteApplicationEditorUses(getApplicationEditorUsesByDefaultApplicationEditorForUpdate(defaultApplicationEditor), checkDefault, deletedBy);
+    }
+
     public void deleteApplicationEditorUsesByDefaultApplicationEditor(ApplicationEditor defaultApplicationEditor, BasePK deletedBy) {
-        deleteApplicationEditorUses(getApplicationEditorUsesByDefaultApplicationEditorForUpdate(defaultApplicationEditor), deletedBy);
+        deleteApplicationEditorUsesByDefaultApplicationEditor(defaultApplicationEditor, true, deletedBy);
     }
 
     // --------------------------------------------------------------------------------
