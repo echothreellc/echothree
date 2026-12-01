@@ -16,6 +16,7 @@
 
 package com.echothree.model.control.core.server.graphql;
 
+import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.control.EditorControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
 import com.echothree.model.control.graphql.server.graphql.count.Connections;
@@ -24,6 +25,7 @@ import com.echothree.model.control.graphql.server.graphql.count.CountingDataConn
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.data.core.common.ApplicationEditorConstants;
 import com.echothree.model.data.core.common.EditorDescriptionConstants;
 import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.model.data.core.server.entity.EditorDetail;
@@ -167,6 +169,30 @@ public class EditorObject
                         .toList();
 
                 result = new CountedObjects<>(objectLimiter, editorDescriptions);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application editors")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ApplicationEditorObject> getApplicationEditors(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ApplicationEditorObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasApplicationEditorsAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var totalCount = applicationControl.countApplicationEditorsByEditor(editor);
+
+            try(var objectLimiter = new ObjectLimiter(env, ApplicationEditorConstants.COMPONENT_VENDOR_NAME,
+                    ApplicationEditorConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var applicationEditors = applicationControl.getApplicationEditorsByEditor(editor).stream()
+                        .map(ApplicationEditorObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, applicationEditors);
             }
         }
 

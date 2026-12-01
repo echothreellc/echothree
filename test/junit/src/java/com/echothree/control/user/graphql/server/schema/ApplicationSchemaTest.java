@@ -153,7 +153,9 @@ public class ApplicationSchemaTest {
             }
 
             var application = schema.getObjectType("Application");
-            for(var field : List.of(applicationEditors, application.getFieldDefinition("applicationEditors"))) {
+            var editor = schema.getObjectType("Editor");
+            for(var field : List.of(applicationEditors, application.getFieldDefinition("applicationEditors"),
+                    editor.getFieldDefinition("applicationEditors"))) {
                 assertInstanceOf(GraphQLNonNull.class, field.getType());
                 assertNotNull(field.getArgument("first"));
                 assertNotNull(field.getArgument("after"));

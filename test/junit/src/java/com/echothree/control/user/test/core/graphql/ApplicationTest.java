@@ -292,6 +292,9 @@ public class ApplicationTest
                     application(applicationName: "main") {
                         applicationEditors(first: 1) { totalCount edges { node { editor { editorName } } } }
                     }
+                    editor(editorName: "TINYMCE") {
+                        applicationEditors(first: 1) { totalCount edges { cursor node { editor { editorName } } } }
+                    }
                 }
                 """);
 
@@ -316,16 +319,22 @@ public class ApplicationTest
         assertThat(nestedEdges).hasSize(1);
         assertThat(getString(nestedEdges.getFirst(), "node.editor.editorName"))
                 .isEqualTo(getString(applicationEdges.getFirst(), "node.editor.editorName"));
+        assertThat(getLong(body, "data.editor.applicationEditors.totalCount")).isEqualTo(editorTotal);
+        var nestedEditorEdges = getList(body, "data.editor.applicationEditors.edges");
+        assertThat(nestedEditorEdges).isEqualTo(editorEdges);
         assertThat(getLong(body, "data.both.totalCount")).isZero();
         assertThat(getLong(body, "data.neither.totalCount")).isZero();
 
         var remaining = executeUsingPost("""
                 query {
-                    byApplication: applicationEditors(applicationName: "main", after: "%s") {
+                    byApplication: applicationEditors(applicationName: "main", after: "%1$s") {
                         totalCount edges { node { editor { editorName } } }
                     }
-                    byEditor: applicationEditors(editorName: "TINYMCE", after: "%s") {
+                    byEditor: applicationEditors(editorName: "TINYMCE", after: "%2$s") {
                         totalCount edges { node { editor { editorName } } }
+                    }
+                    editor(editorName: "TINYMCE") {
+                        applicationEditors(after: "%2$s") { totalCount edges { node { editor { editorName } } } }
                     }
                 }
                 """.formatted(getString(applicationEdges.getFirst(), "cursor"), getString(editorEdges.getFirst(), "cursor")));
@@ -335,6 +344,8 @@ public class ApplicationTest
         assertThat(getList(remaining, "data.byApplication.edges")).hasSize(Math.toIntExact(applicationTotal - 1));
         assertThat(getLong(remaining, "data.byEditor.totalCount")).isEqualTo(editorTotal);
         assertThat(getList(remaining, "data.byEditor.edges")).hasSize(Math.toIntExact(editorTotal - 1));
+        assertThat(getLong(remaining, "data.editor.applicationEditors.totalCount")).isEqualTo(editorTotal);
+        assertThat(getList(remaining, "data.editor.applicationEditors.edges")).isEqualTo(getList(remaining, "data.byEditor.edges"));
     }
 
     @Test
