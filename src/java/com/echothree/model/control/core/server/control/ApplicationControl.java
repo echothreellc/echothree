@@ -1249,26 +1249,24 @@ public class ApplicationControl
         applicationEditorUse.store();
 
         if(checkDefault) {
-            // Check for default, and pick one if necessary
-            var defaultApplicationEditorUse = getDefaultApplicationEditorUse(application);
-
-            if(defaultApplicationEditorUse == null) {
-                var applicationEditorUses = getApplicationEditorUsesByApplicationForUpdate(application);
-
-                if(!applicationEditorUses.isEmpty()) {
-                    var iter = applicationEditorUses.iterator();
-                    if(iter.hasNext()) {
-                        defaultApplicationEditorUse = iter.next();
-                    }
-                    var applicationEditorUseDetailValue = Objects.requireNonNull(defaultApplicationEditorUse).getLastDetailForUpdate().getApplicationEditorUseDetailValue().clone();
-
-                    applicationEditorUseDetailValue.setIsDefault(true);
-                    updateApplicationEditorUseFromValue(applicationEditorUseDetailValue, false, deletedBy);
-                }
-            }
+            promoteDefaultApplicationEditorUse(application, deletedBy);
         }
 
         sendEvent(applicationEditorUse.getPrimaryKey(), EventTypes.DELETE, null, null, deletedBy);
+    }
+
+    private void promoteDefaultApplicationEditorUse(Application application, BasePK updatedBy) {
+        if(getDefaultApplicationEditorUse(application) == null) {
+            var applicationEditorUses = getApplicationEditorUsesByApplicationForUpdate(application);
+
+            if(!applicationEditorUses.isEmpty()) {
+                var defaultApplicationEditorUse = applicationEditorUses.getFirst();
+                var applicationEditorUseDetailValue = defaultApplicationEditorUse.getLastDetailForUpdate().getApplicationEditorUseDetailValue().clone();
+
+                applicationEditorUseDetailValue.setIsDefault(true);
+                updateApplicationEditorUseFromValue(applicationEditorUseDetailValue, false, updatedBy);
+            }
+        }
     }
 
     public void deleteApplicationEditorUse(ApplicationEditorUse applicationEditorUse, BasePK deletedBy) {
@@ -1288,7 +1286,13 @@ public class ApplicationControl
     }
 
     private void deleteApplicationEditorUsesByDefaultApplicationEditor(ApplicationEditor defaultApplicationEditor, boolean checkDefault, BasePK deletedBy) {
-        deleteApplicationEditorUses(getApplicationEditorUsesByDefaultApplicationEditorForUpdate(defaultApplicationEditor), checkDefault, deletedBy);
+        var applicationEditorUses = getApplicationEditorUsesByDefaultApplicationEditorForUpdate(defaultApplicationEditor);
+
+        deleteApplicationEditorUses(applicationEditorUses, false, deletedBy);
+
+        if(checkDefault && !applicationEditorUses.isEmpty()) {
+            promoteDefaultApplicationEditorUse(defaultApplicationEditor.getLastDetail().getApplication(), deletedBy);
+        }
     }
 
     public void deleteApplicationEditorUsesByDefaultApplicationEditor(ApplicationEditor defaultApplicationEditor, BasePK deletedBy) {
