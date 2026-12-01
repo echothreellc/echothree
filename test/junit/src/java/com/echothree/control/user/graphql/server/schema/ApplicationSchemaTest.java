@@ -60,4 +60,45 @@ public class ApplicationSchemaTest {
         }
     }
 
+    @Test
+    public void queriesExposeExactAndPaginatedApplicationDescriptionReads() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+
+        for(var schema : List.of(schemas.getSchema(), schemas.getReadOnlySchema())) {
+            var query = schema.getQueryType();
+            var application = schema.getObjectType("Application");
+            var exact = query.getFieldDefinition("applicationDescription");
+
+            assertEquals("ApplicationDescription", GraphQLTypeUtil.unwrapAll(exact.getType()).getName());
+            assertInstanceOf(GraphQLNonNull.class, exact.getArgument("applicationName").getType());
+            assertInstanceOf(GraphQLNonNull.class, exact.getArgument("languageIsoName").getType());
+
+            var selected = application.getFieldDefinition("applicationDescription");
+            assertEquals("ApplicationDescription", GraphQLTypeUtil.unwrapAll(selected.getType()).getName());
+            assertFalse(selected.getType() instanceof GraphQLNonNull);
+
+            var rootList = query.getFieldDefinition("applicationDescriptions");
+            assertFalse(rootList.getArgument("applicationName").getType() instanceof GraphQLNonNull);
+            assertFalse(rootList.getArgument("languageIsoName").getType() instanceof GraphQLNonNull);
+
+            for(var descriptions : List.of(rootList, application.getFieldDefinition("applicationDescriptions"))) {
+                assertInstanceOf(GraphQLNonNull.class, descriptions.getType());
+                assertNotNull(descriptions.getArgument("first"));
+                assertNotNull(descriptions.getArgument("after"));
+
+                var connection = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(descriptions.getType());
+                assertNotNull(connection.getFieldDefinition("totalCount"));
+                assertNotNull(connection.getFieldDefinition("edges"));
+            }
+
+            var applicationDescription = schema.getObjectType("ApplicationDescription");
+            assertEquals("Application", GraphQLTypeUtil.unwrapAll(applicationDescription.getFieldDefinition("application").getType()).getName());
+            var language = applicationDescription.getFieldDefinition("language");
+            assertEquals("Language", GraphQLTypeUtil.unwrapAll(language.getType()).getName());
+            assertFalse(language.getType() instanceof GraphQLNonNull);
+            assertNull(applicationDescription.getFieldDefinition("languageIsoName"));
+            assertInstanceOf(GraphQLNonNull.class, applicationDescription.getFieldDefinition("description").getType());
+        }
+    }
+
 }

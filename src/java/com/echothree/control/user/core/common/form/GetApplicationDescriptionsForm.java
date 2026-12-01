@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ApplicationSpec;
+import com.echothree.control.user.core.common.spec.ApplicationDescriptionSpec;
 
 public interface GetApplicationDescriptionsForm
-        extends ApplicationSpec {
+        extends ApplicationDescriptionSpec {
     
-    // Nothing additional beyond ApplicationSpec
+    // Nothing additional beyond ApplicationDescriptionSpec
     
 }

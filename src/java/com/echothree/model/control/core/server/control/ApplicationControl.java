@@ -58,6 +58,7 @@ import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.model.data.user.server.entity.UserVisit;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATIONS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATIONS_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_DESCRIPTIONS_APPLICATION_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITORS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_DETAILS_APPLICATION_FK;
@@ -413,7 +414,7 @@ public class ApplicationControl
         return applicationDescription;
     }
 
-    private ApplicationDescription getApplicationDescription(Application application, Language language, EntityPermission entityPermission) {
+    public ApplicationDescription getApplicationDescription(Application application, Language language, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(ApplicationDescriptions.fields())
                 .from(ApplicationDescriptions)
@@ -474,36 +475,73 @@ public class ApplicationControl
         return getApplicationDescriptionsByApplication(application, EntityPermission.READ_WRITE);
     }
 
-    public String getBestApplicationDescription(Application application, Language language) {
-        String description;
+    public long countApplicationDescriptionsByApplication(Application application) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ApplicationDescriptions)
+                .where(ApplicationDescriptions.APPLICATION.eq(application.getPrimaryKey()),
+                        ApplicationDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ApplicationDescription> getApplicationDescriptionsByLanguage(Language language) {
+        var query = session.getDslContext()
+                .select(ApplicationDescriptions.fields())
+                .from(ApplicationDescriptions)
+                .join(Applications).onKey(APPLICATION_DESCRIPTIONS_APPLICATION_FK)
+                .join(ApplicationDetails).onKey(APPLICATIONS_LAST_DETAIL_FK)
+                .where(ApplicationDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ApplicationDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(ApplicationDetails.SORT_ORDER, ApplicationDetails.APPLICATION_NAME);
+
+        return applicationDescriptionFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY,
+                session.applyLimit(query, ApplicationDescriptionFactory.class));
+    }
+
+    public long countApplicationDescriptionsByLanguage(Language language) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ApplicationDescriptions)
+                .where(ApplicationDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ApplicationDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public ApplicationDescription getBestApplicationDescriptionEntity(Application application, Language language) {
         var applicationDescription = getApplicationDescription(application, language);
 
         if(applicationDescription == null && !language.getIsDefault()) {
             applicationDescription = getApplicationDescription(application, partyControl.getDefaultLanguage());
         }
 
-        if(applicationDescription == null) {
-            description = application.getLastDetail().getApplicationName();
-        } else {
-            description = applicationDescription.getDescription();
-        }
+        return applicationDescription;
+    }
 
-        return description;
+    public String getBestApplicationDescription(Application application, Language language) {
+        var applicationDescription = getBestApplicationDescriptionEntity(application, language);
+
+        return applicationDescription == null ? application.getLastDetail().getApplicationName() : applicationDescription.getDescription();
     }
 
     public ApplicationDescriptionTransfer getApplicationDescriptionTransfer(UserVisit userVisit, ApplicationDescription applicationDescription) {
         return applicationDescriptionTransferCache.getApplicationDescriptionTransfer(userVisit, applicationDescription);
     }
 
-    public List<ApplicationDescriptionTransfer> getApplicationDescriptionTransfersByApplication(UserVisit userVisit, Application application) {
-        var applicationDescriptions = getApplicationDescriptionsByApplication(application);
+    public List<ApplicationDescriptionTransfer> getApplicationDescriptionTransfers(UserVisit userVisit,
+            Collection<ApplicationDescription> applicationDescriptions) {
         List<ApplicationDescriptionTransfer> applicationDescriptionTransfers = new ArrayList<>(applicationDescriptions.size());
 
         applicationDescriptions.forEach((applicationDescription) ->
-                applicationDescriptionTransfers.add(applicationDescriptionTransferCache.getApplicationDescriptionTransfer(userVisit, applicationDescription))
+                applicationDescriptionTransfers.add(getApplicationDescriptionTransfer(userVisit, applicationDescription))
         );
 
         return applicationDescriptionTransfers;
+    }
+
+    public List<ApplicationDescriptionTransfer> getApplicationDescriptionTransfersByApplication(UserVisit userVisit, Application application) {
+        return getApplicationDescriptionTransfers(userVisit, getApplicationDescriptionsByApplication(application));
     }
 
     public void updateApplicationDescriptionFromValue(ApplicationDescriptionValue applicationDescriptionValue, BasePK updatedBy) {

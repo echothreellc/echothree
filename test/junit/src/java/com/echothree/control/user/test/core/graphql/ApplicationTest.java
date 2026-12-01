@@ -17,6 +17,7 @@
 package com.echothree.control.user.test.core.graphql;
 
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
+import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -122,6 +123,109 @@ public class ApplicationTest
         assertThat(remaining).doesNotContainKey("errors");
         assertThat(getLong(remaining, "data.applications.totalCount")).isEqualTo(totalCount);
         assertThat(getList(remaining, "data.applications.edges")).hasSize(Math.toIntExact(totalCount - 1));
+    }
+
+    @Test
+    public void applicationDescriptionReadsUseExactLanguageAndExposeTheirApplication()
+            throws Exception {
+        login();
+
+        var body = executeUsingPost("""
+                query {
+                    exact: applicationDescription(applicationName: "main", languageIsoName: "en") {
+                        application { applicationName }
+                        language { languageIsoName }
+                        description
+                    }
+                    missing: applicationDescription(applicationName: "main", languageIsoName: "de") { description }
+                    application(applicationName: "main") {
+                        applicationDescription { language { languageIsoName } description }
+                    }
+                }
+                """);
+
+        assertThat(body).doesNotContainKey("errors");
+        assertThat(getString(body, "data.exact.application.applicationName")).isEqualTo("main");
+        assertThat(getString(body, "data.exact.language.languageIsoName")).isEqualTo("en");
+        assertThat(getString(body, "data.exact.description")).isEqualTo("main");
+        assertThat(getMap(body, "data.missing")).isNull();
+        assertThat(getString(body, "data.application.applicationDescription.language.languageIsoName")).isEqualTo("en");
+        assertThat(getString(body, "data.application.applicationDescription.description")).isEqualTo("main");
+    }
+
+    @Test
+    public void applicationDescriptionListsRequireOneFilterAndKeepTheirTotalAcrossPages()
+            throws Exception {
+        login();
+
+        var body = executeUsingPost("""
+                query {
+                    byApplication: applicationDescriptions(applicationName: "main", first: 1) {
+                        totalCount
+                        edges { cursor node { language { languageIsoName } } }
+                    }
+                    byLanguage: applicationDescriptions(languageIsoName: "en") {
+                        totalCount
+                        edges { node { application { applicationName } language { languageIsoName } } }
+                    }
+                    both: applicationDescriptions(applicationName: "main", languageIsoName: "en") { totalCount }
+                    neither: applicationDescriptions { totalCount }
+                    application(applicationName: "main") {
+                        applicationDescriptions(first: 1) { totalCount edges { node { language { languageIsoName } } } }
+                    }
+                }
+                """);
+
+        assertThat(body).doesNotContainKey("errors");
+        var applicationTotal = getLong(body, "data.byApplication.totalCount");
+        var applicationEdges = getList(body, "data.byApplication.edges");
+        assertThat(applicationTotal).isPositive();
+        assertThat(applicationEdges).hasSize(1);
+        assertThat(getString(applicationEdges.getFirst(), "node.language.languageIsoName")).isEqualTo("en");
+        assertThat(getLong(body, "data.application.applicationDescriptions.totalCount")).isEqualTo(applicationTotal);
+        assertThat(getList(body, "data.application.applicationDescriptions.edges")).hasSize(1);
+
+        var languageTotal = getLong(body, "data.byLanguage.totalCount");
+        var languageEdges = getList(body, "data.byLanguage.edges");
+        assertThat(languageTotal).isPositive();
+        assertThat(languageEdges).hasSize(Math.toIntExact(languageTotal));
+        var applicationNames = new ArrayList<String>(languageEdges.size());
+        for(var edge : languageEdges) {
+            applicationNames.add(getString(edge, "node.application.applicationName"));
+            assertThat(getString(edge, "node.language.languageIsoName")).isEqualTo("en");
+        }
+        assertThat(applicationNames).contains("main");
+        assertThat(getLong(body, "data.both.totalCount")).isZero();
+        assertThat(getLong(body, "data.neither.totalCount")).isZero();
+
+        var remaining = executeUsingPost("""
+                query {
+                    applicationDescriptions(applicationName: "main", after: "%s") {
+                        totalCount
+                        edges { node { language { languageIsoName } } }
+                    }
+                }
+                """.formatted(getString(applicationEdges.getFirst(), "cursor")));
+
+        assertThat(remaining).doesNotContainKey("errors");
+        assertThat(getLong(remaining, "data.applicationDescriptions.totalCount")).isEqualTo(applicationTotal);
+        assertThat(getList(remaining, "data.applicationDescriptions.edges")).hasSize(Math.toIntExact(applicationTotal - 1));
+    }
+
+    @Test
+    public void applicationDescriptionQueriesWithoutAuthorization()
+            throws Exception {
+        var body = executeUsingPost("""
+                query {
+                    applicationDescription(applicationName: "main", languageIsoName: "en") { description }
+                    applicationDescriptions(applicationName: "main") { totalCount edges { node { description } } }
+                }
+                """);
+
+        assertThat(body).doesNotContainKey("errors");
+        assertThat(getMap(body, "data.applicationDescription")).isNull();
+        assertThat(getLong(body, "data.applicationDescriptions.totalCount")).isZero();
+        assertThat(getList(body, "data.applicationDescriptions.edges")).isEmpty();
     }
 
 }

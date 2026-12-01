@@ -131,6 +131,8 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.server.command.GetAppearanceCommand;
 import com.echothree.control.user.core.server.command.GetAppearancesCommand;
 import com.echothree.control.user.core.server.command.GetApplicationCommand;
+import com.echothree.control.user.core.server.command.GetApplicationDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetApplicationDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationsCommand;
 import com.echothree.control.user.core.server.command.GetColorCommand;
 import com.echothree.control.user.core.server.command.GetColorsCommand;
@@ -626,6 +628,7 @@ import com.echothree.model.control.content.server.graphql.ContentPageObject;
 import com.echothree.model.control.content.server.graphql.ContentSectionObject;
 import com.echothree.model.control.content.server.graphql.ContentWebAddressObject;
 import com.echothree.model.control.core.server.graphql.AppearanceObject;
+import com.echothree.model.control.core.server.graphql.ApplicationDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ApplicationObject;
 import com.echothree.model.control.core.server.graphql.ColorObject;
 import com.echothree.model.control.core.server.graphql.ComponentVendorObject;
@@ -969,6 +972,7 @@ import com.echothree.model.data.content.server.entity.ContentSection;
 import com.echothree.model.data.content.server.entity.ContentWebAddress;
 import com.echothree.model.data.core.common.AppearanceConstants;
 import com.echothree.model.data.core.common.ApplicationConstants;
+import com.echothree.model.data.core.common.ApplicationDescriptionConstants;
 import com.echothree.model.data.core.common.ColorConstants;
 import com.echothree.model.data.core.common.ComponentVendorConstants;
 import com.echothree.model.data.core.common.EntityAliasConstants;
@@ -990,6 +994,7 @@ import com.echothree.model.data.core.common.TextDecorationConstants;
 import com.echothree.model.data.core.common.TextTransformationConstants;
 import com.echothree.model.data.core.server.entity.Appearance;
 import com.echothree.model.data.core.server.entity.Application;
+import com.echothree.model.data.core.server.entity.ApplicationDescription;
 import com.echothree.model.data.core.server.entity.Color;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.EntityAlias;
@@ -5581,6 +5586,65 @@ public interface GraphQlQueries {
                             .toList();
 
                     data = new CountedObjects<>(objectLimiter, applications);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("applicationDescription")
+    static ApplicationDescriptionObject applicationDescription(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        ApplicationDescription applicationDescription;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetApplicationDescriptionForm();
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            applicationDescription = CDI.current().select(GetApplicationDescriptionCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return applicationDescription == null ? null : new ApplicationDescriptionObject(applicationDescription);
+    }
+
+    @GraphQLField
+    @GraphQLName("applicationDescriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<ApplicationDescriptionObject> applicationDescriptions(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("languageIsoName") final String languageIsoName) {
+        CountingPaginatedData<ApplicationDescriptionObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetApplicationDescriptionsForm();
+            var command = CDI.current().select(GetApplicationDescriptionsCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, ApplicationDescriptionConstants.COMPONENT_VENDOR_NAME,
+                        ApplicationDescriptionConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var applicationDescriptions = command.getEntitiesForGraphQl(userVisitPK, commandForm).stream()
+                            .map(ApplicationDescriptionObject::new)
+                            .toList();
+
+                    data = new CountedObjects<>(objectLimiter, applicationDescriptions);
                 }
             }
         } catch (NamingException ex) {

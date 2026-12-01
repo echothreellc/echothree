@@ -18,7 +18,13 @@ package com.echothree.model.control.core.server.graphql;
 
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
+import com.echothree.model.control.graphql.server.graphql.count.Connections;
+import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
+import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
+import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
+import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.data.core.common.ApplicationDescriptionConstants;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationDetail;
 import com.echothree.util.server.persistence.Session;
@@ -26,6 +32,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import graphql.annotations.connection.GraphQLConnection;
 import graphql.schema.DataFetchingEnvironment;
 
 @GraphQLDescription("application object")
@@ -79,6 +86,48 @@ public class ApplicationObject
         var applicationControl = Session.getModelController(ApplicationControl.class);
 
         return applicationControl.getBestApplicationDescription(application, BaseGraphQl.getLanguageEntity(env));
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application description in the preferred or default language")
+    public ApplicationDescriptionObject getApplicationDescription(final DataFetchingEnvironment env) {
+        ApplicationDescriptionObject result = null;
+
+        if(CoreSecurityUtils.getHasApplicationDescriptionAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var language = BaseGraphQl.getLanguageEntity(env);
+            var applicationDescription = applicationControl.getBestApplicationDescriptionEntity(application, language);
+
+            if(applicationDescription != null) {
+                result = new ApplicationDescriptionObject(applicationDescription);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("application descriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ApplicationDescriptionObject> getApplicationDescriptions(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ApplicationDescriptionObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasApplicationDescriptionsAccess(env)) {
+            var applicationControl = Session.getModelController(ApplicationControl.class);
+            var totalCount = applicationControl.countApplicationDescriptionsByApplication(application);
+
+            try(var objectLimiter = new ObjectLimiter(env, ApplicationDescriptionConstants.COMPONENT_VENDOR_NAME,
+                    ApplicationDescriptionConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var applicationDescriptions = applicationControl.getApplicationDescriptionsByApplication(application).stream()
+                        .map(ApplicationDescriptionObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, applicationDescriptions);
+            }
+        }
+
+        return result;
     }
 
 }
