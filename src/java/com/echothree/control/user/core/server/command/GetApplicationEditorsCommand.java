@@ -19,14 +19,18 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetApplicationEditorsForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.control.EditorControl;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
+import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.model.data.core.server.factory.ApplicationEditorFactory;
 import com.echothree.util.common.command.BaseResult;
+import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BasePaginatedMultipleEntitiesCommand;
@@ -54,7 +58,8 @@ public class GetApplicationEditorsCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null)
         );
     }
 
@@ -62,8 +67,13 @@ public class GetApplicationEditorsCommand
     protected ApplicationControl applicationControl;
 
     @Inject
+    protected EditorControl editorControl;
+
+    @Inject
     protected ApplicationLogic applicationLogic;
 
+    @Inject
+    protected EditorLogic editorLogic;
 
     /** Creates a new instance of GetApplicationEditorsCommand */
     public GetApplicationEditorsCommand() {
@@ -71,32 +81,60 @@ public class GetApplicationEditorsCommand
     }
 
     protected Application application;
+    protected Editor editor;
 
     @Override
     protected void handleForm() {
         var applicationName = form.getApplicationName();
+        var editorName = form.getEditorName();
 
-        application = applicationLogic.getApplicationByName(this, applicationName);
+        if(applicationName != null && editorName == null) {
+            application = applicationLogic.getApplicationByName(this, applicationName);
+        } else if(applicationName == null && editorName != null) {
+            editor = editorLogic.getEditorByName(this, editorName);
+        } else {
+            addExecutionError(ExecutionErrors.InvalidParameterCount.name());
+        }
     }
 
     @Override
     protected Long getTotalEntities() {
-        return application == null ? null : applicationControl.countApplicationEditorsByApplication(application);
+        Long totalEntities = null;
+
+        if(!hasExecutionErrors()) {
+            totalEntities = application == null ? applicationControl.countApplicationEditorsByEditor(editor)
+                    : applicationControl.countApplicationEditorsByApplication(application);
+        }
+
+        return totalEntities;
     }
 
     @Override
     protected Collection<ApplicationEditor> getEntities() {
-        return application == null ? null : applicationControl.getApplicationEditorsByApplication(application);
+        Collection<ApplicationEditor> applicationEditors = null;
+
+        if(!hasExecutionErrors()) {
+            applicationEditors = application == null ? applicationControl.getApplicationEditorsByEditor(editor)
+                    : applicationControl.getApplicationEditorsByApplication(application);
+        }
+
+        return applicationEditors;
     }
 
     @Override
     protected BaseResult getResult(Collection<ApplicationEditor> entities) {
         var result = CoreResultFactory.getGetApplicationEditorsResult();
         
-        if(application != null) {
+        if(entities != null) {
             var userVisit = getUserVisit();
 
-            result.setApplication(applicationControl.getApplicationTransfer(userVisit, application));
+            if(application != null) {
+                result.setApplication(applicationControl.getApplicationTransfer(userVisit, application));
+            }
+
+            if(editor != null) {
+                result.setEditor(editorControl.getEditorTransfer(userVisit, editor));
+            }
 
             if(session.hasLimit(ApplicationEditorFactory.class)) {
                 result.setApplicationEditorCount(getTotalEntities());

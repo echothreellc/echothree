@@ -20,6 +20,7 @@ import com.echothree.control.user.core.common.form.CreateApplicationEditorUseFor
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.ApplicationEditorLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
@@ -72,6 +73,9 @@ public class CreateApplicationEditorUseCommand
     EditorControl editorControl;
 
     @Inject
+    ApplicationEditorLogic applicationEditorLogic;
+
+    @Inject
     ApplicationLogic applicationLogic;
 
     
@@ -97,7 +101,7 @@ public class CreateApplicationEditorUseCommand
                 var editor = defaultEditorName == null ? null : editorControl.getEditorByName(defaultEditorName);
                 
                 if(defaultEditorName == null || editor != null) {
-                    var applicationEditor = editor == null ? null : applicationLogic.getApplicationEditor(this, application, editor);
+                    var applicationEditor = editor == null ? null : applicationEditorLogic.getApplicationEditor(this, application, editor);
                     
                     if(!hasExecutionErrors()) {
                         var strDefaultHeight = form.getDefaultHeight();

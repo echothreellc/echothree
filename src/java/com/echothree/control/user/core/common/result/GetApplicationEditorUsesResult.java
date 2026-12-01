@@ -16,6 +16,7 @@
 
 package com.echothree.control.user.core.common.result;
 
+import com.echothree.model.control.core.common.transfer.ApplicationEditorTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationEditorUseTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationTransfer;
 import com.echothree.util.common.command.BaseResult;
@@ -23,10 +24,13 @@ import java.util.List;
 
 public interface GetApplicationEditorUsesResult
         extends BaseResult {
-    
+
     ApplicationTransfer getApplication();
     void setApplication(ApplicationTransfer application);
     
+    ApplicationEditorTransfer getDefaultApplicationEditor();
+    void setDefaultApplicationEditor(ApplicationEditorTransfer defaultApplicationEditor);
+
     Long getApplicationEditorUseCount();
     void setApplicationEditorUseCount(Long applicationEditorUseCount);
 

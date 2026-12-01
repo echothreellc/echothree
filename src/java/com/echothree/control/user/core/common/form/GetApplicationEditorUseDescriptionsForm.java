@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ApplicationEditorUseSpec;
+import com.echothree.control.user.core.common.spec.ApplicationEditorUseDescriptionSpec;
 
 public interface GetApplicationEditorUseDescriptionsForm
-        extends ApplicationEditorUseSpec {
+        extends ApplicationEditorUseDescriptionSpec {
     
-    // Nothing additional beyond ApplicationEditorUseSpec
+    // Nothing additional beyond ApplicationEditorUseDescriptionSpec
     
 }

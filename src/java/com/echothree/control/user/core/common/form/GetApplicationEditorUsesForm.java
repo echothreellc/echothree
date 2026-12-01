@@ -21,6 +21,7 @@ import com.echothree.control.user.core.common.spec.ApplicationSpec;
 public interface GetApplicationEditorUsesForm
         extends ApplicationSpec {
     
-    // Nothing additional beyond ApplicationSpec
+    String getDefaultEditorName();
+    void setDefaultEditorName(String defaultEditorName);
     
 }

@@ -39,6 +39,7 @@ import com.echothree.model.control.inventory.server.control.InventoryCostingMeth
 import com.echothree.model.control.inventory.server.graphql.InventorySecurityUtils;
 import com.echothree.model.control.inventory.server.graphql.PartyBucketObject;
 import com.echothree.model.control.inventory.server.graphql.PartyInventoryCostingMethodObject;
+import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
 import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.party.server.control.PartyEntityTypeControl;
 import com.echothree.model.control.subscription.server.control.SubscriptionControl;
@@ -49,6 +50,7 @@ import com.echothree.model.data.contact.common.PartyContactMechanismConstants;
 import com.echothree.model.data.contactlist.common.PartyContactListConstants;
 import com.echothree.model.data.inventory.common.PartyBucketConstants;
 import com.echothree.model.data.party.common.PartyAliasConstants;
+import com.echothree.model.data.party.common.PartyApplicationEditorUseConstants;
 import com.echothree.model.data.party.common.PartyEntityTypeConstants;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.model.data.party.server.entity.PartyDetail;
@@ -156,6 +158,30 @@ public abstract class BasePartyObject
         var userControl = Session.getModelController(UserControl.class);
 
         return partyControl.getBestPartyDescription(party, userControl.getPreferredLanguageFromUserVisit(BaseGraphQl.getUserVisit(env)));
+    }
+
+    @GraphQLField
+    @GraphQLDescription("party application editor uses")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyApplicationEditorUseObject> getPartyApplicationEditorUses(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyApplicationEditorUseObject> result = Connections.emptyConnection();
+
+        if(PartySecurityUtils.getHasPartyApplicationEditorUsesAccess(env)) {
+            var partyApplicationEditorUseControl = Session.getModelController(PartyApplicationEditorUseControl.class);
+            var totalCount = partyApplicationEditorUseControl.countPartyApplicationEditorUsesByParty(party);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyApplicationEditorUseConstants.COMPONENT_VENDOR_NAME,
+                    PartyApplicationEditorUseConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var partyApplicationEditorUses = partyApplicationEditorUseControl.getPartyApplicationEditorUsesByParty(party).stream()
+                        .map(PartyApplicationEditorUseObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, partyApplicationEditorUses);
+            }
+        }
+
+        return result;
     }
 
     @GraphQLField

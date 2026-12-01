@@ -19,25 +19,32 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetApplicationDescriptionsForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
+import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.core.server.entity.Application;
+import com.echothree.model.data.core.server.entity.ApplicationDescription;
+import com.echothree.model.data.core.server.factory.ApplicationDescriptionFactory;
+import com.echothree.model.data.party.server.entity.Language;
+import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.BasePaginatedMultipleEntitiesCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
+import java.util.Collection;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 
 @Dependent
 public class GetApplicationDescriptionsCommand
-        extends BaseSimpleCommand<GetApplicationDescriptionsForm> {
+        extends BasePaginatedMultipleEntitiesCommand<ApplicationDescription, GetApplicationDescriptionsForm> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
@@ -51,32 +58,91 @@ public class GetApplicationDescriptionsCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, false, null, null)
         );
     }
 
     @Inject
     ApplicationControl applicationControl;
 
-    
+    @Inject
+    PartyControl partyControl;
+
+    @Inject
+    ApplicationLogic applicationLogic;
+
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of GetApplicationDescriptionsCommand */
     public GetApplicationDescriptionsCommand() {
-        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
+        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
     }
-    
+
+    private Application application;
+    private Language language;
+
     @Override
-    protected BaseResult execute() {
-        var result = CoreResultFactory.getGetApplicationDescriptionsResult();
+    protected void handleForm() {
         var applicationName = form.getApplicationName();
-        var application = applicationControl.getApplicationByName(applicationName);
-        
-        if(application != null) {
-            result.setApplication(applicationControl.getApplicationTransfer(getUserVisit(), application));
-            result.setApplicationDescriptions(applicationControl.getApplicationDescriptionTransfersByApplication(getUserVisit(), application));
+        var languageIsoName = form.getLanguageIsoName();
+
+        if(applicationName != null && languageIsoName == null) {
+            application = applicationLogic.getApplicationByName(this, applicationName);
+        } else if(applicationName == null && languageIsoName != null) {
+            language = languageLogic.getLanguageByName(this, languageIsoName);
         } else {
-            addExecutionError(ExecutionErrors.UnknownApplicationName.name(), applicationName);
+            addExecutionError(ExecutionErrors.InvalidParameterCount.name());
         }
-        
+    }
+
+    @Override
+    protected Long getTotalEntities() {
+        Long totalEntities = null;
+
+        if(!hasExecutionErrors()) {
+            totalEntities = application == null ? applicationControl.countApplicationDescriptionsByLanguage(language)
+                    : applicationControl.countApplicationDescriptionsByApplication(application);
+        }
+
+        return totalEntities;
+    }
+
+    @Override
+    protected Collection<ApplicationDescription> getEntities() {
+        Collection<ApplicationDescription> applicationDescriptions = null;
+
+        if(!hasExecutionErrors()) {
+            applicationDescriptions = application == null ? applicationControl.getApplicationDescriptionsByLanguage(language)
+                    : applicationControl.getApplicationDescriptionsByApplication(application);
+        }
+
+        return applicationDescriptions;
+    }
+
+    @Override
+    protected BaseResult getResult(Collection<ApplicationDescription> applicationDescriptions) {
+        var result = CoreResultFactory.getGetApplicationDescriptionsResult();
+
+        if(applicationDescriptions != null) {
+            var userVisit = getUserVisit();
+
+            if(application != null) {
+                result.setApplication(applicationControl.getApplicationTransfer(userVisit, application));
+            }
+
+            if(language != null) {
+                result.setLanguage(partyControl.getLanguageTransfer(userVisit, language));
+            }
+
+            if(session.hasLimit(ApplicationDescriptionFactory.class)) {
+                result.setApplicationDescriptionCount(getTotalEntities());
+            }
+
+            result.setApplicationDescriptions(applicationControl.getApplicationDescriptionTransfers(userVisit, applicationDescriptions));
+        }
+
         return result;
     }
     

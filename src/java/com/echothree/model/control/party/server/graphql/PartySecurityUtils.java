@@ -32,6 +32,7 @@ import com.echothree.control.user.party.server.command.GetPartyAliasCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasTypeCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasTypesCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasesCommand;
+import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUsesCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypeCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypesCommand;
 import com.echothree.control.user.party.server.command.GetPartyRelationshipCommand;
@@ -124,6 +125,10 @@ public interface PartySecurityUtils {
 
     static boolean getHasDepartmentsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetDepartmentsCommand.class);
+    }
+
+    static boolean getHasPartyApplicationEditorUsesAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetPartyApplicationEditorUsesCommand.class);
     }
 
     static boolean getHasPartyAccess(final DataFetchingEnvironment env, final Party targetParty) {

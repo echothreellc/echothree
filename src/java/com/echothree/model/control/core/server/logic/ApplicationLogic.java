@@ -16,17 +16,20 @@
 
 package com.echothree.model.control.core.server.logic;
 
-import com.echothree.model.control.core.common.exception.UnknownApplicationEditorException;
-import com.echothree.model.control.core.common.exception.UnknownApplicationEditorUseNameException;
+import com.echothree.control.user.core.common.spec.ApplicationUniversalSpec;
+import com.echothree.model.control.core.common.ComponentVendors;
+import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.control.core.common.exception.DuplicateApplicationNameException;
+import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.UnknownApplicationNameException;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.data.core.server.entity.Application;
-import com.echothree.model.data.core.server.entity.ApplicationEditor;
-import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
-import com.echothree.model.data.core.server.entity.Editor;
+import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.util.common.message.ExecutionErrors;
+import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
+import com.echothree.util.server.persistence.EntityPermission;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 
@@ -37,12 +40,33 @@ public class ApplicationLogic
     @Inject
     protected ApplicationControl applicationControl;
 
+    @Inject
+    protected EntityInstanceLogic entityInstanceLogic;
+
     protected ApplicationLogic() {
         super();
     }
-    
-    public Application getApplicationByName(final ExecutionErrorAccumulator eea, final String applicationName) {
+
+    public Application createApplication(final ExecutionErrorAccumulator eea, final String applicationName,
+            final Boolean isDefault, final Integer sortOrder, final Language language, final String description, final BasePK createdBy) {
         var application = applicationControl.getApplicationByName(applicationName);
+
+        if(application == null) {
+            application = applicationControl.createApplication(applicationName, isDefault, sortOrder, createdBy);
+
+            if(description != null) {
+                applicationControl.createApplicationDescription(application, language, description, createdBy);
+            }
+        } else {
+            handleExecutionError(DuplicateApplicationNameException.class, eea, ExecutionErrors.DuplicateApplicationName.name(), applicationName);
+        }
+
+        return application;
+    }
+    
+    public Application getApplicationByName(final ExecutionErrorAccumulator eea, final String applicationName,
+            final EntityPermission entityPermission) {
+        var application = applicationControl.getApplicationByName(applicationName, entityPermission);
 
         if(application == null) {
             handleExecutionError(UnknownApplicationNameException.class, eea, ExecutionErrors.UnknownApplicationName.name(), applicationName);
@@ -50,28 +74,39 @@ public class ApplicationLogic
 
         return application;
     }
-    
-    public ApplicationEditor getApplicationEditor(final ExecutionErrorAccumulator eea, final Application application, final Editor editor) {
-        var applicationEditor = applicationControl.getApplicationEditor(application, editor);
-        
-        if(applicationEditor == null) {
-            handleExecutionError(UnknownApplicationEditorException.class, eea, ExecutionErrors.UnknownApplicationEditor.name(),
-                    application.getLastDetail().getApplicationName(), editor.getLastDetail().getEditorName());
-        }
-        
-        return applicationEditor;
+
+    public Application getApplicationByName(final ExecutionErrorAccumulator eea, final String applicationName) {
+        return getApplicationByName(eea, applicationName, EntityPermission.READ_ONLY);
     }
 
-    public ApplicationEditorUse getApplicationEditorUseByName(final ExecutionErrorAccumulator eea, final Application application,
-            final String applicationEditorUseName) {
-        var applicationEditorUse = applicationControl.getApplicationEditorUseByName(application, applicationEditorUseName);
+    public Application getApplicationByUniversalSpec(final ExecutionErrorAccumulator eea,
+            final ApplicationUniversalSpec universalSpec, final EntityPermission entityPermission) {
+        Application application = null;
+        var applicationName = universalSpec.getApplicationName();
+        var parameterCount = (applicationName == null ? 0 : 1) + entityInstanceLogic.countPossibleEntitySpecs(universalSpec);
 
-        if(applicationEditorUse == null) {
-            handleExecutionError(UnknownApplicationEditorUseNameException.class, eea, ExecutionErrors.UnknownApplicationEditorUseName.name(),
-                    application.getLastDetail().getApplicationName(), applicationEditorUseName);
+        switch(parameterCount) {
+            case 1 -> {
+                if(applicationName == null) {
+                    var entityInstance = entityInstanceLogic.getEntityInstance(eea, universalSpec,
+                            ComponentVendors.ECHO_THREE.name(), EntityTypes.Application.name());
+
+                    if(eea == null || !eea.hasExecutionErrors()) {
+                        application = applicationControl.getApplicationByEntityInstance(entityInstance, entityPermission);
+                    }
+                } else {
+                    application = getApplicationByName(eea, applicationName, entityPermission);
+                }
+            }
+            default ->
+                    handleExecutionError(InvalidParameterCountException.class, eea, ExecutionErrors.InvalidParameterCount.name());
         }
 
-        return applicationEditorUse;
+        return application;
     }
-    
+
+    public Application getApplicationByUniversalSpec(final ExecutionErrorAccumulator eea,
+            final ApplicationUniversalSpec universalSpec) {
+        return getApplicationByUniversalSpec(eea, universalSpec, EntityPermission.READ_ONLY);
+    }
 }
