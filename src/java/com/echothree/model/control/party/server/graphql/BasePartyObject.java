@@ -32,7 +32,9 @@ import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
 import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
+import com.echothree.model.control.party.server.control.PartyApplicationViewCameraControl;
 import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
+import com.echothree.model.data.party.common.PartyApplicationViewCameraConstants;
 import com.echothree.model.data.party.common.PartyEntityInstancePositionConstants;
 import static com.echothree.model.control.graphql.server.util.BaseGraphQl.getUserVisitPK;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
@@ -368,5 +370,30 @@ public abstract class BasePartyObject
 
         return data;
     }
+
+    @GraphQLField
+    @GraphQLDescription("positions for this party")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyApplicationViewCameraObject> getPartyApplicationViewCameras(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyApplicationViewCameraObject> result = Connections.emptyConnection();
+
+        if(PartySecurityUtils.getHasPartyApplicationViewCamerasAccess(env)) {
+            var partyApplicationViewCameraControl = Session.getModelController(PartyApplicationViewCameraControl.class);
+            var totalCount = partyApplicationViewCameraControl.countPartyApplicationViewCamerasByParty(party);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyApplicationViewCameraConstants.COMPONENT_VENDOR_NAME,
+                    PartyApplicationViewCameraConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var partyApplicationViewCameras = partyApplicationViewCameraControl.getPartyApplicationViewCamerasByParty(party).stream()
+                        .map(PartyApplicationViewCameraObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, partyApplicationViewCameras);
+            }
+        }
+
+        return result;
+    }
+
 
 }

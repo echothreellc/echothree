@@ -17,6 +17,7 @@
 package com.echothree.model.control.core.server.graphql;
 
 import com.echothree.control.user.party.common.PartyUtil;
+import com.echothree.control.user.party.server.command.GetPartyApplicationViewCameraCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityInstancePositionCommand;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.server.control.AppearanceControl;
@@ -30,14 +31,18 @@ import com.echothree.model.control.graphql.server.graphql.count.CountingDataConn
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.control.party.server.control.PartyApplicationViewCameraControl;
 import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
+import com.echothree.model.control.party.server.graphql.PartyApplicationViewCameraObject;
 import com.echothree.model.control.party.server.graphql.PartyEntityInstancePositionObject;
 import com.echothree.model.control.party.server.graphql.PartySecurityUtils;
 import com.echothree.model.control.user.server.control.UserControl;
 import com.echothree.model.data.core.common.EntityInstanceDescriptionConstants;
 import com.echothree.model.data.core.common.EventConstants;
 import com.echothree.model.data.core.server.entity.EntityInstance;
+import com.echothree.model.data.party.common.PartyApplicationViewCameraConstants;
 import com.echothree.model.data.party.common.PartyEntityInstancePositionConstants;
+import com.echothree.model.data.party.server.entity.PartyApplicationViewCamera;
 import com.echothree.model.data.party.server.entity.PartyEntityInstancePosition;
 import com.echothree.util.server.persistence.EntityDescriptionUtils;
 import com.echothree.util.server.persistence.EntityNamesUtils;
@@ -277,5 +282,54 @@ public class EntityInstanceObject
             return Connections.emptyConnection();
         }
     }
+
+    @GraphQLField
+    @GraphQLDescription("position for the signed-in party")
+    public PartyApplicationViewCameraObject getPartyApplicationViewCamera(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationViewName") @GraphQLNonNull final String applicationViewName) {
+        PartyApplicationViewCamera partyApplicationViewCamera;
+
+        try {
+            var commandForm = PartyUtil.getHome().getGetPartyApplicationViewCameraForm();
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationViewName(applicationViewName);
+            commandForm.setContextEntityRef(getEntityRef());
+
+            partyApplicationViewCamera = CDI.current().select(GetPartyApplicationViewCameraCommand.class).get()
+                    .getEntityForGraphQl(BaseGraphQl.getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return partyApplicationViewCamera == null ? null : new PartyApplicationViewCameraObject(partyApplicationViewCamera);
+    }
+
+
+    @GraphQLField
+    @GraphQLDescription("positions for this entity instance")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<PartyApplicationViewCameraObject> getPartyApplicationViewCameras(final DataFetchingEnvironment env) {
+        CountingPaginatedData<PartyApplicationViewCameraObject> result = Connections.emptyConnection();
+
+        if(PartySecurityUtils.getHasPartyApplicationViewCamerasAccess(env)) {
+            var partyApplicationViewCameraControl = Session.getModelController(PartyApplicationViewCameraControl.class);
+            var totalCount = partyApplicationViewCameraControl.countPartyApplicationViewCamerasByContextEntityInstance(entityInstance);
+
+            try(var objectLimiter = new ObjectLimiter(env, PartyApplicationViewCameraConstants.COMPONENT_VENDOR_NAME,
+                    PartyApplicationViewCameraConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var partyApplicationViewCameras = partyApplicationViewCameraControl.getPartyApplicationViewCamerasByContextEntityInstance(entityInstance).stream()
+                        .map(PartyApplicationViewCameraObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, partyApplicationViewCameras);
+            }
+        }
+
+        return result;
+    }
+
 
 }

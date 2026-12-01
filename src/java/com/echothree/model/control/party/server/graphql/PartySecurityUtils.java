@@ -33,6 +33,7 @@ import com.echothree.control.user.party.server.command.GetPartyAliasTypeCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasTypesCommand;
 import com.echothree.control.user.party.server.command.GetPartyAliasesCommand;
 import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUsesCommand;
+import com.echothree.control.user.party.server.command.GetPartyApplicationViewCamerasCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityInstancePositionsCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypeCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypesCommand;
@@ -90,6 +91,10 @@ public interface PartySecurityUtils {
         } catch (NamingException ex) {
             throw new RuntimeException(ex);
         }
+    }
+
+    public static boolean getHasPartyApplicationViewCamerasAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetPartyApplicationViewCamerasCommand.class);
     }
 
     static boolean getHasPartyEntityInstancePositionsAccess(final DataFetchingEnvironment env) {

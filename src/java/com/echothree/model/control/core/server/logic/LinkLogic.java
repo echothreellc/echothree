@@ -66,11 +66,11 @@ public class LinkLogic
 
         if(!hasExecutionErrors(eea)) {
             var sourceEntityInstance = allowPartial && spec.getSourceEntityRef() == null && spec.getSourceUuid() == null ? null
-                    : entityInstanceLogic.getEntityInstance(eea, spec.getSourceEntityRef(), spec.getSourceUuid(), null);
+                    : entityInstanceLogic.getEntityInstance(eea, spec.getSourceEntityRef(), spec.getSourceUuid(), EntityPermission.READ_ONLY);
 
             if(!hasExecutionErrors(eea)) {
                 var targetEntityInstance = allowPartial && spec.getTargetEntityRef() == null && spec.getTargetUuid() == null ? null
-                        : entityInstanceLogic.getEntityInstance(eea, spec.getTargetEntityRef(), spec.getTargetUuid(), null);
+                        : entityInstanceLogic.getEntityInstance(eea, spec.getTargetEntityRef(), spec.getTargetUuid(), EntityPermission.READ_ONLY);
 
                 if(!hasExecutionErrors(eea)) {
                     definition = new Definition(linkType, sourceEntityInstance, targetEntityInstance);

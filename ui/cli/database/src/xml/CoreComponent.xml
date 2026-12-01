@@ -3095,6 +3095,7 @@
                         <column name="ApplicationId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="Applications" destinationColumn="ApplicationId" />
                         <column name="ApplicationViewName" type="Name" nullAllowed="false" />
                         <column name="RequiresContext" type="Boolean" nullAllowed="false" />
+                        <column name="ContextEntityTypeId" type="ForeignKey" nullAllowed="true" onParentDelete="setNull" destinationTable="EntityTypes" destinationColumn="EntityTypeId" />
                         <column name="FromTime" type="Time" nullAllowed="false" />
                         <column name="ThruTime" type="Time" nullAllowed="false" />
                     </columns>
@@ -3109,6 +3110,10 @@
                         <index type="Unique" name="Index2">
                             <indexColumn name="ApplicationId" />
                             <indexColumn name="ApplicationViewName" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index3">
+                            <indexColumn name="ContextEntityTypeId" />
                             <indexColumn name="ThruTime" />
                         </index>
                     </indexes>
