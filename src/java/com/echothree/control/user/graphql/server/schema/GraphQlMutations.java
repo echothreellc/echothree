@@ -5246,6 +5246,123 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject createApplication(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
+            @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateApplicationForm();
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setIsDefault(isDefault);
+            commandForm.setSortOrder(sortOrder);
+            commandForm.setDescription(description);
+
+            var commandResult = coreService.createApplication(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteApplication(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteApplicationForm();
+
+            commandForm.setApplicationName(applicationName);
+
+            var commandResult = coreService.deleteApplication(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editApplication(final DataFetchingEnvironment env,
+            @GraphQLName("originalApplicationName") @GraphQLNonNull final String originalApplicationName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("isDefault") final String isDefault,
+            @GraphQLName("sortOrder") final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getApplicationSpec();
+
+            spec.setApplicationName(originalApplicationName);
+
+            var commandForm = coreService.getEditApplicationForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editApplication(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getApplication().getEntityInstance());
+
+                if(arguments.containsKey("applicationName")) {
+                    edit.setApplicationName(applicationName);
+                }
+                if(arguments.containsKey("isDefault")) {
+                    edit.setIsDefault(isDefault);
+                }
+                if(arguments.containsKey("sortOrder")) {
+                    edit.setSortOrder(sortOrder);
+                }
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = coreService.editApplication(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editApplication(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createComponentVendor(final DataFetchingEnvironment env,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
             @GraphQLName("description") final String description) {

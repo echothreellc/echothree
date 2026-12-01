@@ -17,6 +17,7 @@
 package com.echothree.control.user.graphql.server.schema;
 
 import com.echothree.control.user.graphql.server.schema.util.GraphQlSchemaUtils;
+import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLNonNull;
 import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLTypeUtil;
@@ -29,6 +30,34 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ApplicationSchemaTest {
+
+    @Test
+    public void mutationsExposeApplicationInputsAndResults() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+        var create = mutation.getFieldDefinition("createApplication");
+        var createInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
+
+        for(var field : List.of("applicationName", "isDefault", "sortOrder")) {
+            assertInstanceOf(GraphQLNonNull.class, createInput.getFieldDefinition(field).getType());
+        }
+        assertFalse(createInput.getFieldDefinition("description").getType() instanceof GraphQLNonNull);
+        assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(create.getType())).getFieldDefinition("id"));
+
+        var edit = mutation.getFieldDefinition("editApplication");
+        var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
+
+        assertInstanceOf(GraphQLNonNull.class, editInput.getFieldDefinition("originalApplicationName").getType());
+        for(var field : List.of("applicationName", "isDefault", "sortOrder", "description")) {
+            assertFalse(editInput.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
+        }
+        assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(edit.getType())).getFieldDefinition("id"));
+
+        var delete = mutation.getFieldDefinition("deleteApplication");
+        var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
+
+        assertInstanceOf(GraphQLNonNull.class, deleteInput.getFieldDefinition("applicationName").getType());
+        assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(delete.getType())).getFieldDefinition("commandResult"));
+    }
 
     @Test
     public void queriesExposeApplicationAndCountedConnection() {

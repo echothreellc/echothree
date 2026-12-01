@@ -19,11 +19,14 @@ package com.echothree.model.control.core.server.logic;
 import com.echothree.control.user.core.common.spec.ApplicationUniversalSpec;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.control.core.common.exception.DuplicateApplicationNameException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.UnknownApplicationNameException;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.data.core.server.entity.Application;
+import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.util.common.message.ExecutionErrors;
+import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
 import com.echothree.util.server.persistence.EntityPermission;
@@ -42,6 +45,23 @@ public class ApplicationLogic
 
     protected ApplicationLogic() {
         super();
+    }
+
+    public Application createApplication(final ExecutionErrorAccumulator eea, final String applicationName,
+            final Boolean isDefault, final Integer sortOrder, final Language language, final String description, final BasePK createdBy) {
+        var application = applicationControl.getApplicationByName(applicationName);
+
+        if(application == null) {
+            application = applicationControl.createApplication(applicationName, isDefault, sortOrder, createdBy);
+
+            if(description != null) {
+                applicationControl.createApplicationDescription(application, language, description, createdBy);
+            }
+        } else {
+            handleExecutionError(DuplicateApplicationNameException.class, eea, ExecutionErrors.DuplicateApplicationName.name(), applicationName);
+        }
+
+        return application;
     }
     
     public Application getApplicationByName(final ExecutionErrorAccumulator eea, final String applicationName,

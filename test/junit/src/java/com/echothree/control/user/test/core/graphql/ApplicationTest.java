@@ -18,6 +18,7 @@ package com.echothree.control.user.test.core.graphql;
 
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
 import java.util.ArrayList;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,6 +38,99 @@ public class ApplicationTest
                 """);
 
         assertThat(getBoolean(loginBody, "data.employeeLogin.commandResult.hasErrors")).isFalse();
+    }
+
+    @Test
+    public void applicationMutationsPreserveOmittedFieldsAndAllowClearingDescription()
+            throws Exception {
+        login();
+
+        var applicationName = "TEST_APP_" + UUID.randomUUID().toString().substring(0, 8);
+        var editedApplicationName = applicationName + "_EDITED";
+        var createMutation = """
+                mutation {
+                    createApplication(input: { applicationName: "%s", isDefault: "false", sortOrder: "20", description: "Initial description" }) {
+                        id
+                        commandResult { hasErrors hasExecutionErrors }
+                    }
+                }
+                """.formatted(applicationName);
+        var created = executeUsingPost(createMutation);
+        assertThat(getBoolean(created, "data.createApplication.commandResult.hasErrors")).isFalse();
+
+        var currentApplicationName = applicationName;
+        var applicationId = getString(created, "data.createApplication.id");
+
+        try {
+            var duplicate = executeUsingPost(createMutation);
+            assertThat(getBoolean(duplicate, "data.createApplication.commandResult.hasExecutionErrors")).isTrue();
+
+            var rejected = executeUsingPost("""
+                    mutation {
+                        editApplication(input: { originalApplicationName: "%s", sortOrder: null }) {
+                            commandResult { hasValidationErrors }
+                        }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(rejected, "data.editApplication.commandResult.hasValidationErrors")).isTrue();
+
+            var edited = executeUsingPost("""
+                    mutation {
+                        editApplication(input: { originalApplicationName: "%s", applicationName: "%s" }) {
+                            id
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(applicationName, editedApplicationName));
+            assertThat(getBoolean(edited, "data.editApplication.commandResult.hasErrors")).isFalse();
+            currentApplicationName = editedApplicationName;
+            assertThat(applicationId).isNotBlank();
+            assertThat(getString(edited, "data.editApplication.id")).isEqualTo(applicationId);
+
+            var read = executeUsingPost("""
+                    query {
+                        application(id: "%s") { applicationName isDefault sortOrder description }
+                    }
+                    """.formatted(applicationId));
+            assertThat(getString(read, "data.application.applicationName")).isEqualTo(editedApplicationName);
+            assertThat(getBoolean(read, "data.application.isDefault")).isFalse();
+            assertThat(getInteger(read, "data.application.sortOrder")).isEqualTo(20);
+            assertThat(getString(read, "data.application.description")).isEqualTo("Initial description");
+
+            var cleared = executeUsingPost("""
+                    mutation {
+                        editApplication(input: { originalApplicationName: "%s", description: null }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(editedApplicationName));
+            assertThat(getBoolean(cleared, "data.editApplication.commandResult.hasErrors")).isFalse();
+
+            var description = executeUsingPost("""
+                    query {
+                        applicationDescription(applicationName: "%s", languageIsoName: "en") { description }
+                    }
+                    """.formatted(editedApplicationName));
+            assertThat(description).doesNotContainKey("errors");
+            assertThat(getMap(description, "data.applicationDescription")).isNull();
+        } finally {
+            var deleted = executeUsingPost("""
+                    mutation {
+                        deleteApplication(input: { applicationName: "%s" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(currentApplicationName));
+            assertThat(getBoolean(deleted, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
+
+        var deletedApplication = executeUsingPost("""
+                query {
+                    application(applicationName: "%s") { applicationName }
+                }
+                """.formatted(editedApplicationName));
+        assertThat(deletedApplication).doesNotContainKey("errors");
+        assertThat(getMap(deletedApplication, "data.application")).isNull();
     }
 
     @Test
