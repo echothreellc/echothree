@@ -21,12 +21,21 @@ import com.echothree.model.control.core.server.graphql.ApplicationEditorObject;
 import com.echothree.model.control.core.server.graphql.ApplicationEditorUseObject;
 import com.echothree.model.control.core.server.graphql.CoreSecurityUtils;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
+import com.echothree.model.control.graphql.server.util.BaseGraphQl;
+import com.echothree.model.control.party.server.logic.PartyApplicationEditorUseLogic;
+import com.echothree.model.control.party.server.logic.PartyApplicationEditorUseLogic.EffectiveSettings;
 import com.echothree.model.data.party.server.entity.PartyApplicationEditorUse;
 import com.echothree.model.data.party.server.entity.PartyApplicationEditorUseDetail;
+import com.echothree.util.common.message.ExecutionErrors;
+import graphql.GraphqlErrorBuilder;
+import graphql.annotations.annotationTypes.GraphQLDataFetcher;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
+import graphql.execution.DataFetcherResult;
+import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
+import javax.enterprise.inject.spi.CDI;
 
 @GraphQLDescription("party application editor use object")
 @GraphQLName("PartyApplicationEditorUse")
@@ -51,6 +60,26 @@ public class PartyApplicationEditorUseObject
         return partyApplicationEditorUseDetail;
     }
 
+    private EffectiveSettings effectiveSettings;
+
+    private EffectiveSettings getEffectiveSettings(final DataFetchingEnvironment env) {
+        var userSession = BaseGraphQl.getUserSession(env);
+        var preference = getPartyApplicationEditorUseDetail();
+        EffectiveSettings settings = null;
+
+        if(userSession != null && preference.getPartyPK().equals(userSession.getPartyPK())) {
+            if(effectiveSettings == null) {
+                var logic = CDI.current().select(PartyApplicationEditorUseLogic.class).get();
+
+                effectiveSettings = logic.getEffectiveSettings(preference);
+            }
+
+            settings = effectiveSettings;
+        }
+
+        return settings;
+    }
+
     @GraphQLField
     @GraphQLDescription("party")
     public PartyObject getParty(final DataFetchingEnvironment env) {
@@ -68,8 +97,10 @@ public class PartyApplicationEditorUseObject
 
     @GraphQLField
     @GraphQLDescription("preferred application editor")
+    @GraphQLDataFetcher(ApplicationEditorFetcher.class)
     public ApplicationEditorObject getApplicationEditor(final DataFetchingEnvironment env) {
-        var applicationEditor = getPartyApplicationEditorUseDetail().getApplicationEditor();
+        var settings = getEffectiveSettings(env);
+        var applicationEditor = settings == null ? getPartyApplicationEditorUseDetail().getApplicationEditor() : settings.applicationEditor();
 
         return applicationEditor != null && CoreSecurityUtils.getHasApplicationEditorAccess(env)
                 ? new ApplicationEditorObject(applicationEditor) : null;
@@ -77,14 +108,41 @@ public class PartyApplicationEditorUseObject
 
     @GraphQLField
     @GraphQLDescription("preferred height")
-    public Integer getPreferredHeight() {
-        return getPartyApplicationEditorUseDetail().getPreferredHeight();
+    public Integer getPreferredHeight(final DataFetchingEnvironment env) {
+        var settings = getEffectiveSettings(env);
+
+        return settings == null ? getPartyApplicationEditorUseDetail().getPreferredHeight() : settings.preferredHeight();
     }
 
     @GraphQLField
     @GraphQLDescription("preferred width")
-    public Integer getPreferredWidth() {
-        return getPartyApplicationEditorUseDetail().getPreferredWidth();
+    public Integer getPreferredWidth(final DataFetchingEnvironment env) {
+        var settings = getEffectiveSettings(env);
+
+        return settings == null ? getPartyApplicationEditorUseDetail().getPreferredWidth() : settings.preferredWidth();
+    }
+
+    public static class ApplicationEditorFetcher
+            implements DataFetcher<DataFetcherResult<ApplicationEditorObject>> {
+
+        @Override
+        public DataFetcherResult<ApplicationEditorObject> get(DataFetchingEnvironment env) {
+            PartyApplicationEditorUseObject preference = env.getSource();
+            var result = DataFetcherResult.<ApplicationEditorObject>newResult();
+
+            if(CoreSecurityUtils.getHasApplicationEditorAccess(env)) {
+                var settings = preference.getEffectiveSettings(env);
+
+                if(settings != null && settings.applicationEditor() == null) {
+                    result.error(GraphqlErrorBuilder.newError(env).message(ExecutionErrors.UnknownDefaultApplicationEditor.name()).build());
+                } else {
+                    result.data(preference.getApplicationEditor(env));
+                }
+            }
+
+            return result.build();
+        }
+
     }
 
 }

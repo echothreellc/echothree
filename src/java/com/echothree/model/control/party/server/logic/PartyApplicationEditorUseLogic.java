@@ -21,14 +21,17 @@ import com.echothree.control.user.party.common.spec.PartyApplicationEditorUseUni
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
+import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.logic.ApplicationEditorUseLogic;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.core.server.logic.EntityInstanceLogic;
 import com.echothree.model.control.party.common.exception.UnknownPartyApplicationEditorUseException;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
+import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.model.data.party.server.entity.PartyApplicationEditorUse;
+import com.echothree.model.data.party.server.entity.PartyApplicationEditorUseDetail;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
@@ -39,6 +42,11 @@ import javax.inject.Inject;
 @ApplicationScoped
 public class PartyApplicationEditorUseLogic
         extends BaseLogic {
+
+    public record EffectiveSettings(ApplicationEditor applicationEditor, Integer preferredHeight, Integer preferredWidth) { }
+
+    @Inject
+    protected ApplicationControl applicationControl;
 
     @Inject
     protected PartyApplicationEditorUseControl partyApplicationEditorUseControl;
@@ -113,6 +121,43 @@ public class PartyApplicationEditorUseLogic
     public PartyApplicationEditorUse getPartyApplicationEditorUseByUniversalSpec(final ExecutionErrorAccumulator eea,
             final PartyApplicationEditorUseUniversalSpec universalSpec) {
         return getPartyApplicationEditorUseByUniversalSpec(eea, universalSpec, EntityPermission.READ_ONLY);
+    }
+
+    public EffectiveSettings getEffectiveSettings(final PartyApplicationEditorUseDetail preference) {
+        var applicationEditorUseDetail = preference.getApplicationEditorUse().getLastDetail();
+        var applicationEditor = preference.getApplicationEditor();
+        var preferredHeight = preference.getPreferredHeight();
+        var preferredWidth = preference.getPreferredWidth();
+
+        if(applicationEditor == null) {
+            applicationEditor = applicationEditorUseDetail.getDefaultApplicationEditor();
+
+            if(applicationEditor == null) {
+                applicationEditor = applicationControl.getDefaultApplicationEditor(applicationEditorUseDetail.getApplication());
+            }
+        }
+
+        if(preferredHeight == null) {
+            preferredHeight = applicationEditorUseDetail.getDefaultHeight();
+        }
+
+        if(preferredWidth == null) {
+            preferredWidth = applicationEditorUseDetail.getDefaultWidth();
+        }
+
+        if(applicationEditor != null && (preferredHeight == null || preferredWidth == null)) {
+            var editorDetail = applicationEditor.getLastDetail().getEditor().getLastDetail();
+
+            if(preferredHeight == null) {
+                preferredHeight = editorDetail.getDefaultHeight();
+            }
+
+            if(preferredWidth == null) {
+                preferredWidth = editorDetail.getDefaultWidth();
+            }
+        }
+
+        return new EffectiveSettings(applicationEditor, preferredHeight, preferredWidth);
     }
 
 }

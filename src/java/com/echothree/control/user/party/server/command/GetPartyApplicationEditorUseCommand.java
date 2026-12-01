@@ -141,54 +141,18 @@ public class GetPartyApplicationEditorUseCommand
             var userVisit = getUserVisit();
             var partyApplicationEditorUseTransfer = partyApplicationEditorUseControl.getPartyApplicationEditorUseTransfer(userVisit, partyApplicationEditorUse);
 
-            // Fill in a few defaults in the TO if the Party is requesting this for themselves.
             if(isSelfService()) {
-                var applicationEditorUse = partyApplicationEditorUse.getLastDetail().getApplicationEditorUse();
-                var applicationEditorUseDetail = applicationEditorUse.getLastDetail();
-                var application = applicationEditorUseDetail.getApplication();
-                var preferredHeight = partyApplicationEditorUseTransfer.getPreferredHeight();
-                var preferredWidth = partyApplicationEditorUseTransfer.getPreferredWidth();
+                var settings = partyApplicationEditorUseLogic.getEffectiveSettings(partyApplicationEditorUse.getLastDetail());
+                var applicationEditor = settings.applicationEditor();
 
-                if(partyApplicationEditorUseTransfer.getApplicationEditor() == null) {
-                    var applicationEditor = applicationEditorUseDetail.getDefaultApplicationEditor();
-
-                    if(applicationEditor == null) {
-                        applicationEditor = applicationControl.getDefaultApplicationEditor(application);
-
-                        if(applicationEditor == null) {
-                            addExecutionError(ExecutionErrors.UnknownDefaultApplicationEditor.name(), form.getApplicationName());
-                        }
-                    }
-
-                    if(!hasExecutionErrors()) {
-                        partyApplicationEditorUseTransfer.setApplicationEditor(applicationControl.getApplicationEditorTransfer(userVisit, applicationEditor));
-                    }
+                if(applicationEditor == null) {
+                    addExecutionError(ExecutionErrors.UnknownDefaultApplicationEditor.name(), form.getApplicationName());
+                } else if(partyApplicationEditorUseTransfer.getApplicationEditor() == null) {
+                    partyApplicationEditorUseTransfer.setApplicationEditor(applicationControl.getApplicationEditorTransfer(userVisit, applicationEditor));
                 }
 
-                if(preferredHeight == null || preferredWidth == null) {
-                    if(preferredHeight == null) {
-                        preferredHeight = applicationEditorUseDetail.getDefaultHeight();
-                    }
-
-                    if(preferredWidth == null) {
-                        preferredWidth = applicationEditorUseDetail.getDefaultWidth();
-                    }
-
-                    if(preferredHeight == null || preferredWidth == null) {
-                        var editor = partyApplicationEditorUseTransfer.getApplicationEditor().getEditor();
-
-                        if(preferredHeight == null) {
-                            preferredHeight = editor.getDefaultHeight();
-                        }
-
-                        if(preferredWidth == null) {
-                            preferredWidth = editor.getDefaultWidth();
-                        }
-                    }
-
-                    partyApplicationEditorUseTransfer.setPreferredHeight(preferredHeight);
-                    partyApplicationEditorUseTransfer.setPreferredWidth(preferredWidth);
-                }
+                partyApplicationEditorUseTransfer.setPreferredHeight(settings.preferredHeight());
+                partyApplicationEditorUseTransfer.setPreferredWidth(settings.preferredWidth());
             }
 
             result.setPartyApplicationEditorUse(partyApplicationEditorUseTransfer);

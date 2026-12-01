@@ -17,9 +17,12 @@
 package com.echothree.control.user.test.core.graphql;
 
 import com.echothree.control.user.authentication.common.AuthenticationUtil;
+import com.echothree.control.user.authentication.common.form.AuthenticationFormFactory;
+import com.echothree.control.user.authentication.common.result.GetUserVisitResult;
 import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.party.common.PartyUtil;
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
+import com.echothree.util.common.message.ExecutionErrors;
 import java.util.ArrayList;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -1219,7 +1222,7 @@ public class ApplicationTest
                             id preferredHeight preferredWidth
                             party { partyName }
                             applicationEditorUse { applicationEditorUseName }
-                            applicationEditor { editor { editorName } }
+                            applicationEditor { editor { editorName defaultWidth } }
                         }
                         byParty: partyApplicationEditorUses(partyName: "%1$s", first: 1) {
                             totalCount edges { cursor }
@@ -1246,7 +1249,8 @@ public class ApplicationTest
             var id = getString(named, "data.exact.id");
             assertThat(id).isNotBlank();
             assertThat(getInteger(named, "data.exact.preferredHeight")).isEqualTo(240);
-            assertThat(getMap(named, "data.exact")).containsEntry("preferredWidth", null);
+            assertThat(getInteger(named, "data.exact.preferredWidth"))
+                    .isEqualTo(getInteger(named, "data.exact.applicationEditor.editor.defaultWidth"));
             assertThat(getString(named, "data.exact.party.partyName")).isEqualTo(partyName);
             assertThat(getString(named, "data.exact.applicationEditorUse.applicationEditorUseName")).isEqualTo("FIRST_USE");
             assertThat(getString(named, "data.exact.applicationEditor.editor.editorName")).isEqualTo("TINYMCE");
@@ -1268,7 +1272,7 @@ public class ApplicationTest
 
             var read = executeUsingPost("""
                     query {
-                        byId: partyApplicationEditorUse(id: "%1$s") { id preferredHeight }
+                        byId: partyApplicationEditorUse(id: "%1$s") { id preferredHeight preferredWidth }
                         mixed: partyApplicationEditorUse(id: "%1$s", partyName: "%2$s") { id }
                         wrongType: partyApplicationEditorUse(id: "%3$s") { id }
                         missingParty: partyApplicationEditorUse(applicationName: "%4$s", applicationEditorUseName: "FIRST_USE") { id }
@@ -1281,6 +1285,7 @@ public class ApplicationTest
             assertThat(read).doesNotContainKey("errors");
             assertThat(getString(read, "data.byId.id")).isEqualTo(id);
             assertThat(getInteger(read, "data.byId.preferredHeight")).isEqualTo(240);
+            assertThat(getInteger(read, "data.byId.preferredWidth")).isEqualTo(getInteger(named, "data.exact.preferredWidth"));
             assertThat(getMap(read, "data.mixed")).isNull();
             assertThat(getMap(read, "data.wrongType")).isNull();
             assertThat(getMap(read, "data.missingParty")).isNull();
@@ -1290,6 +1295,176 @@ public class ApplicationTest
             assertThat(remaining).hasSize(1);
             assertThat(getString(remaining.getFirst(), "node.applicationEditorUse.applicationEditorUseName")).isEqualTo("SECOND_USE");
         } finally {
+            var deleted = executeUsingPost("""
+                    mutation {
+                        deleteApplication(input: { applicationName: "%s" }) { commandResult { hasErrors } }
+                    }
+                    """.formatted(applicationName));
+            assertThat(getBoolean(deleted, "data.deleteApplication.commandResult.hasErrors")).isFalse();
+        }
+    }
+
+    @Test
+    public void partyApplicationEditorUseFillsDefaultsOnlyForItsOwner()
+            throws Exception {
+        login();
+
+        var parties = executeUsingPost("""
+                query {
+                    employee { partyName }
+                    company(companyName: "TEST_COMPANY") { partyName }
+                }
+                """);
+        var partyName = getString(parties, "data.employee.partyName");
+        var companyPartyName = getString(parties, "data.company.partyName");
+        assertThat(companyPartyName).isNotBlank().isNotEqualTo(partyName);
+
+        var applicationName = "TEST_APP_" + UUID.randomUUID().toString().substring(0, 8);
+        var created = executeUsingPost("""
+                mutation {
+                    application: createApplication(input: { applicationName: "%1$s", isDefault: "false", sortOrder: "20" }) {
+                        commandResult { hasErrors }
+                    }
+                    defaultEditor: createApplicationEditor(input: { applicationName: "%1$s", editorName: "TINYMCE", isDefault: "true", sortOrder: "10" }) {
+                        commandResult { hasErrors }
+                    }
+                    useEditor: createApplicationEditor(input: { applicationName: "%1$s", editorName: "TEXT_AREA", isDefault: "false", sortOrder: "20" }) {
+                        commandResult { hasErrors }
+                    }
+                    editorUse: createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE",
+                            defaultEditorName: "TEXT_AREA", defaultHeight: "25", isDefault: "false", sortOrder: "20" }) {
+                        commandResult { hasErrors }
+                    }
+                }
+                """.formatted(applicationName));
+        assertThat(getBoolean(created, "data.application.commandResult.hasErrors")).isFalse();
+
+        try {
+            assertThat(getBoolean(created, "data.defaultEditor.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(created, "data.useEditor.commandResult.hasErrors")).isFalse();
+            assertThat(getBoolean(created, "data.editorUse.commandResult.hasErrors")).isFalse();
+
+            var read = """
+                    query {
+                        applicationEditorUse(applicationName: "%s", applicationEditorUseName: "TEST_USE") {
+                            defaultHeight defaultWidth
+                            partyApplicationEditorUses {
+                                totalCount
+                                edges { node { party { partyName } preferredHeight preferredWidth applicationEditor { editor { editorName defaultWidth } } } }
+                            }
+                        }
+                    }
+                    """.formatted(applicationName);
+            var absent = executeUsingGet(read);
+            assertThat(absent).doesNotContainKey("errors");
+            assertThat(getLong(absent, "data.applicationEditorUse.partyApplicationEditorUses.totalCount")).isZero();
+
+            var authenticationService = AuthenticationUtil.getHome();
+            var partyService = PartyUtil.getHome();
+            var loaderVisit = authenticationService.getDataLoaderUserVisit();
+
+            try {
+                var createForm = partyService.getCreatePartyApplicationEditorUseForm();
+                createForm.setPartyName(companyPartyName);
+                createForm.setApplicationName(applicationName);
+                createForm.setApplicationEditorUseName("TEST_USE");
+                assertThat(partyService.createPartyApplicationEditorUse(loaderVisit, createForm).hasErrors()).isFalse();
+            } finally {
+                authenticationService.invalidateUserVisit(loaderVisit);
+            }
+
+            var visit = authenticationService.getUserVisit(AuthenticationFormFactory.getGetUserVisitForm());
+            assertThat(visit.hasErrors()).isFalse();
+            var employeeVisit = visit.getResult(GetUserVisitResult.class).getUserVisitPK();
+
+            try {
+                var loginForm = AuthenticationFormFactory.getEmployeeLoginForm();
+                loginForm.setUsername("test e");
+                loginForm.setPassword("password");
+                loginForm.setCompanyName("TEST_COMPANY");
+                assertThat(authenticationService.employeeLogin(employeeVisit, loginForm).hasErrors()).isFalse();
+
+                var getForm = partyService.getGetPartyApplicationEditorUseForm();
+                getForm.setApplicationName(applicationName);
+                getForm.setApplicationEditorUseName("TEST_USE");
+                var serviceResult = partyService.getPartyApplicationEditorUse(employeeVisit, getForm);
+                assertThat(serviceResult.hasErrors()).isFalse();
+                var preference = serviceResult.getExecutionResult().getResult().getPartyApplicationEditorUse();
+                assertThat(preference.getApplicationEditor().getEditor().getEditorName()).isEqualTo("TEXT_AREA");
+                assertThat(preference.getPreferredHeight()).isEqualTo(25);
+
+                var inherited = executeUsingGet(read);
+                assertThat(inherited).doesNotContainKey("errors");
+                assertThat(getInteger(inherited, "data.applicationEditorUse.defaultHeight")).isEqualTo(25);
+                assertThat(getMap(inherited, "data.applicationEditorUse")).containsEntry("defaultWidth", null);
+                var edges = getList(inherited, "data.applicationEditorUse.partyApplicationEditorUses.edges");
+                assertThat(edges).hasSize(2);
+                for(var edge : edges) {
+                    if(partyName.equals(getString(edge, "node.party.partyName"))) {
+                        assertThat(getString(edge, "node.applicationEditor.editor.editorName")).isEqualTo("TEXT_AREA");
+                        assertThat(getInteger(edge, "node.preferredHeight")).isEqualTo(25);
+                        assertThat(getInteger(edge, "node.preferredWidth")).isEqualTo(getInteger(edge, "node.applicationEditor.editor.defaultWidth"));
+                    } else {
+                        assertThat(getString(edge, "node.party.partyName")).isEqualTo(companyPartyName);
+                        assertThat(getMap(edge, "node")).containsEntry("applicationEditor", null)
+                                .containsEntry("preferredHeight", null).containsEntry("preferredWidth", null);
+                    }
+                }
+
+                getForm.setPartyName(partyName);
+                var stored = partyService.getPartyApplicationEditorUse(employeeVisit, getForm);
+                assertThat(stored.hasErrors()).isFalse();
+                var storedPreference = stored.getExecutionResult().getResult().getPartyApplicationEditorUse();
+                assertThat(storedPreference.getApplicationEditor()).isNull();
+                assertThat(storedPreference.getPreferredHeight()).isNull();
+                assertThat(storedPreference.getPreferredWidth()).isNull();
+
+                var deleteEditor = """
+                        mutation {
+                            deleteApplicationEditor(input: { applicationName: "%s", editorName: "%s" }) { commandResult { hasErrors } }
+                        }
+                        """;
+                var clearedUseEditor = executeUsingPost("""
+                        mutation {
+                            editApplicationEditorUse(input: { applicationName: "%s", originalApplicationEditorUseName: "TEST_USE", defaultEditorName: null }) {
+                                commandResult { hasErrors }
+                            }
+                        }
+                        """.formatted(applicationName));
+                assertThat(getBoolean(clearedUseEditor, "data.editApplicationEditorUse.commandResult.hasErrors")).isFalse();
+                var deletedUseEditor = executeUsingPost(deleteEditor.formatted(applicationName, "TEXT_AREA"));
+                assertThat(getBoolean(deletedUseEditor, "data.deleteApplicationEditor.commandResult.hasErrors")).isFalse();
+                var ownerRead = """
+                        query {
+                            partyApplicationEditorUse(partyName: "%s", applicationName: "%s", applicationEditorUseName: "TEST_USE") {
+                                preferredHeight preferredWidth applicationEditor { editor { editorName } }
+                            }
+                        }
+                        """.formatted(partyName, applicationName);
+                var applicationDefault = executeUsingGet(ownerRead);
+                assertThat(applicationDefault).doesNotContainKey("errors");
+                assertThat(getString(applicationDefault, "data.partyApplicationEditorUse.applicationEditor.editor.editorName")).isEqualTo("TINYMCE");
+
+                var deletedAppEditor = executeUsingPost(deleteEditor.formatted(applicationName, "TINYMCE"));
+                assertThat(getBoolean(deletedAppEditor, "data.deleteApplicationEditor.commandResult.hasErrors")).isFalse();
+
+                var missingEditor = executeUsingGet(ownerRead);
+                assertThat(getMap(missingEditor, "data.partyApplicationEditorUse")).containsEntry("applicationEditor", null)
+                        .containsEntry("preferredWidth", null);
+                assertThat(getString(getList(missingEditor, "errors").getFirst(), "message")).isEqualTo(ExecutionErrors.UnknownDefaultApplicationEditor.name());
+
+                getForm.setPartyName(null);
+                var serviceError = partyService.getPartyApplicationEditorUse(employeeVisit, getForm);
+                assertThat(serviceError.containsExecutionError(ExecutionErrors.UnknownDefaultApplicationEditor.name())).isTrue();
+            } finally {
+                authenticationService.invalidateUserVisit(employeeVisit);
+            }
+        } finally {
+            executeUsingPost("""
+                    mutation {
+                        deleteApplicationEditorUse(input: { applicationName: "%s", applicationEditorUseName: "TEST_USE" }) { commandResult { hasErrors } }
+                    }
+                    """.formatted(applicationName));
             var deleted = executeUsingPost("""
                     mutation {
                         deleteApplication(input: { applicationName: "%s" }) { commandResult { hasErrors } }
