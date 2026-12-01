@@ -193,6 +193,15 @@
         </application>
         <application applicationName="ontology-explorer" isDefault="false" sortOrder="2">
             <applicationDescription languageIsoName="en" description="Ontology Explorer" />
+            <applicationView applicationViewName="EXPLORE" requiresContext="false">
+                <applicationViewDescription languageIsoName="en" description="Explore" />
+            </applicationView>
+            <applicationView applicationViewName="VENDOR_OVERVIEW" requiresContext="true">
+                <applicationViewDescription languageIsoName="en" description="Vendor Overview" />
+            </applicationView>
+            <applicationView applicationViewName="NEIGHBORHOOD" requiresContext="true">
+                <applicationViewDescription languageIsoName="en" description="Neighborhood" />
+            </applicationView>
         </application>
     </applications>
 </initialData>

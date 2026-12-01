@@ -23,9 +23,13 @@ import com.echothree.control.user.core.server.command.GetApplicationDescriptionC
 import com.echothree.control.user.core.server.command.GetApplicationDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorUseCommand;
+import com.echothree.control.user.core.server.command.GetApplicationViewCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorUseDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetApplicationViewDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorUseDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetApplicationViewDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorUsesCommand;
+import com.echothree.control.user.core.server.command.GetApplicationViewsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorsCommand;
 import com.echothree.control.user.core.server.command.GetEditorCommand;
 import com.echothree.control.user.core.server.command.GetEditorDescriptionCommand;
@@ -104,8 +108,24 @@ public interface CoreSecurityUtils {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationEditorUseDescriptionsCommand.class);
     }
 
+    static boolean getHasApplicationViewAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationViewCommand.class);
+    }
+
+    static boolean getHasApplicationViewDescriptionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationViewDescriptionCommand.class);
+    }
+
+    static boolean getHasApplicationViewDescriptionsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationViewDescriptionsCommand.class);
+    }
+
     static boolean getHasApplicationEditorUsesAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationEditorUsesCommand.class);
+    }
+
+    static boolean getHasApplicationViewsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetApplicationViewsCommand.class);
     }
 
     static boolean getHasApplicationEditorsAccess(final DataFetchingEnvironment env) {

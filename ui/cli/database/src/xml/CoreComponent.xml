@@ -3070,6 +3070,77 @@
                         </index>
                     </indexes>
                 </table>
+                <table namePlural="ApplicationViews" nameSingular="ApplicationView" columnPrefix="applvw">
+                    <columns>
+                        <column name="ApplicationViewId" type="EID" nullAllowed="false" />
+                        <column name="ActiveDetailId" type="ForeignKey" nullAllowed="true" onParentDelete="delete" destinationTable="ApplicationViewDetails" destinationColumn="ApplicationViewDetailId"/>
+                        <column name="LastDetailId" type="ForeignKey" nullAllowed="true" onParentDelete="delete" destinationTable="ApplicationViewDetails" destinationColumn="ApplicationViewDetailId"/>
+                    </columns>
+                    <indexes>
+                        <index type="PrimaryKey">
+                            <indexColumn name="ApplicationViewId" />
+                        </index>
+                        <index type="Unique">
+                            <indexColumn name="ActiveDetailId"/>
+                        </index>
+                        <index type="Unique">
+                            <indexColumn name="LastDetailId"/>
+                        </index>
+                    </indexes>
+                </table>
+                <table namePlural="ApplicationViewDetails" nameSingular="ApplicationViewDetail" columnPrefix="applvwdt">
+                    <columns>
+                        <column name="ApplicationViewDetailId" type="EID" nullAllowed="false" />
+                        <column name="ApplicationViewId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="ApplicationViews" destinationColumn="ApplicationViewId" />
+                        <column name="ApplicationId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="Applications" destinationColumn="ApplicationId" />
+                        <column name="ApplicationViewName" type="Name" nullAllowed="false" />
+                        <column name="RequiresContext" type="Boolean" nullAllowed="false" />
+                        <column name="FromTime" type="Time" nullAllowed="false" />
+                        <column name="ThruTime" type="Time" nullAllowed="false" />
+                    </columns>
+                    <indexes>
+                        <index type="PrimaryKey">
+                            <indexColumn name="ApplicationViewDetailId" />
+                        </index>
+                        <index type="Unique" name="Index1">
+                            <indexColumn name="ApplicationViewId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Unique" name="Index2">
+                            <indexColumn name="ApplicationId" />
+                            <indexColumn name="ApplicationViewName" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                    </indexes>
+                </table>
+                <table namePlural="ApplicationViewDescriptions" nameSingular="ApplicationViewDescription" columnPrefix="applvwd">
+                    <columns>
+                        <column name="ApplicationViewDescriptionId" type="EID" nullAllowed="false" />
+                        <column name="ApplicationViewId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="ApplicationViews" destinationColumn="ApplicationViewId" />
+                        <column name="LanguageId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="Languages" destinationColumn="LanguageId" />
+                        <column name="Description" type="Description" nullAllowed="false" />
+                        <column name="FromTime" type="Time" nullAllowed="false" />
+                        <column name="ThruTime" type="Time" nullAllowed="false" />
+                    </columns>
+                    <indexes>
+                        <index type="PrimaryKey">
+                            <indexColumn name="ApplicationViewDescriptionId" />
+                        </index>
+                        <index type="Unique" name="Index1">
+                            <indexColumn name="ApplicationViewId" />
+                            <indexColumn name="LanguageId" />
+                            <indexColumn name="ThruTime"/>
+                        </index>
+                        <index type="Multiple" name="Index2">
+                            <indexColumn name="ApplicationViewId" />
+                            <indexColumn name="ThruTime"/>
+                        </index>
+                        <index type="Multiple" name="Index3">
+                            <indexColumn name="LanguageId" />
+                            <indexColumn name="ThruTime"/>
+                        </index>
+                    </indexes>
+                </table>
                 <table namePlural="Colors" nameSingular="Color" columnPrefix="clr">
                     <columns>
                         <column name="ColorId" type="EID" nullAllowed="false" />

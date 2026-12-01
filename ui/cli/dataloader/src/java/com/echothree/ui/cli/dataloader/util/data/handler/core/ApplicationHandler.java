@@ -71,6 +71,15 @@ public class ApplicationHandler
             checkCommandResult(commandForm, coreService.createApplicationEditorUse(initialDataParser.getUserVisit(), commandForm));
             
             initialDataParser.pushHandler(new ApplicationEditorUseHandler(initialDataParser, this, applicationName, commandForm.getApplicationEditorUseName()));
+        } else if(localName.equals("applicationView")) {
+            var commandForm = CoreFormFactory.getCreateApplicationViewForm();
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.set(getAttrsMap(attrs));
+
+            checkCommandResult(commandForm, coreService.createApplicationView(initialDataParser.getUserVisit(), commandForm));
+
+            initialDataParser.pushHandler(new ApplicationViewHandler(initialDataParser, this, applicationName, commandForm.getApplicationViewName()));
         }
     }
     

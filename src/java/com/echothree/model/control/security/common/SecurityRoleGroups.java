@@ -24,6 +24,7 @@ public enum SecurityRoleGroups {
     Application,
     ApplicationEditor,
     ApplicationEditorUse,
+    ApplicationView,
     BaseEncryptionKey,
     BaseEncryptionKeyStatus,
     BatchAliasType,
