@@ -5813,6 +5813,113 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createApplicationView(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationViewName") @GraphQLNonNull final String applicationViewName,
+            @GraphQLName("requiresContext") @GraphQLNonNull final String requiresContext) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateApplicationViewForm();
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationViewName(applicationViewName);
+            commandForm.setRequiresContext(requiresContext);
+
+            mutationResultObject.setCommandResult(coreService.createApplicationView(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editApplicationView(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("originalApplicationViewName") final String originalApplicationViewName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("applicationViewName") final String applicationViewName,
+            @GraphQLName("requiresContext") final String requiresContext) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getApplicationViewUniversalSpec();
+
+            spec.setApplicationName(applicationName);
+            spec.setApplicationViewName(originalApplicationViewName);
+            spec.setUuid(id);
+
+            var commandForm = coreService.getEditApplicationViewForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editApplicationView(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getApplicationView().getEntityInstance());
+
+                if(arguments.containsKey("applicationViewName")) {
+                    edit.setApplicationViewName(applicationViewName);
+                }
+                if(arguments.containsKey("requiresContext")) {
+                    edit.setRequiresContext(requiresContext);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = coreService.editApplicationView(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editApplicationView(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteApplicationView(final DataFetchingEnvironment env,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("applicationViewName") final String applicationViewName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteApplicationViewForm();
+
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationViewName(applicationViewName);
+            commandForm.setUuid(id);
+
+            mutationResultObject.setCommandResult(coreService.deleteApplicationView(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createEditor(final DataFetchingEnvironment env,
             @GraphQLName("editorName") @GraphQLNonNull final String editorName,
             @GraphQLName("hasDimensions") @GraphQLNonNull final String hasDimensions,

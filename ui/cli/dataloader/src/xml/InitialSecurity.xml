@@ -8000,6 +8000,27 @@
                 <securityRoleDescription languageIsoName="en" description="Application Editor Use Description" />
             </securityRole>
         </securityRoleGroup>
+        <securityRoleGroup securityRoleGroupName="ApplicationView" parentSecurityRoleGroupName="CoreComponent" isDefault="false" sortOrder="1">
+            <securityRoleGroupDescription languageIsoName="en" description="Application View" />
+            <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Application View Create" />
+            </securityRole>
+            <securityRole securityRoleName="Edit" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Application View Edit" />
+            </securityRole>
+            <securityRole securityRoleName="Delete" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Application View Delete" />
+            </securityRole>
+            <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Application View List" />
+            </securityRole>
+            <securityRole securityRoleName="Review" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Application View Review" />
+            </securityRole>
+            <securityRole securityRoleName="Description" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Application View Description" />
+            </securityRole>
+        </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="PartyApplicationEditorUse" parentSecurityRoleGroupName="PartyComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Party Application Editor Use" />
             <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
@@ -10705,6 +10726,12 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationEditorUse" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationEditorUse" securityRoleName="Choices" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationEditorUse" securityRoleName="Description" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationView" securityRoleName="Create" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationView" securityRoleName="Edit" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationView" securityRoleName="Delete" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationView" securityRoleName="List" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationView" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ApplicationView" securityRoleName="Description" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationEditorUse" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationEditorUse" securityRoleName="Edit" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationEditorUse" securityRoleName="Delete" />

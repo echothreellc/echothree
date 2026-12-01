@@ -2512,6 +2512,12 @@
             <entityType entityTypeName="ApplicationEditorUseDescription" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Application Editor Use Description" />
             </entityType>
+            <entityType entityTypeName="ApplicationView" keepAllHistory="false" isExtensible="true" sortOrder="1">
+                <entityTypeDescription languageIsoName="en" description="Application View" />
+            </entityType>
+            <entityType entityTypeName="ApplicationViewDescription" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeDescription languageIsoName="en" description="Application View Description" />
+            </entityType>
             <entityType entityTypeName="PartyApplicationEditorUse" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Party Application Editor Use" />
             </entityType>

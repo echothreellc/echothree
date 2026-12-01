@@ -2151,6 +2151,64 @@ public class CoreBean
     }
     
     // --------------------------------------------------------------------------------
+    //   Application Views
+    // --------------------------------------------------------------------------------
+
+    @Override
+    public CommandResult<VoidResult> createApplicationView(UserVisitPK userVisitPK, CreateApplicationViewForm form) {
+        return CDI.current().select(CreateApplicationViewCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetApplicationViewResult> getApplicationView(UserVisitPK userVisitPK, GetApplicationViewForm form) {
+        return CDI.current().select(GetApplicationViewCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetApplicationViewsResult> getApplicationViews(UserVisitPK userVisitPK, GetApplicationViewsForm form) {
+        return CDI.current().select(GetApplicationViewsCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<EditApplicationViewResult> editApplicationView(UserVisitPK userVisitPK, EditApplicationViewForm form) {
+        return CDI.current().select(EditApplicationViewCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deleteApplicationView(UserVisitPK userVisitPK, DeleteApplicationViewForm form) {
+        return CDI.current().select(DeleteApplicationViewCommand.class).get().run(userVisitPK, form);
+    }
+
+    // --------------------------------------------------------------------------------
+    //   Application View Descriptions
+    // --------------------------------------------------------------------------------
+
+    @Override
+    public CommandResult<VoidResult> createApplicationViewDescription(UserVisitPK userVisitPK, CreateApplicationViewDescriptionForm form) {
+        return CDI.current().select(CreateApplicationViewDescriptionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetApplicationViewDescriptionResult> getApplicationViewDescription(UserVisitPK userVisitPK, GetApplicationViewDescriptionForm form) {
+        return CDI.current().select(GetApplicationViewDescriptionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetApplicationViewDescriptionsResult> getApplicationViewDescriptions(UserVisitPK userVisitPK, GetApplicationViewDescriptionsForm form) {
+        return CDI.current().select(GetApplicationViewDescriptionsCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<EditApplicationViewDescriptionResult> editApplicationViewDescription(UserVisitPK userVisitPK, EditApplicationViewDescriptionForm form) {
+        return CDI.current().select(EditApplicationViewDescriptionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deleteApplicationViewDescription(UserVisitPK userVisitPK, DeleteApplicationViewDescriptionForm form) {
+        return CDI.current().select(DeleteApplicationViewDescriptionCommand.class).get().run(userVisitPK, form);
+    }
+
+    // --------------------------------------------------------------------------------
     //   Appearances
     // --------------------------------------------------------------------------------
     

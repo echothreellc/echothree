@@ -23,23 +23,30 @@ import com.echothree.model.control.core.common.choice.ApplicationEditorUseChoice
 import com.echothree.model.control.core.common.transfer.ApplicationDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationEditorTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationEditorUseDescriptionTransfer;
+import com.echothree.model.control.core.common.transfer.ApplicationViewDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationEditorUseTransfer;
+import com.echothree.model.control.core.common.transfer.ApplicationViewTransfer;
 import com.echothree.model.control.core.common.transfer.ApplicationTransfer;
 import com.echothree.model.control.core.server.transfer.ApplicationDescriptionTransferCache;
 import com.echothree.model.control.core.server.transfer.ApplicationEditorTransferCache;
 import com.echothree.model.control.core.server.transfer.ApplicationEditorUseDescriptionTransferCache;
+import com.echothree.model.control.core.server.transfer.ApplicationViewDescriptionTransferCache;
 import com.echothree.model.control.core.server.transfer.ApplicationEditorUseTransferCache;
+import com.echothree.model.control.core.server.transfer.ApplicationViewTransferCache;
 import com.echothree.model.control.core.server.transfer.ApplicationTransferCache;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
 import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
 import com.echothree.model.data.core.common.pk.ApplicationEditorPK;
 import com.echothree.model.data.core.common.pk.ApplicationEditorUsePK;
+import com.echothree.model.data.core.common.pk.ApplicationViewPK;
 import com.echothree.model.data.core.common.pk.ApplicationPK;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationDescription;
 import com.echothree.model.data.core.server.entity.ApplicationEditor;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUse;
+import com.echothree.model.data.core.server.entity.ApplicationView;
 import com.echothree.model.data.core.server.entity.ApplicationEditorUseDescription;
+import com.echothree.model.data.core.server.entity.ApplicationViewDescription;
 import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.model.data.core.server.entity.EntityInstance;
 import com.echothree.model.data.core.server.factory.ApplicationDescriptionFactory;
@@ -47,13 +54,17 @@ import com.echothree.model.data.core.server.factory.ApplicationDetailFactory;
 import com.echothree.model.data.core.server.factory.ApplicationEditorDetailFactory;
 import com.echothree.model.data.core.server.factory.ApplicationEditorFactory;
 import com.echothree.model.data.core.server.factory.ApplicationEditorUseDescriptionFactory;
+import com.echothree.model.data.core.server.factory.ApplicationViewDescriptionFactory;
 import com.echothree.model.data.core.server.factory.ApplicationEditorUseDetailFactory;
+import com.echothree.model.data.core.server.factory.ApplicationViewDetailFactory;
 import com.echothree.model.data.core.server.factory.ApplicationEditorUseFactory;
+import com.echothree.model.data.core.server.factory.ApplicationViewFactory;
 import com.echothree.model.data.core.server.factory.ApplicationFactory;
 import com.echothree.model.data.core.server.value.ApplicationDescriptionValue;
 import com.echothree.model.data.core.server.value.ApplicationDetailValue;
 import com.echothree.model.data.core.server.value.ApplicationEditorDetailValue;
 import com.echothree.model.data.core.server.value.ApplicationEditorUseDescriptionValue;
+import com.echothree.model.data.core.server.value.ApplicationViewDescriptionValue;
 import com.echothree.model.data.core.server.value.ApplicationEditorUseDetailValue;
 import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.model.data.user.server.entity.UserVisit;
@@ -65,17 +76,23 @@ import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICAT
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_DETAILS_APPLICATION_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_DETAILS_EDITOR_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_USES_ACTIVE_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_VIEWS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_USES_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_VIEWS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_USE_DESCRIPTIONS_APPLICATION_EDITOR_USE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_USE_DESCRIPTIONS_LANGUAGE_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_VIEW_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.APPLICATION_EDITOR_USE_DETAILS_APPLICATION_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.EDITORS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.tables.core.ApplicationDescriptions.ApplicationDescriptions;
 import static com.echothree.model.jooq.server.tables.core.ApplicationDetails.ApplicationDetails;
 import static com.echothree.model.jooq.server.tables.core.ApplicationEditorDetails.ApplicationEditorDetails;
 import static com.echothree.model.jooq.server.tables.core.ApplicationEditorUseDescriptions.ApplicationEditorUseDescriptions;
+import static com.echothree.model.jooq.server.tables.core.ApplicationViewDescriptions.ApplicationViewDescriptions;
 import static com.echothree.model.jooq.server.tables.core.ApplicationEditorUseDetails.ApplicationEditorUseDetails;
+import static com.echothree.model.jooq.server.tables.core.ApplicationViewDetails.ApplicationViewDetails;
 import static com.echothree.model.jooq.server.tables.core.ApplicationEditorUses.ApplicationEditorUses;
+import static com.echothree.model.jooq.server.tables.core.ApplicationViews.ApplicationViews;
 import static com.echothree.model.jooq.server.tables.core.ApplicationEditors.ApplicationEditors;
 import static com.echothree.model.jooq.server.tables.core.Applications.Applications;
 import static com.echothree.model.jooq.server.tables.core.EditorDetails.EditorDetails;
@@ -362,6 +379,7 @@ public class ApplicationControl
         deleteApplicationDescriptionsByApplication(application, deletedBy);
         deleteApplicationEditorsByApplication(application, deletedBy);
         deleteApplicationEditorUsesByApplication(application, deletedBy);
+        deleteApplicationViewsByApplication(application, deletedBy);
 
         applicationDetail.setThruTime(session.getStartTime());
         application.setActiveDetail(null);
@@ -1489,6 +1507,299 @@ public class ApplicationControl
 
         applicationEditorUseDescriptions.forEach((applicationEditorUseDescription) ->
                 deleteApplicationEditorUseDescription(applicationEditorUseDescription, deletedBy)
+        );
+    }
+
+    // --------------------------------------------------------------------------------
+    //   Application Views
+    // --------------------------------------------------------------------------------
+
+    @Inject
+    protected ApplicationViewDetailFactory applicationViewDetailFactory;
+
+    @Inject
+    protected ApplicationViewFactory applicationViewFactory;
+
+    @Inject
+    ApplicationViewTransferCache applicationViewTransferCache;
+
+    public ApplicationView createApplicationView(Application application, String applicationViewName, Boolean requiresContext, BasePK createdBy) {
+        var applicationView = applicationViewFactory.create();
+        var applicationViewDetail = applicationViewDetailFactory.create(applicationView, application, applicationViewName,
+                requiresContext, session.getStartTime(), Session.MAX_TIME);
+
+        applicationView = applicationViewFactory.getEntityFromPK(EntityPermission.READ_WRITE, applicationView.getPrimaryKey());
+        applicationView.setActiveDetail(applicationViewDetail);
+        applicationView.setLastDetail(applicationViewDetail);
+        applicationView.store();
+
+        sendEvent(applicationView.getPrimaryKey(), EventTypes.CREATE, null, null, createdBy);
+
+        return applicationView;
+    }
+
+    public ApplicationView getApplicationViewByEntityInstance(EntityInstance entityInstance, EntityPermission entityPermission) {
+        var applicationViewPK = new ApplicationViewPK(entityInstance.getEntityUniqueId());
+        var applicationView = applicationViewFactory.getEntityFromPK(EntityPermission.READ_ONLY, applicationViewPK);
+
+        if(applicationView != null && entityPermission == EntityPermission.READ_WRITE) {
+            applicationFactory.getEntityFromPK(EntityPermission.READ_WRITE, applicationView.getLastDetail().getApplicationPK());
+            applicationView = applicationViewFactory.getEntityFromPK(EntityPermission.READ_WRITE, applicationViewPK);
+        }
+
+        return applicationView;
+    }
+
+    public long countApplicationViewsByApplication(final Application application) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ApplicationViews)
+                .join(ApplicationViewDetails).onKey(APPLICATION_VIEWS_LAST_DETAIL_FK)
+                .where(ApplicationViewDetails.APPLICATION.eq(application.getPrimaryKey()),
+                        ApplicationViewDetails.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public ApplicationView getApplicationViewByName(Application application, String applicationViewName, EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(ApplicationViews.fields())
+                .from(ApplicationViews)
+                .join(ApplicationViewDetails).onKey(APPLICATION_VIEWS_LAST_DETAIL_FK)
+                .where(ApplicationViewDetails.APPLICATION.eq(application.getPrimaryKey()),
+                        ApplicationViewDetails.APPLICATION_VIEW_NAME.eq(applicationViewName),
+                        ApplicationViewDetails.THRU_TIME.eq(Session.MAX_TIME));
+
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return applicationViewFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    private List<ApplicationView> getApplicationViewsByApplication(Application application, EntityPermission entityPermission) {
+        var query = switch(entityPermission) {
+            case READ_ONLY -> session.applyLimit(session.getDslContext()
+                    .select(ApplicationViews.fields())
+                    .from(ApplicationViews)
+                    .join(ApplicationViewDetails).onKey(APPLICATION_VIEWS_LAST_DETAIL_FK)
+                    .where(ApplicationViewDetails.APPLICATION.eq(application.getPrimaryKey()),
+                            ApplicationViewDetails.THRU_TIME.eq(Session.MAX_TIME))
+                    .orderBy(ApplicationViewDetails.APPLICATION_VIEW_NAME),
+                    ApplicationViewFactory.class);
+            case READ_WRITE -> session.getDslContext()
+                    .select(ApplicationViews.fields())
+                    .from(ApplicationViews)
+                    .join(ApplicationViewDetails).onKey(APPLICATION_VIEWS_ACTIVE_DETAIL_FK)
+                    .where(ApplicationViewDetails.APPLICATION.eq(application.getPrimaryKey()))
+                    .forUpdate();
+        };
+
+        return applicationViewFactory.getEntitiesFromQuery(entityPermission, query);
+    }
+
+    public List<ApplicationView> getApplicationViewsByApplication(Application application) {
+        return getApplicationViewsByApplication(application, EntityPermission.READ_ONLY);
+    }
+
+    public List<ApplicationView> getApplicationViewsByApplicationForUpdate(Application application) {
+        return getApplicationViewsByApplication(application, EntityPermission.READ_WRITE);
+    }
+
+    public ApplicationViewTransfer getApplicationViewTransfer(UserVisit userVisit, ApplicationView applicationView) {
+        return applicationViewTransferCache.getApplicationViewTransfer(userVisit, applicationView);
+    }
+
+    public List<ApplicationViewTransfer> getApplicationViewTransfers(UserVisit userVisit, Collection<ApplicationView> applicationViews) {
+        List<ApplicationViewTransfer> applicationViewTransfers = new ArrayList<>(applicationViews.size());
+
+        applicationViews.forEach((applicationView) ->
+                applicationViewTransfers.add(applicationViewTransferCache.getApplicationViewTransfer(userVisit, applicationView))
+        );
+
+        return applicationViewTransfers;
+    }
+
+    public void updateApplicationView(ApplicationView applicationView, String applicationViewName, Boolean requiresContext, BasePK updatedBy) {
+        var applicationViewDetail = applicationView.getLastDetailForUpdate();
+
+        if(!applicationViewName.equals(applicationViewDetail.getApplicationViewName())
+                || !requiresContext.equals(applicationViewDetail.getRequiresContext())) {
+            applicationViewDetail.setThruTime(session.getStartTime());
+            applicationViewDetail.store();
+
+            var updatedDetail = applicationViewDetailFactory.create(applicationView, applicationViewDetail.getApplication(),
+                    applicationViewName, requiresContext, session.getStartTime(), Session.MAX_TIME);
+            applicationView.setActiveDetail(updatedDetail);
+            applicationView.setLastDetail(updatedDetail);
+            applicationView.store();
+
+            sendEvent(applicationView.getPrimaryKey(), EventTypes.MODIFY, null, null, updatedBy);
+        }
+    }
+
+    public void deleteApplicationView(ApplicationView applicationView, BasePK deletedBy) {
+        var applicationViewDetail = applicationView.getLastDetailForUpdate();
+
+        deleteApplicationViewDescriptionsByApplicationView(applicationView, deletedBy);
+
+        applicationViewDetail.setThruTime(session.getStartTime());
+        applicationView.setActiveDetail(null);
+        applicationView.store();
+
+        sendEvent(applicationView.getPrimaryKey(), EventTypes.DELETE, null, null, deletedBy);
+    }
+
+    public void deleteApplicationViewsByApplication(Application application, BasePK deletedBy) {
+        getApplicationViewsByApplicationForUpdate(application).forEach(applicationView -> deleteApplicationView(applicationView, deletedBy));
+    }
+
+    // --------------------------------------------------------------------------------
+    //   Application View Descriptions
+    // --------------------------------------------------------------------------------
+
+    @Inject
+    protected ApplicationViewDescriptionFactory applicationViewDescriptionFactory;
+
+    @Inject
+    ApplicationViewDescriptionTransferCache applicationViewDescriptionTransferCache;
+
+    public ApplicationViewDescription createApplicationViewDescription(ApplicationView applicationView, Language language,
+            String description, BasePK createdBy) {
+        var applicationViewDescription = applicationViewDescriptionFactory.create(applicationView,
+                language, description, session.getStartTime(), Session.MAX_TIME);
+
+        sendEvent(applicationView.getPrimaryKey(), EventTypes.MODIFY, applicationViewDescription.getPrimaryKey(), EventTypes.CREATE, createdBy);
+
+        return applicationViewDescription;
+    }
+
+    public ApplicationViewDescription getApplicationViewDescription(ApplicationView applicationView, Language language, EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(ApplicationViewDescriptions.fields())
+                .from(ApplicationViewDescriptions)
+                .where(ApplicationViewDescriptions.APPLICATION_VIEW.eq(applicationView.getPrimaryKey()),
+                        ApplicationViewDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ApplicationViewDescriptions.THRU_TIME.eq(Session.MAX_TIME));
+
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return applicationViewDescriptionFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public ApplicationViewDescription getApplicationViewDescription(ApplicationView applicationView, Language language) {
+        return getApplicationViewDescription(applicationView, language, EntityPermission.READ_ONLY);
+    }
+
+    public ApplicationViewDescriptionValue getApplicationViewDescriptionValue(ApplicationViewDescription applicationViewDescription) {
+        return applicationViewDescription == null? null: applicationViewDescription.getApplicationViewDescriptionValue().clone();
+    }
+
+    private List<ApplicationViewDescription> getApplicationViewDescriptionsByApplicationView(ApplicationView applicationView, EntityPermission entityPermission) {
+        var query = switch(entityPermission) {
+            case READ_ONLY -> session.applyLimit(session.getDslContext()
+                    .select(ApplicationViewDescriptions.fields())
+                    .from(ApplicationViewDescriptions)
+                    .join(Languages).onKey(APPLICATION_VIEW_DESCRIPTIONS_LANGUAGE_FK)
+                    .where(ApplicationViewDescriptions.APPLICATION_VIEW.eq(applicationView.getPrimaryKey()),
+                            ApplicationViewDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                    .orderBy(Languages.SORT_ORDER, Languages.LANGUAGE_ISO_NAME),
+                    ApplicationViewDescriptionFactory.class);
+            case READ_WRITE -> session.getDslContext()
+                    .select(ApplicationViewDescriptions.fields())
+                    .from(ApplicationViewDescriptions)
+                    .where(ApplicationViewDescriptions.APPLICATION_VIEW.eq(applicationView.getPrimaryKey()),
+                            ApplicationViewDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                    .forUpdate();
+        };
+
+        return applicationViewDescriptionFactory.getEntitiesFromQuery(entityPermission, query);
+    }
+
+    public List<ApplicationViewDescription> getApplicationViewDescriptionsByApplicationView(ApplicationView applicationView) {
+        return getApplicationViewDescriptionsByApplicationView(applicationView, EntityPermission.READ_ONLY);
+    }
+
+    public List<ApplicationViewDescription> getApplicationViewDescriptionsByApplicationViewForUpdate(ApplicationView applicationView) {
+        return getApplicationViewDescriptionsByApplicationView(applicationView, EntityPermission.READ_WRITE);
+    }
+
+    public long countApplicationViewDescriptionsByApplicationView(ApplicationView applicationView) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ApplicationViewDescriptions)
+                .where(ApplicationViewDescriptions.APPLICATION_VIEW.eq(applicationView.getPrimaryKey()),
+                        ApplicationViewDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public ApplicationViewDescription getBestApplicationViewDescriptionEntity(ApplicationView applicationView, Language language) {
+        var applicationViewDescription = getApplicationViewDescription(applicationView, language);
+
+        if(applicationViewDescription == null && !language.getIsDefault()) {
+            applicationViewDescription = getApplicationViewDescription(applicationView, partyControl.getDefaultLanguage());
+        }
+
+        return applicationViewDescription;
+    }
+
+    public String getBestApplicationViewDescription(ApplicationView applicationView, Language language) {
+        var applicationViewDescription = getBestApplicationViewDescriptionEntity(applicationView, language);
+
+        return applicationViewDescription == null ? applicationView.getLastDetail().getApplicationViewName()
+                : applicationViewDescription.getDescription();
+    }
+
+    public ApplicationViewDescriptionTransfer getApplicationViewDescriptionTransfer(UserVisit userVisit, ApplicationViewDescription applicationViewDescription) {
+        return applicationViewDescriptionTransferCache.getApplicationViewDescriptionTransfer(userVisit, applicationViewDescription);
+    }
+
+    public List<ApplicationViewDescriptionTransfer> getApplicationViewDescriptionTransfers(UserVisit userVisit,
+            Collection<ApplicationViewDescription> applicationViewDescriptions) {
+        List<ApplicationViewDescriptionTransfer> applicationViewDescriptionTransfers = new ArrayList<>(applicationViewDescriptions.size());
+
+        applicationViewDescriptions.forEach((applicationViewDescription) ->
+                applicationViewDescriptionTransfers.add(applicationViewDescriptionTransferCache.getApplicationViewDescriptionTransfer(userVisit, applicationViewDescription))
+        );
+
+        return applicationViewDescriptionTransfers;
+    }
+
+    public void updateApplicationViewDescriptionFromValue(ApplicationViewDescriptionValue applicationViewDescriptionValue, BasePK updatedBy) {
+        if(applicationViewDescriptionValue.hasBeenModified()) {
+            var applicationViewDescription = applicationViewDescriptionFactory.getEntityFromPK(EntityPermission.READ_WRITE,
+                    applicationViewDescriptionValue.getPrimaryKey());
+
+            applicationViewDescription.setThruTime(session.getStartTime());
+            applicationViewDescription.store();
+
+            var applicationView = applicationViewDescription.getApplicationView();
+            var language = applicationViewDescription.getLanguage();
+            var description = applicationViewDescriptionValue.getDescription();
+
+            applicationViewDescription = applicationViewDescriptionFactory.create(applicationView, language, description,
+                    session.getStartTime(), Session.MAX_TIME);
+
+            sendEvent(applicationView.getPrimaryKey(), EventTypes.MODIFY, applicationViewDescription.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
+        }
+    }
+
+    public void deleteApplicationViewDescription(ApplicationViewDescription applicationViewDescription, BasePK deletedBy) {
+        applicationViewDescription.setThruTime(session.getStartTime());
+
+        sendEvent(applicationViewDescription.getApplicationViewPK(), EventTypes.MODIFY, applicationViewDescription.getPrimaryKey(), EventTypes.DELETE, deletedBy);
+    }
+
+    public void deleteApplicationViewDescriptionsByApplicationView(ApplicationView applicationView, BasePK deletedBy) {
+        var applicationViewDescriptions = getApplicationViewDescriptionsByApplicationViewForUpdate(applicationView);
+
+        applicationViewDescriptions.forEach((applicationViewDescription) ->
+                deleteApplicationViewDescription(applicationViewDescription, deletedBy)
         );
     }
 
