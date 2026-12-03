@@ -5280,7 +5280,8 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteApplication(final DataFetchingEnvironment env,
-            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName) {
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
@@ -5288,6 +5289,7 @@ public interface GraphQlMutations {
             var commandForm = coreService.getDeleteApplicationForm();
 
             commandForm.setApplicationName(applicationName);
+            commandForm.setUuid(id);
 
             var commandResult = coreService.deleteApplication(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
@@ -5301,7 +5303,8 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject editApplication(final DataFetchingEnvironment env,
-            @GraphQLName("originalApplicationName") @GraphQLNonNull final String originalApplicationName,
+            @GraphQLName("originalApplicationName") final String originalApplicationName,
+            @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("applicationName") final String applicationName,
             @GraphQLName("isDefault") final String isDefault,
             @GraphQLName("sortOrder") final String sortOrder,
@@ -5311,9 +5314,10 @@ public interface GraphQlMutations {
         try {
             var coreService = CoreUtil.getHome();
             var userVisitPK = BaseGraphQl.getUserVisitPK(env);
-            var spec = coreService.getApplicationSpec();
+            var spec = coreService.getApplicationUniversalSpec();
 
             spec.setApplicationName(originalApplicationName);
+            spec.setUuid(id);
 
             var commandForm = coreService.getEditApplicationForm();
 

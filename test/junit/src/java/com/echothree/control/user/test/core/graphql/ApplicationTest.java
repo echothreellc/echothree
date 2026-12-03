@@ -22,11 +22,15 @@ import com.echothree.control.user.authentication.common.result.GetUserVisitResul
 import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.party.common.PartyUtil;
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
+import com.echothree.model.control.core.common.CoreOptions;
 import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import java.util.ArrayList;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ApplicationTest
@@ -47,8 +51,9 @@ public class ApplicationTest
         assertThat(getBoolean(loginBody, "data.employeeLogin.commandResult.hasErrors")).isFalse();
     }
 
-    @Test
-    public void applicationMutationsPreserveOmittedFieldsAndAllowClearingDescription()
+    @ParameterizedTest
+    @ValueSource(strings = {"name", "id"})
+    public void applicationMutationsPreserveOmittedFieldsAndAllowClearingDescription(String identifier)
             throws Exception {
         login();
 
@@ -67,6 +72,8 @@ public class ApplicationTest
 
         var currentApplicationName = applicationName;
         var applicationId = getString(created, "data.createApplication.id");
+        var identifyById = identifier.equals("id");
+        var applicationSelector = identifyById ? "id: \"%s\"".formatted(applicationId) : "originalApplicationName: \"%s\"".formatted(applicationName);
 
         try {
             var duplicate = executeUsingPost(createMutation);
@@ -74,21 +81,21 @@ public class ApplicationTest
 
             var rejected = executeUsingPost("""
                     mutation {
-                        editApplication(input: { originalApplicationName: "%s", sortOrder: null }) {
+                        editApplication(input: { %s, sortOrder: null }) {
                             commandResult { hasValidationErrors }
                         }
                     }
-                    """.formatted(applicationName));
+                    """.formatted(applicationSelector));
             assertThat(getBoolean(rejected, "data.editApplication.commandResult.hasValidationErrors")).isTrue();
 
             var edited = executeUsingPost("""
                     mutation {
-                        editApplication(input: { originalApplicationName: "%s", applicationName: "%s" }) {
+                        editApplication(input: { %s, applicationName: "%s" }) {
                             id
                             commandResult { hasErrors }
                         }
                     }
-                    """.formatted(applicationName, editedApplicationName));
+                    """.formatted(applicationSelector, editedApplicationName));
             assertThat(getBoolean(edited, "data.editApplication.commandResult.hasErrors")).isFalse();
             currentApplicationName = editedApplicationName;
             assertThat(applicationId).isNotBlank();
@@ -121,13 +128,14 @@ public class ApplicationTest
             assertThat(description).doesNotContainKey("errors");
             assertThat(getMap(description, "data.applicationDescription")).isNull();
         } finally {
+            var deleteSelector = identifyById ? applicationSelector : "applicationName: \"%s\"".formatted(currentApplicationName);
             var deleted = executeUsingPost("""
                     mutation {
-                        deleteApplication(input: { applicationName: "%s" }) {
+                        deleteApplication(input: { %s }) {
                             commandResult { hasErrors }
                         }
                     }
-                    """.formatted(currentApplicationName));
+                    """.formatted(deleteSelector));
             assertThat(getBoolean(deleted, "data.deleteApplication.commandResult.hasErrors")).isFalse();
         }
 
@@ -138,6 +146,68 @@ public class ApplicationTest
                 """.formatted(editedApplicationName));
         assertThat(deletedApplication).doesNotContainKey("errors");
         assertThat(getMap(deletedApplication, "data.application")).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"EntityRef", "Uuid"})
+    public void applicationCommandsEditAndDeleteByUniversalIdentifier(String identifier)
+            throws Exception {
+        var coreService = CoreUtil.getHome();
+        var authenticationService = AuthenticationUtil.getHome();
+        var userVisitPK = authenticationService.getDataLoaderUserVisit();
+        var applicationName = "TEST_APP_SPEC_" + UUID.randomUUID().toString().substring(0, 8);
+
+        try {
+            var createForm = coreService.getCreateApplicationForm();
+            createForm.setApplicationName(applicationName);
+            createForm.setIsDefault("false");
+            createForm.setSortOrder("20");
+            var created = coreService.createApplication(userVisitPK, createForm);
+            assertThat(created.hasErrors()).isFalse();
+
+            var getForm = coreService.getGetApplicationForm();
+            getForm.setApplicationName(applicationName);
+            getForm.setOptions(Set.of(CoreOptions.ApplicationIncludeUuid));
+            var deleteForm = coreService.getDeleteApplicationForm();
+            try {
+                var found = coreService.getApplication(userVisitPK, getForm);
+                assertThat(found.hasErrors()).isFalse();
+                var entityInstance = found.getExecutionResult().getResult().getApplication().getEntityInstance();
+                var identifierValue = identifier.equals("EntityRef") ? entityInstance.getEntityRef() : entityInstance.getUuid();
+                assertThat(identifierValue).isNotBlank();
+
+                var spec = coreService.getApplicationUniversalSpec();
+                spec.set(identifier, identifierValue);
+                var editForm = coreService.getEditApplicationForm();
+                editForm.setSpec(spec);
+                editForm.setEditMode(EditMode.LOCK);
+                var locked = coreService.editApplication(userVisitPK, editForm);
+                assertThat(locked.hasErrors()).isFalse();
+                var result = locked.getExecutionResult().getResult();
+                assertThat(result.getApplication().getApplicationName()).isEqualTo(applicationName);
+
+                var edit = result.getEdit();
+                edit.setSortOrder("25");
+                editForm.setEdit(edit);
+                editForm.setEditMode(EditMode.UPDATE);
+                assertThat(coreService.editApplication(userVisitPK, editForm).hasErrors()).isFalse();
+
+                var updated = coreService.getApplication(userVisitPK, getForm);
+                assertThat(updated.hasErrors()).isFalse();
+                assertThat(updated.getExecutionResult().getResult().getApplication().getSortOrder()).isEqualTo(25);
+
+                deleteForm.set(identifier, identifierValue);
+                assertThat(coreService.deleteApplication(userVisitPK, deleteForm).hasErrors()).isFalse();
+                assertThat(coreService.getApplication(userVisitPK, getForm)
+                        .containsExecutionError(ExecutionErrors.UnknownApplicationName.name())).isTrue();
+            } finally {
+                deleteForm.set(identifier, null);
+                deleteForm.setApplicationName(applicationName);
+                coreService.deleteApplication(userVisitPK, deleteForm);
+            }
+        } finally {
+            authenticationService.invalidateUserVisit(userVisitPK);
+        }
     }
 
     @Test
@@ -1133,6 +1203,15 @@ public class ApplicationTest
             throws Exception {
         login();
 
+        var preferredLanguage = executeUsingPost("""
+                mutation {
+                    setUserVisitPreferredLanguage(input: { languageIsoName: "en" }) {
+                        commandResult { hasErrors }
+                    }
+                }
+                """);
+        assertThat(getBoolean(preferredLanguage, "data.setUserVisitPreferredLanguage.commandResult.hasErrors")).isFalse();
+
         var applicationName = "TEST_APP_" + UUID.randomUUID().toString().substring(0, 8);
         var created = executeUsingPost("""
                 mutation {
@@ -1140,7 +1219,7 @@ public class ApplicationTest
                         commandResult { hasErrors }
                     }
                     createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE",
-                            isDefault: "false", sortOrder: "20", description: "Test use" }) {
+                            isDefault: "false", sortOrder: "20" }) {
                         commandResult { hasErrors }
                     }
                 }
@@ -1157,6 +1236,10 @@ public class ApplicationTest
                 var createForm = coreService.getCreateApplicationEditorUseDescriptionForm();
                 createForm.setApplicationName(applicationName);
                 createForm.setApplicationEditorUseName("TEST_USE");
+                createForm.setLanguageIsoName("en");
+                createForm.setDescription("Test use");
+                assertThat(coreService.createApplicationEditorUseDescription(userVisitPK, createForm).hasErrors()).isFalse();
+
                 createForm.setLanguageIsoName("fr");
                 createForm.setDescription("Description française");
                 assertThat(coreService.createApplicationEditorUseDescription(userVisitPK, createForm).hasErrors()).isFalse();

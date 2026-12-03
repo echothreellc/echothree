@@ -17,6 +17,7 @@
 package com.echothree.control.user.graphql.server.schema;
 
 import com.echothree.control.user.graphql.server.schema.util.GraphQlSchemaUtils;
+import graphql.Scalars;
 import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLNonNull;
 import graphql.schema.GraphQLObjectType;
@@ -46,16 +47,19 @@ public class ApplicationSchemaTest {
         var edit = mutation.getFieldDefinition("editApplication");
         var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
 
-        assertInstanceOf(GraphQLNonNull.class, editInput.getFieldDefinition("originalApplicationName").getType());
-        for(var field : List.of("applicationName", "isDefault", "sortOrder", "description")) {
+        for(var field : List.of("originalApplicationName", "applicationName", "isDefault", "sortOrder", "description")) {
             assertFalse(editInput.getFieldDefinition(field).getType() instanceof GraphQLNonNull);
         }
+        assertEquals(Scalars.GraphQLID, editInput.getFieldDefinition("id").getType());
+        assertNull(editInput.getFieldDefinition("entityRef"));
         assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(edit.getType())).getFieldDefinition("id"));
 
         var delete = mutation.getFieldDefinition("deleteApplication");
         var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
 
-        assertInstanceOf(GraphQLNonNull.class, deleteInput.getFieldDefinition("applicationName").getType());
+        assertFalse(deleteInput.getFieldDefinition("applicationName").getType() instanceof GraphQLNonNull);
+        assertEquals(Scalars.GraphQLID, deleteInput.getFieldDefinition("id").getType());
+        assertNull(deleteInput.getFieldDefinition("entityRef"));
         assertNotNull(((GraphQLObjectType)GraphQLTypeUtil.unwrapAll(delete.getType())).getFieldDefinition("commandResult"));
     }
 
