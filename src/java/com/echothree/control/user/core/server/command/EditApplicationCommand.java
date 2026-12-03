@@ -21,7 +21,7 @@ import com.echothree.control.user.core.common.edit.CoreEditFactory;
 import com.echothree.control.user.core.common.form.EditApplicationForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditApplicationResult;
-import com.echothree.control.user.core.common.spec.ApplicationSpec;
+import com.echothree.control.user.core.common.spec.ApplicationUniversalSpec;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
@@ -41,7 +41,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditApplicationCommand
-        extends BaseEditCommand<ApplicationSpec, ApplicationEdit, EditApplicationResult, Application, Application> {
+        extends BaseEditCommand<ApplicationUniversalSpec, ApplicationEdit, EditApplicationResult, Application, Application> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -56,7 +56,9 @@ public class EditApplicationCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -90,7 +92,7 @@ public class EditApplicationCommand
 
     @Override
     public Application getEntity(EditApplicationResult result) {
-        return applicationLogic.getApplicationByName(this, spec.getApplicationName(), editModeToEntityPermission(editMode));
+        return applicationLogic.getApplicationByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override

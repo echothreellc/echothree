@@ -18,18 +18,18 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.DeleteApplicationForm;
 import com.echothree.model.control.core.server.control.ApplicationControl;
+import com.echothree.model.control.core.server.logic.ApplicationLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
+import com.echothree.util.server.persistence.EntityPermission;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
@@ -50,14 +50,18 @@ public class DeleteApplicationCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ApplicationName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ApplicationControl applicationControl;
 
-    
+    @Inject
+    ApplicationLogic applicationLogic;
+
     /** Creates a new instance of DeleteApplicationCommand */
     public DeleteApplicationCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -65,13 +69,10 @@ public class DeleteApplicationCommand
     
     @Override
     protected BaseResult execute() {
-        var applicationName = form.getApplicationName();
-        var application = applicationControl.getApplicationByNameForUpdate(applicationName);
+        var application = applicationLogic.getApplicationByUniversalSpec(this, form, EntityPermission.READ_WRITE);
         
         if(application != null) {
             applicationControl.deleteApplication(application, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownApplicationName.name(), applicationName);
         }
         
         return null;
