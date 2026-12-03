@@ -18,18 +18,18 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.DeleteEditorForm;
 import com.echothree.model.control.core.server.control.EditorControl;
+import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
+import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
+import com.echothree.util.server.persistence.EntityPermission;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
@@ -50,14 +50,18 @@ public class DeleteEditorCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     EditorControl editorControl;
 
-    
+    @Inject
+    EditorLogic editorLogic;
+
     /** Creates a new instance of DeleteEditorCommand */
     public DeleteEditorCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -65,13 +69,10 @@ public class DeleteEditorCommand
     
     @Override
     protected BaseResult execute() {
-        var editorName = form.getEditorName();
-        var editor = editorControl.getEditorByNameForUpdate(editorName);
+        var editor = editorLogic.getEditorByUniversalSpec(this, form, EntityPermission.READ_WRITE);
         
         if(editor != null) {
             editorControl.deleteEditor(editor, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownEditorName.name(), editorName);
         }
         
         return null;

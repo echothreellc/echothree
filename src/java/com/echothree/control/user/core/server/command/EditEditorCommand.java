@@ -21,7 +21,7 @@ import com.echothree.control.user.core.common.edit.EditorEdit;
 import com.echothree.control.user.core.common.form.EditEditorForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditEditorResult;
-import com.echothree.control.user.core.common.spec.EditorSpec;
+import com.echothree.control.user.core.common.spec.EditorUniversalSpec;
 import com.echothree.model.control.core.server.control.EditorControl;
 import com.echothree.model.control.core.server.logic.EditorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
@@ -41,7 +41,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditEditorCommand
-        extends BaseEditCommand<EditorSpec, EditorEdit, EditEditorResult, Editor, Editor> {
+        extends BaseEditCommand<EditorUniversalSpec, EditorEdit, EditEditorResult, Editor, Editor> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -56,7 +56,9 @@ public class EditEditorCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("EditorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -97,7 +99,7 @@ public class EditEditorCommand
 
     @Override
     public Editor getEntity(EditEditorResult result) {
-        return editorLogic.getEditorByName(this, spec.getEditorName(), editModeToEntityPermission(editMode));
+        return editorLogic.getEditorByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override
