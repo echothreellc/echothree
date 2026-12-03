@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.common.edit.EditorEdit;
 import com.echothree.control.user.core.common.form.EditEditorForm;
 import com.echothree.control.user.core.common.result.EditEditorResult;
-import com.echothree.control.user.core.common.spec.EditorSpec;
+import com.echothree.control.user.core.common.spec.EditorUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, EditorSpec, EditorEdit, EditEditorForm, EditEditorResult> {
+        extends MainBaseEditAction<EditActionForm, EditorUniversalSpec, EditorEdit, EditEditorForm, EditEditorResult> {
     
     @Override
-    protected EditorSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected EditorUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getEditorSpec();
+        var spec = CoreUtil.getHome().getEditorUniversalSpec();
         
         spec.setEditorName(findParameter(request, ParameterConstants.ORIGINAL_EDITOR_NAME, actionForm.getOriginalEditorName()));
         
@@ -84,7 +84,8 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditEditorResult result, EditorSpec spec, EditorEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditEditorResult result, EditorUniversalSpec spec,
+            EditorEdit edit) {
         actionForm.setOriginalEditorName(spec.getEditorName());
         actionForm.setEditorName(edit.getEditorName());
         actionForm.setHasDimensions(Boolean.valueOf(edit.getHasDimensions()));
