@@ -1203,6 +1203,15 @@ public class ApplicationTest
             throws Exception {
         login();
 
+        var preferredLanguage = executeUsingPost("""
+                mutation {
+                    setUserVisitPreferredLanguage(input: { languageIsoName: "en" }) {
+                        commandResult { hasErrors }
+                    }
+                }
+                """);
+        assertThat(getBoolean(preferredLanguage, "data.setUserVisitPreferredLanguage.commandResult.hasErrors")).isFalse();
+
         var applicationName = "TEST_APP_" + UUID.randomUUID().toString().substring(0, 8);
         var created = executeUsingPost("""
                 mutation {
@@ -1210,7 +1219,7 @@ public class ApplicationTest
                         commandResult { hasErrors }
                     }
                     createApplicationEditorUse(input: { applicationName: "%1$s", applicationEditorUseName: "TEST_USE",
-                            isDefault: "false", sortOrder: "20", description: "Test use" }) {
+                            isDefault: "false", sortOrder: "20" }) {
                         commandResult { hasErrors }
                     }
                 }
@@ -1227,6 +1236,10 @@ public class ApplicationTest
                 var createForm = coreService.getCreateApplicationEditorUseDescriptionForm();
                 createForm.setApplicationName(applicationName);
                 createForm.setApplicationEditorUseName("TEST_USE");
+                createForm.setLanguageIsoName("en");
+                createForm.setDescription("Test use");
+                assertThat(coreService.createApplicationEditorUseDescription(userVisitPK, createForm).hasErrors()).isFalse();
+
                 createForm.setLanguageIsoName("fr");
                 createForm.setDescription("Description française");
                 assertThat(coreService.createApplicationEditorUseDescription(userVisitPK, createForm).hasErrors()).isFalse();
