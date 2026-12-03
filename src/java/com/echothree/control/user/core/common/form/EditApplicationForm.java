@@ -17,11 +17,11 @@
 package com.echothree.control.user.core.common.form;
 
 import com.echothree.control.user.core.common.edit.ApplicationEdit;
-import com.echothree.control.user.core.common.spec.ApplicationSpec;
+import com.echothree.control.user.core.common.spec.ApplicationUniversalSpec;
 import com.echothree.util.common.form.BaseEditForm;
 
 public interface EditApplicationForm
-        extends BaseEditForm<ApplicationSpec, ApplicationEdit> {
+        extends BaseEditForm<ApplicationUniversalSpec, ApplicationEdit> {
     
     // Nothing additional beyond BaseEditForm
     

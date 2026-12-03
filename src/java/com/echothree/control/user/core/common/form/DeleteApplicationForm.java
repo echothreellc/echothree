@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ApplicationSpec;
+import com.echothree.control.user.core.common.spec.ApplicationUniversalSpec;
 
 public interface DeleteApplicationForm
-        extends ApplicationSpec {
+        extends ApplicationUniversalSpec {
     
-    // Nothing additional beyond ApplicationSpec
+    // Nothing additional beyond ApplicationUniversalSpec
     
 }
