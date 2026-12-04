@@ -11776,6 +11776,110 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createPartyApplicationViewCameraPreference(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationViewName") @GraphQLNonNull final String applicationViewName,
+            @GraphQLName("contextId") @GraphQLID final String contextEntityInstanceId,
+            @GraphQLName("cameraLocked") @GraphQLNonNull final String cameraLocked) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var commandForm = PartyUtil.getHome().getCreatePartyApplicationViewCameraPreferenceForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationViewName(applicationViewName);
+            commandForm.setUuid(contextEntityInstanceId);
+            commandForm.setCameraLocked(cameraLocked);
+
+            mutationResultObject.setCommandResult(
+                    PartyUtil.getHome().createPartyApplicationViewCameraPreference(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editPartyApplicationViewCameraPreference(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationViewName") @GraphQLNonNull final String applicationViewName,
+            @GraphQLName("contextId") @GraphQLID final String contextEntityInstanceId,
+            @GraphQLName("cameraLocked") @GraphQLNonNull final String cameraLocked) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var partyService = PartyUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = partyService.getPartyApplicationViewCameraPreferenceSpec();
+
+            spec.setPartyName(partyName);
+            spec.setApplicationName(applicationName);
+            spec.setApplicationViewName(applicationViewName);
+            spec.setUuid(contextEntityInstanceId);
+
+            var commandForm = partyService.getEditPartyApplicationViewCameraPreferenceForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = partyService.editPartyApplicationViewCameraPreference(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var edit = commandResult.getExecutionResult().getResult().getEdit();
+
+                edit.setCameraLocked(cameraLocked);
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = partyService.editPartyApplicationViewCameraPreference(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    partyService.editPartyApplicationViewCameraPreference(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deletePartyApplicationViewCameraPreference(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationViewName") @GraphQLNonNull final String applicationViewName,
+            @GraphQLName("contextId") @GraphQLID final String contextEntityInstanceId) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var commandForm = PartyUtil.getHome().getDeletePartyApplicationViewCameraPreferenceForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationViewName(applicationViewName);
+            commandForm.setUuid(contextEntityInstanceId);
+
+            mutationResultObject.setCommandResult(PartyUtil.getHome().deletePartyApplicationViewCameraPreference(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultObject createPartyApplicationViewCamera(final DataFetchingEnvironment env,
             @GraphQLName("partyName") final String partyName,
             @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,

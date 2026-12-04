@@ -31,6 +31,7 @@ import com.echothree.model.control.core.server.transfer.EntityInstanceDescriptio
 import com.echothree.model.control.core.server.transfer.EntityInstanceTransferCache;
 import com.echothree.model.control.message.server.control.MessageControl;
 import com.echothree.model.control.party.server.control.PartyApplicationViewCameraControl;
+import com.echothree.model.control.party.server.control.PartyApplicationViewCameraPreferenceControl;
 import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
 import com.echothree.model.control.rating.server.control.RatingControl;
 import com.echothree.model.control.search.server.control.SearchControl;
@@ -117,6 +118,10 @@ public class EntityInstanceControl
 
     @Inject
     protected PartyApplicationViewCameraControl partyApplicationViewCameraControl;
+
+    @Inject
+    protected PartyApplicationViewCameraPreferenceControl partyApplicationViewCameraPreferenceControl;
+
 
     @Inject
     protected PartyEntityInstancePositionControl partyEntityInstancePositionControl;
@@ -520,6 +525,7 @@ public class EntityInstanceControl
         linkControl.deleteLinksByTargetEntityInstance(entityInstance, deletedBy);
         messageControl.deleteEntityMessagesByEntityInstance(entityInstance, deletedBy);
         partyApplicationViewCameraControl.deletePartyApplicationViewCamerasByContextEntityInstance(entityInstance, deletedBy);
+        partyApplicationViewCameraPreferenceControl.deletePartyApplicationViewCameraPreferencesByContextEntityInstance(entityInstance, deletedBy);
         partyEntityInstancePositionControl.deletePartyEntityInstancePositionsByEntityInstance(entityInstance, deletedBy);
         ratingControl.deleteRatingsByEntityInstance(entityInstance, deletedBy);
         searchControl.removeSearchResultsByEntityInstance(entityInstance);

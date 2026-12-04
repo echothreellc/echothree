@@ -16,6 +16,7 @@
 
 package com.echothree.model.control.core.server.logic;
 
+import com.echothree.control.user.core.common.spec.ApplicationViewSpec;
 import com.echothree.control.user.core.common.spec.ApplicationViewUniversalSpec;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
@@ -25,6 +26,7 @@ import com.echothree.model.control.core.common.exception.UnknownApplicationViewN
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.party.common.exception.ApplicationViewHasActiveCamerasException;
 import com.echothree.model.control.party.server.control.PartyApplicationViewCameraControl;
+import com.echothree.model.control.party.server.control.PartyApplicationViewCameraPreferenceControl;
 import com.echothree.model.data.core.server.entity.Application;
 import com.echothree.model.data.core.server.entity.ApplicationView;
 import com.echothree.model.data.core.server.entity.EntityType;
@@ -45,6 +47,10 @@ public class ApplicationViewLogic
 
     @Inject
     protected PartyApplicationViewCameraControl partyApplicationViewCameraControl;
+
+    @Inject
+    protected PartyApplicationViewCameraPreferenceControl partyApplicationViewCameraPreferenceControl;
+
 
     @Inject
     protected ApplicationLogic applicationLogic;
@@ -71,7 +77,8 @@ public class ApplicationViewLogic
         var applicationViewDetail = applicationView.getLastDetailForUpdate();
 
         if(!requiresContext.equals(applicationViewDetail.getRequiresContext())
-                && partyApplicationViewCameraControl.hasActiveCamerasForUpdate(applicationView)) {
+                && (partyApplicationViewCameraControl.hasActiveCamerasForUpdate(applicationView)
+                || partyApplicationViewCameraPreferenceControl.hasActivePreferencesForUpdate(applicationView))) {
             handleExecutionError(ApplicationViewHasActiveCamerasException.class, eea, ExecutionErrors.ApplicationViewHasActiveCameras.name(),
                     applicationViewDetail.getApplication().getLastDetail().getApplicationName(), applicationViewDetail.getApplicationViewName());
         }
@@ -149,6 +156,14 @@ public class ApplicationViewLogic
     public ApplicationView getApplicationViewByUniversalSpec(final ExecutionErrorAccumulator eea,
             final ApplicationViewUniversalSpec universalSpec) {
         return getApplicationViewByUniversalSpec(eea, universalSpec, EntityPermission.READ_ONLY);
+    }
+
+    public ApplicationView getApplicationView(final ExecutionErrorAccumulator eea, final ApplicationViewSpec spec,
+            final EntityPermission entityPermission) {
+        var application = applicationLogic.getApplicationByName(eea, spec.getApplicationName(), entityPermission);
+
+        return application == null ? null
+                : getApplicationViewByName(eea, application, spec.getApplicationViewName(), entityPermission);
     }
 
 }

@@ -2275,6 +2275,9 @@
             <entityType entityTypeName="PartyApplicationViewCamera" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Party Application View Camera" />
             </entityType>
+            <entityType entityTypeName="PartyApplicationViewCameraPreference" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeDescription languageIsoName="en" description="Party Application View Camera Preference" />
+            </entityType>
             <entityType entityTypeName="PartyEntityType" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeDescription languageIsoName="en" description="Party Entity Type" />
             </entityType>
