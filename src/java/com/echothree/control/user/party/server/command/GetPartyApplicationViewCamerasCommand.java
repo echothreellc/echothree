@@ -20,7 +20,7 @@ import com.echothree.control.user.party.common.form.GetPartyApplicationViewCamer
 import com.echothree.control.user.party.common.result.PartyResultFactory;
 import com.echothree.model.control.core.server.control.ApplicationControl;
 import com.echothree.model.control.core.server.control.EntityInstanceControl;
-import com.echothree.model.control.party.server.logic.PartyApplicationViewCameraLogic;
+import com.echothree.model.control.core.server.logic.ApplicationViewLogic;
 import com.echothree.model.control.core.server.logic.EntityInstanceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.party.server.control.PartyControl;
@@ -84,10 +84,10 @@ public class GetPartyApplicationViewCamerasCommand
     PartyApplicationViewCameraControl partyApplicationViewCameraControl;
 
     @Inject
-    EntityInstanceLogic entityInstanceLogic;
+    ApplicationViewLogic applicationViewLogic;
 
     @Inject
-    PartyApplicationViewCameraLogic partyApplicationViewCameraLogic;
+    EntityInstanceLogic entityInstanceLogic;
 
     @Inject
     PartyLogic partyLogic;
@@ -114,7 +114,7 @@ public class GetPartyApplicationViewCamerasCommand
         } else if(partyName != null) {
             selectedParty = partyLogic.getPartyByName(this, partyName);
         } else if(applicationName != null) {
-            applicationView = partyApplicationViewCameraLogic.getApplicationView(this, form, EntityPermission.READ_ONLY);
+            applicationView = applicationViewLogic.getApplicationView(this, form, EntityPermission.READ_ONLY);
         } else {
             contextEntityInstance = entityInstanceLogic.getEntityInstance(this, contextEntityRef, contextUuid, EntityPermission.READ_ONLY);
         }

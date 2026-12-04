@@ -36,6 +36,7 @@ import com.echothree.model.control.core.server.transfer.ApplicationViewTransferC
 import com.echothree.model.control.core.server.transfer.ApplicationTransferCache;
 import com.echothree.model.control.party.server.control.PartyApplicationEditorUseControl;
 import com.echothree.model.control.party.server.control.PartyApplicationViewCameraControl;
+import com.echothree.model.control.party.server.control.PartyApplicationViewCameraPreferenceControl;
 import com.echothree.model.control.party.server.control.PartyEntityInstancePositionControl;
 import com.echothree.model.data.core.common.pk.ApplicationEditorPK;
 import com.echothree.model.data.core.common.pk.ApplicationEditorUsePK;
@@ -123,6 +124,10 @@ public class ApplicationControl
 
     @Inject
     protected PartyApplicationViewCameraControl partyApplicationViewCameraControl;
+
+    @Inject
+    protected PartyApplicationViewCameraPreferenceControl partyApplicationViewCameraPreferenceControl;
+
 
     @Inject
     protected PartyEntityInstancePositionControl partyEntityInstancePositionControl;
@@ -1650,6 +1655,7 @@ public class ApplicationControl
         var applicationViewDetail = applicationView.getLastDetailForUpdate();
 
         partyApplicationViewCameraControl.deletePartyApplicationViewCamerasByApplicationView(applicationView, deletedBy);
+        partyApplicationViewCameraPreferenceControl.deletePartyApplicationViewCameraPreferencesByApplicationView(applicationView, deletedBy);
         deleteApplicationViewDescriptionsByApplicationView(applicationView, deletedBy);
 
         applicationViewDetail.setThruTime(session.getStartTime());

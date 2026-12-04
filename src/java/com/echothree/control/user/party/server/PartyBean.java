@@ -1015,4 +1015,33 @@ public class PartyBean
         return CDI.current().select(DeletePartyApplicationViewCameraCommand.class).get().run(userVisitPK, form);
     }
 
+    // --------------------------------------------------------------------------------
+    //   Party Application View Camera Preferences
+    // --------------------------------------------------------------------------------
+
+    @Override
+    public CommandResult<VoidResult> createPartyApplicationViewCameraPreference(UserVisitPK userVisitPK, CreatePartyApplicationViewCameraPreferenceForm form) {
+        return CDI.current().select(CreatePartyApplicationViewCameraPreferenceCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<EditPartyApplicationViewCameraPreferenceResult> editPartyApplicationViewCameraPreference(UserVisitPK userVisitPK, EditPartyApplicationViewCameraPreferenceForm form) {
+        return CDI.current().select(EditPartyApplicationViewCameraPreferenceCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetPartyApplicationViewCameraPreferenceResult> getPartyApplicationViewCameraPreference(UserVisitPK userVisitPK, GetPartyApplicationViewCameraPreferenceForm form) {
+        return CDI.current().select(GetPartyApplicationViewCameraPreferenceCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetPartyApplicationViewCameraPreferencesResult> getPartyApplicationViewCameraPreferences(UserVisitPK userVisitPK, GetPartyApplicationViewCameraPreferencesForm form) {
+        return CDI.current().select(GetPartyApplicationViewCameraPreferencesCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deletePartyApplicationViewCameraPreference(UserVisitPK userVisitPK, DeletePartyApplicationViewCameraPreferenceForm form) {
+        return CDI.current().select(DeletePartyApplicationViewCameraPreferenceCommand.class).get().run(userVisitPK, form);
+    }
+
 }

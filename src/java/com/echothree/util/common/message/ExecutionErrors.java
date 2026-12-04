@@ -1445,6 +1445,8 @@ public enum ExecutionErrors {
     UnknownPartyEntityInstancePosition,
     DuplicatePartyApplicationViewCamera,
     UnknownPartyApplicationViewCamera,
+    DuplicatePartyApplicationViewCameraPreference,
+    UnknownPartyApplicationViewCameraPreference,
     InvalidApplicationViewCameraContext,
     InvalidApplicationViewCameraZoom,
     ApplicationViewHasActiveCameras,

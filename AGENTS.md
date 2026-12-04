@@ -16,7 +16,7 @@
 - Record each workflow transition separately using `Workflow::To Do`, `Workflow::Doing`, and `Workflow::Done`. These scoped labels replace one another.
 - Create work items in Open, unassigned, and without an iteration.
 - When a work item moves to To Do, assign it to the current iteration.
-- When a work item moves to Doing, assign it to the authenticated GitLab user and create a related draft merge request. Use the default issue branch name and target branch, and let GitLab generate the issue reference to avoid a duplicate closing reference.
+- When a work item moves to Doing, assign it to the authenticated GitLab user and create a related draft merge request. Accept the source branch name GitLab suggests for the draft merge request, even if it omits the issue number. Use the default target branch and let GitLab generate the closing issue reference.
 - When picking up an Open work item, move it to To Do first, then to Doing.
 - Preserve unrelated changes. Pull with `--ff-only` before switching to the issue branch and run appropriate checks (`rtk ant compile` for Java/dependency changes and `rtk git diff --check`).
 - Keep remote calls focused and outputs small. Batch independent reads, use mutation responses for verification, and avoid repeated lookups. After a timeout or interruption, check whether a write succeeded before retrying it.
