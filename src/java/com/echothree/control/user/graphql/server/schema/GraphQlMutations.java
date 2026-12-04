@@ -5976,7 +5976,8 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteEditor(final DataFetchingEnvironment env,
-            @GraphQLName("editorName") @GraphQLNonNull final String editorName) {
+            @GraphQLName("editorName") final String editorName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
@@ -5984,6 +5985,7 @@ public interface GraphQlMutations {
             var commandForm = coreService.getDeleteEditorForm();
 
             commandForm.setEditorName(editorName);
+            commandForm.setUuid(id);
 
             var commandResult = coreService.deleteEditor(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
@@ -5997,7 +5999,8 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject editEditor(final DataFetchingEnvironment env,
-            @GraphQLName("originalEditorName") @GraphQLNonNull final String originalEditorName,
+            @GraphQLName("originalEditorName") final String originalEditorName,
+            @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("editorName") final String editorName,
             @GraphQLName("hasDimensions") final String hasDimensions,
             @GraphQLName("minimumHeight") final String minimumHeight,
@@ -6014,9 +6017,10 @@ public interface GraphQlMutations {
         try {
             var coreService = CoreUtil.getHome();
             var userVisitPK = BaseGraphQl.getUserVisitPK(env);
-            var spec = coreService.getEditorSpec();
+            var spec = coreService.getEditorUniversalSpec();
 
             spec.setEditorName(originalEditorName);
+            spec.setUuid(id);
 
             var commandForm = coreService.getEditEditorForm();
 

@@ -16,10 +16,16 @@
 
 package com.echothree.control.user.test.core.graphql;
 
+import com.echothree.control.user.authentication.common.AuthenticationUtil;
+import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
+import com.echothree.util.common.command.EditMode;
+import com.echothree.util.common.message.ExecutionErrors;
 import java.util.ArrayList;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EditorTest
@@ -40,8 +46,9 @@ public class EditorTest
         assertThat(getBoolean(loginBody, "data.employeeLogin.commandResult.hasErrors")).isFalse();
     }
 
-    @Test
-    public void editorMutationsPreserveOmittedFieldsAndClearOptionalValues()
+    @ParameterizedTest
+    @ValueSource(strings = {"name", "id"})
+    public void editorMutationsPreserveOmittedFieldsAndClearOptionalValues(String identifier)
             throws Exception {
         login();
 
@@ -62,6 +69,8 @@ public class EditorTest
 
         var currentEditorName = editorName;
         var editorId = getString(created, "data.createEditor.id");
+        var identifyById = identifier.equals("id");
+        var editorSelector = identifyById ? "id: \"%s\"".formatted(editorId) : "originalEditorName: \"%s\"".formatted(editorName);
 
         try {
             var duplicate = executeUsingPost(createMutation);
@@ -69,21 +78,21 @@ public class EditorTest
 
             var rejected = executeUsingPost("""
                     mutation {
-                        editEditor(input: { originalEditorName: "%s", sortOrder: null }) {
+                        editEditor(input: { %s, sortOrder: null }) {
                             commandResult { hasValidationErrors }
                         }
                     }
-                    """.formatted(editorName));
+                    """.formatted(editorSelector));
             assertThat(getBoolean(rejected, "data.editEditor.commandResult.hasValidationErrors")).isTrue();
 
             var edited = executeUsingPost("""
                     mutation {
-                        editEditor(input: { originalEditorName: "%s", editorName: "%s" }) {
+                        editEditor(input: { %s, editorName: "%s" }) {
                             id
                             commandResult { hasErrors }
                         }
                     }
-                    """.formatted(editorName, editedEditorName));
+                    """.formatted(editorSelector, editedEditorName));
             assertThat(getBoolean(edited, "data.editEditor.commandResult.hasErrors")).isFalse();
             currentEditorName = editedEditorName;
             assertThat(editorId).isNotBlank();
@@ -129,13 +138,14 @@ public class EditorTest
             assertThat(getObject(description, "data.editor.defaultWidth")).isNull();
             assertThat(getInteger(description, "data.editor.defaultHeight")).isEqualTo(20);
         } finally {
+            var deleteSelector = identifyById ? editorSelector : "editorName: \"%s\"".formatted(currentEditorName);
             var deleted = executeUsingPost("""
                     mutation {
-                        deleteEditor(input: { editorName: "%s" }) {
+                        deleteEditor(input: { %s }) {
                             commandResult { hasErrors }
                         }
                     }
-                    """.formatted(currentEditorName));
+                    """.formatted(deleteSelector));
             assertThat(getBoolean(deleted, "data.deleteEditor.commandResult.hasErrors")).isFalse();
         }
 
@@ -146,6 +156,66 @@ public class EditorTest
                 """.formatted(editedEditorName));
         assertThat(deletedEditor).doesNotContainKey("errors");
         assertThat(getMap(deletedEditor, "data.editor")).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"EntityRef", "Uuid"})
+    public void editorCommandsEditAndDeleteByUniversalIdentifier(String identifier)
+            throws Exception {
+        login();
+
+        var editorName = "TEST_EDITOR_SPEC_" + UUID.randomUUID().toString().substring(0, 8);
+        var created = executeUsingPost("""
+                mutation {
+                    createEditor(input: { editorName: "%s", hasDimensions: "false", isDefault: "false", sortOrder: "20" }) {
+                        id commandResult { hasErrors }
+                    }
+                }
+                """.formatted(editorName));
+        assertThat(getBoolean(created, "data.createEditor.commandResult.hasErrors")).isFalse();
+
+        var coreService = CoreUtil.getHome();
+        var authenticationService = AuthenticationUtil.getHome();
+        var userVisitPK = authenticationService.getDataLoaderUserVisit();
+        var getForm = coreService.getGetEditorForm();
+        getForm.setEditorName(editorName);
+        try {
+            var found = coreService.getEditor(userVisitPK, getForm);
+            assertThat(found.hasErrors()).isFalse();
+            var editor = found.getExecutionResult().getResult().getEditor();
+            var identifierValue = identifier.equals("EntityRef") ? editor.getEntityInstance().getEntityRef() : getString(created, "data.createEditor.id");
+            assertThat(identifierValue).isNotBlank();
+
+            var spec = coreService.getEditorUniversalSpec();
+            spec.set(identifier, identifierValue);
+            var editForm = coreService.getEditEditorForm();
+            editForm.setSpec(spec);
+            editForm.setEditMode(EditMode.LOCK);
+            var locked = coreService.editEditor(userVisitPK, editForm);
+            assertThat(locked.hasErrors()).isFalse();
+            var result = locked.getExecutionResult().getResult();
+            assertThat(result.getEditor().getEditorName()).isEqualTo(editorName);
+
+            var edit = result.getEdit();
+            edit.setSortOrder("25");
+            editForm.setEdit(edit);
+            editForm.setEditMode(EditMode.UPDATE);
+            assertThat(coreService.editEditor(userVisitPK, editForm).hasErrors()).isFalse();
+
+            var updated = coreService.getEditor(userVisitPK, getForm);
+            assertThat(updated.hasErrors()).isFalse();
+            assertThat(updated.getExecutionResult().getResult().getEditor().getSortOrder()).isEqualTo(25);
+
+            var deleteForm = coreService.getDeleteEditorForm();
+            deleteForm.set(identifier, identifierValue);
+            assertThat(coreService.deleteEditor(userVisitPK, deleteForm).hasErrors()).isFalse();
+            assertThat(coreService.getEditor(userVisitPK, getForm).containsExecutionError(ExecutionErrors.UnknownEditorName.name())).isTrue();
+        } finally {
+            var cleanupForm = coreService.getDeleteEditorForm();
+            cleanupForm.setEditorName(editorName);
+            coreService.deleteEditor(userVisitPK, cleanupForm);
+            authenticationService.invalidateUserVisit(userVisitPK);
+        }
     }
 
     @Test
