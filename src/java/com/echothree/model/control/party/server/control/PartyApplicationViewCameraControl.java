@@ -60,10 +60,6 @@ public class PartyApplicationViewCameraControl
     @Inject
     PartyApplicationViewCameraTransferCache partyApplicationViewCameraTransferCache;
 
-    private long contextKey(final EntityInstance contextEntityInstance) {
-        return contextEntityInstance == null ? 0L : contextEntityInstance.getPrimaryKey().getEntityId();
-    }
-
     public boolean hasActiveCamerasForUpdate(final ApplicationView applicationView) {
         // Read the current rows even if this transaction has already established a consistent-read snapshot.
         return session.getDslContext()
@@ -80,8 +76,9 @@ public class PartyApplicationViewCameraControl
     public PartyApplicationViewCamera createPartyApplicationViewCamera(final Party party, final ApplicationView applicationView,
             final EntityInstance contextEntityInstance, final long targetX, final long targetY, final long targetZ,
             final long yaw, final long pitch, final long zoom, final long panX, final long panY, final BasePK createdBy) {
-        var partyApplicationViewCamera = partyApplicationViewCameraFactory.create(party, applicationView, contextEntityInstance, contextKey(contextEntityInstance),
-                targetX, targetY, targetZ, yaw, pitch, zoom, panX, panY, session.getStartTime(), Session.MAX_TIME);
+        var partyApplicationViewCamera = partyApplicationViewCameraFactory.create(party, applicationView, contextEntityInstance,
+                CameraContextKey.from(contextEntityInstance), targetX, targetY, targetZ, yaw, pitch, zoom, panX, panY,
+                session.getStartTime(), Session.MAX_TIME);
 
         sendEvent(party.getPrimaryKey(), EventTypes.MODIFY, partyApplicationViewCamera.getPrimaryKey(), EventTypes.CREATE, createdBy);
 
@@ -95,7 +92,7 @@ public class PartyApplicationViewCameraControl
                 .from(PartyApplicationViewCameras)
                 .where(PartyApplicationViewCameras.PARTY.eq(party.getPrimaryKey()),
                         PartyApplicationViewCameras.APPLICATION_VIEW.eq(applicationView.getPrimaryKey()),
-                        PartyApplicationViewCameras.CONTEXT_KEY.eq(contextKey(contextEntityInstance)),
+                        PartyApplicationViewCameras.CONTEXT_KEY.eq(CameraContextKey.from(contextEntityInstance)),
                         PartyApplicationViewCameras.THRU_TIME.eq(Session.MAX_TIME));
 
         var query = switch(entityPermission) {

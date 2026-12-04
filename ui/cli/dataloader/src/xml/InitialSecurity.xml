@@ -8240,6 +8240,24 @@
                 <securityRoleDescription languageIsoName="en" description="Party Application View Camera List" />
             </securityRole>
         </securityRoleGroup>
+        <securityRoleGroup securityRoleGroupName="PartyApplicationViewCameraPreference" parentSecurityRoleGroupName="PartyComponent" isDefault="false" sortOrder="1">
+            <securityRoleGroupDescription languageIsoName="en" description="Party Application View Camera Preference" />
+            <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Application View Camera Preference Create" />
+            </securityRole>
+            <securityRole securityRoleName="Edit" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Application View Camera Preference Edit" />
+            </securityRole>
+            <securityRole securityRoleName="Delete" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Application View Camera Preference Delete" />
+            </securityRole>
+            <securityRole securityRoleName="Review" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Application View Camera Preference Review" />
+            </securityRole>
+            <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Party Application View Camera Preference List" />
+            </securityRole>
+        </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="PartyEntityType" parentSecurityRoleGroupName="PartyComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Party Entity Type" />
             <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
@@ -10813,6 +10831,11 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCamera" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCamera" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCamera" securityRoleName="List" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCameraPreference" securityRoleName="Create" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCameraPreference" securityRoleName="Edit" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCameraPreference" securityRoleName="Delete" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCameraPreference" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="PartyApplicationViewCameraPreference" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityType" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityType" securityRoleName="Edit" />
             <partySecurityRoleTemplateRole securityRoleGroupName="PartyEntityType" securityRoleName="Delete" />

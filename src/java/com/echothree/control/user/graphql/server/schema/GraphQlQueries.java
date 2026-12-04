@@ -392,8 +392,10 @@ import com.echothree.control.user.party.server.command.GetPartyAliasesCommand;
 import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUseCommand;
 import com.echothree.control.user.party.server.command.GetPartyApplicationEditorUsesCommand;
 import com.echothree.control.user.party.server.command.GetPartyCommand;
+import com.echothree.control.user.party.server.command.GetPartyApplicationViewCameraPreferenceCommand;
 import com.echothree.control.user.party.server.command.GetPartyApplicationViewCameraCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityInstancePositionCommand;
+import com.echothree.control.user.party.server.command.GetPartyApplicationViewCameraPreferencesCommand;
 import com.echothree.control.user.party.server.command.GetPartyApplicationViewCamerasCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityInstancePositionsCommand;
 import com.echothree.control.user.party.server.command.GetPartyEntityTypeCommand;
@@ -787,6 +789,7 @@ import com.echothree.model.control.party.server.graphql.PartyAliasTypeObject;
 import com.echothree.model.control.party.server.graphql.PartyEntityTypeObject;
 import com.echothree.model.control.party.server.graphql.PartyApplicationEditorUseObject;
 import com.echothree.model.control.party.server.graphql.PartyApplicationViewCameraObject;
+import com.echothree.model.control.party.server.graphql.PartyApplicationViewCameraPreferenceObject;
 import com.echothree.model.control.party.server.graphql.PartyEntityInstancePositionObject;
 import com.echothree.model.control.party.server.graphql.PartyObject;
 import com.echothree.model.control.party.server.graphql.PartyTypeObject;
@@ -1216,6 +1219,7 @@ import com.echothree.model.data.party.common.PartyConstants;
 import com.echothree.model.data.party.common.PartyDepartmentConstants;
 import com.echothree.model.data.party.common.PartyDivisionConstants;
 import com.echothree.model.data.party.common.PartyApplicationViewCameraConstants;
+import com.echothree.model.data.party.common.PartyApplicationViewCameraPreferenceConstants;
 import com.echothree.model.data.party.common.PartyEntityInstancePositionConstants;
 import com.echothree.model.data.party.common.PartyEntityTypeConstants;
 import com.echothree.model.data.party.common.PartyTypeConstants;
@@ -1232,6 +1236,7 @@ import com.echothree.model.data.party.server.entity.PartyCompany;
 import com.echothree.model.data.party.server.entity.PartyDepartment;
 import com.echothree.model.data.party.server.entity.PartyDivision;
 import com.echothree.model.data.party.server.entity.PartyApplicationViewCamera;
+import com.echothree.model.data.party.server.entity.PartyApplicationViewCameraPreference;
 import com.echothree.model.data.party.server.entity.PartyEntityInstancePosition;
 import com.echothree.model.data.party.server.entity.PartyEntityType;
 import com.echothree.model.data.party.server.entity.PartyType;
@@ -16843,6 +16848,74 @@ public interface GraphQlQueries {
                             .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
 
                     data = new CountedObjects<>(objectLimiter, partyApplicationViewCameras);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("partyApplicationViewCameraPreference")
+    static PartyApplicationViewCameraPreferenceObject partyApplicationViewCameraPreference(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") @GraphQLNonNull final String applicationName,
+            @GraphQLName("applicationViewName") @GraphQLNonNull final String applicationViewName,
+            @GraphQLName("contextId") @GraphQLID final String contextEntityInstanceId) {
+        PartyApplicationViewCameraPreference partyApplicationViewCameraPreference;
+
+        try {
+            var commandForm = PartyUtil.getHome().getGetPartyApplicationViewCameraPreferenceForm();
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationViewName(applicationViewName);
+            commandForm.setUuid(contextEntityInstanceId);
+
+            partyApplicationViewCameraPreference = CDI.current().select(GetPartyApplicationViewCameraPreferenceCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return partyApplicationViewCameraPreference == null ? null : new PartyApplicationViewCameraPreferenceObject(partyApplicationViewCameraPreference);
+    }
+
+    @GraphQLField
+    @GraphQLName("partyApplicationViewCameraPreferences")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<PartyApplicationViewCameraPreferenceObject> partyApplicationViewCameraPreferences(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("applicationName") final String applicationName,
+            @GraphQLName("applicationViewName") final String applicationViewName,
+            @GraphQLName("contextId") @GraphQLID final String contextEntityInstanceId) {
+        CountingPaginatedData<PartyApplicationViewCameraPreferenceObject> data;
+
+        try {
+            var commandForm = PartyUtil.getHome().getGetPartyApplicationViewCameraPreferencesForm();
+            var command = CDI.current().select(GetPartyApplicationViewCameraPreferencesCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setPartyName(partyName);
+            commandForm.setApplicationName(applicationName);
+            commandForm.setApplicationViewName(applicationViewName);
+            commandForm.setUuid(contextEntityInstanceId);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, PartyApplicationViewCameraPreferenceConstants.COMPONENT_VENDOR_NAME,
+                        PartyApplicationViewCameraPreferenceConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var entities = command.getEntitiesForGraphQl(userVisitPK, commandForm);
+                    var partyApplicationViewCameraPreferences = entities.stream()
+                            .map(PartyApplicationViewCameraPreferenceObject::new)
+                            .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                    data = new CountedObjects<>(objectLimiter, partyApplicationViewCameraPreferences);
                 }
             }
         } catch (NamingException ex) {

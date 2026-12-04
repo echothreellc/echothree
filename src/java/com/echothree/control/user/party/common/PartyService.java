@@ -517,4 +517,18 @@ public interface PartyService
 
     CommandResult<VoidResult> deletePartyApplicationViewCamera(UserVisitPK userVisitPK, DeletePartyApplicationViewCameraForm form);
 
+    // --------------------------------------------------------------------------------
+    //   Party Application View Camera Preferences
+    // --------------------------------------------------------------------------------
+
+    CommandResult<VoidResult> createPartyApplicationViewCameraPreference(UserVisitPK userVisitPK, CreatePartyApplicationViewCameraPreferenceForm form);
+
+    CommandResult<EditPartyApplicationViewCameraPreferenceResult> editPartyApplicationViewCameraPreference(UserVisitPK userVisitPK, EditPartyApplicationViewCameraPreferenceForm form);
+
+    CommandResult<GetPartyApplicationViewCameraPreferenceResult> getPartyApplicationViewCameraPreference(UserVisitPK userVisitPK, GetPartyApplicationViewCameraPreferenceForm form);
+
+    CommandResult<GetPartyApplicationViewCameraPreferencesResult> getPartyApplicationViewCameraPreferences(UserVisitPK userVisitPK, GetPartyApplicationViewCameraPreferencesForm form);
+
+    CommandResult<VoidResult> deletePartyApplicationViewCameraPreference(UserVisitPK userVisitPK, DeletePartyApplicationViewCameraPreferenceForm form);
+
 }
