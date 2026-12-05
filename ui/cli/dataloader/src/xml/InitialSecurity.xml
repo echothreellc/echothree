@@ -6028,8 +6028,8 @@
             <securityRole securityRoleName="Choices" isDefault="false" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Entity List Item Choices" />
             </securityRole>
-            <securityRole securityRoleName="Description" isDefault="false" sortOrder="1">
-                <securityRoleDescription languageIsoName="en" description="Entity List Item Description" />
+            <securityRole securityRoleName="Translation" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Entity List Item Translation" />
             </securityRole>
             <securityRole securityRoleName="Search" isDefault="false" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Entity List Item Search" />
@@ -10206,7 +10206,7 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityListItem" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityListItem" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityListItem" securityRoleName="Choices" />
-            <partySecurityRoleTemplateRole securityRoleGroupName="EntityListItem" securityRoleName="Description" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="EntityListItem" securityRoleName="Translation" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityListItem" securityRoleName="Search" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityIntegerRange" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityIntegerRange" securityRoleName="Edit" />

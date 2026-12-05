@@ -55,19 +55,19 @@ public class DescriptionAction
             var entityTypeName = request.getParameter(ParameterConstants.ENTITY_TYPE_NAME);
             var entityAttributeName = request.getParameter(ParameterConstants.ENTITY_ATTRIBUTE_NAME);
             var entityListItemName = request.getParameter(ParameterConstants.ENTITY_LIST_ITEM_NAME);
-            var commandForm = CoreUtil.getHome().getGetEntityListItemDescriptionsForm();
+            var commandForm = CoreUtil.getHome().getGetEntityListItemTranslationsForm();
             
             commandForm.setComponentVendorName(componentVendorName);
             commandForm.setEntityTypeName(entityTypeName);
             commandForm.setEntityAttributeName(entityAttributeName);
             commandForm.setEntityListItemName(entityListItemName);
 
-            var commandResult = CoreUtil.getHome().getEntityListItemDescriptions(getUserVisitPK(request), commandForm);
+            var commandResult = CoreUtil.getHome().getEntityListItemTranslations(getUserVisitPK(request), commandForm);
             var executionResult = commandResult.getExecutionResult();
             var result = executionResult.getResult();
             
             request.setAttribute(AttributeConstants.ENTITY_LIST_ITEM, result.getEntityListItem());
-            request.setAttribute(AttributeConstants.ENTITY_LIST_ITEM_DESCRIPTIONS, result.getEntityListItemDescriptions());
+            request.setAttribute(AttributeConstants.ENTITY_LIST_ITEM_TRANSLATIONS, result.getEntityListItemTranslations());
             forwardKey = ForwardConstants.DISPLAY;
         } catch (NamingException ne) {
             forwardKey = ForwardConstants.ERROR_500;

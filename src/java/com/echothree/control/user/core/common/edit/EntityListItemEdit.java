@@ -17,7 +17,7 @@
 package com.echothree.control.user.core.common.edit;
 
 public interface EntityListItemEdit
-        extends EntityListItemDescriptionEdit {
+        extends EntityListItemTranslationEdit {
     
     String getEntityListItemName();
     void setEntityListItemName(String entityListItemName);

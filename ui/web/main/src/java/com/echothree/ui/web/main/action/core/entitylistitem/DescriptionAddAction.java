@@ -38,7 +38,7 @@ import org.apache.struts.action.ActionMapping;
 @SproutAction(
     path = "/Core/EntityListItem/DescriptionAdd",
     mappingClass = SecureActionMapping.class,
-    name = "CoreEntityListItemDescriptionAdd",
+    name = "CoreEntityListItemTranslationAdd",
     properties = {
         @SproutProperty(property = "secure", value = "true")
     },
@@ -64,7 +64,7 @@ public class DescriptionAddAction
                 var actionForm = (DescriptionAddActionForm)form;
                 
                 if(wasPost(request)) {
-                    var commandForm = CoreUtil.getHome().getCreateEntityListItemDescriptionForm();
+                    var commandForm = CoreUtil.getHome().getCreateEntityListItemTranslationForm();
                     
                     if(componentVendorName == null)
                         componentVendorName = actionForm.getComponentVendorName();
@@ -81,8 +81,10 @@ public class DescriptionAddAction
                     commandForm.setEntityListItemName(entityListItemName);
                     commandForm.setLanguageIsoName(actionForm.getLanguageChoice());
                     commandForm.setDescription(actionForm.getDescription());
+                    commandForm.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+                    commandForm.setGuidance(actionForm.getGuidance());
 
-                    var commandResult = CoreUtil.getHome().createEntityListItemDescription(getUserVisitPK(request), commandForm);
+                    var commandResult = CoreUtil.getHome().createEntityListItemTranslation(getUserVisitPK(request), commandForm);
                     
                     if(commandResult.hasErrors()) {
                         setCommandResultAttribute(request, commandResult);

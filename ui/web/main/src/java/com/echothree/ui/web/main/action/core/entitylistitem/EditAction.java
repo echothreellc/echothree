@@ -91,6 +91,8 @@ public class EditAction
                     edit.setIsDefault(actionForm.getIsDefault().toString());
                     edit.setSortOrder(actionForm.getSortOrder());
                     edit.setDescription(actionForm.getDescription());
+                    edit.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+                    edit.setGuidance(actionForm.getGuidance());
 
                     var commandResult = CoreUtil.getHome().editEntityListItem(getUserVisitPK(request), commandForm);
                     
@@ -128,6 +130,8 @@ public class EditAction
                             actionForm.setIsDefault(Boolean.valueOf(edit.getIsDefault()));
                             actionForm.setSortOrder(edit.getSortOrder());
                             actionForm.setDescription(edit.getDescription());
+                            actionForm.setGuidanceMimeTypeChoice(edit.getGuidanceMimeTypeName());
+                            actionForm.setGuidance(edit.getGuidance());
                         }
                         
                         request.setAttribute(AttributeConstants.ENTITY_LOCK, result.getEntityLock());

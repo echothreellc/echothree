@@ -20,7 +20,7 @@
 
 <html:html xhtml="true">
     <head>
-        <title>Entity List Item Descriptions</title>
+        <title><fmt:message key="pageTitle.entityListItemTranslations" /></title>
         <html:base/>
         <%@ include file="../../include/environment.jsp" %>
     </head>
@@ -51,7 +51,7 @@
                     <c:param name="EntityAttributeName" value="${entityAttributeName}" />
                     <c:param name="EntityListItemName" value="${entityListItemName}" />
                 </c:url>
-                <a href="${descriptionsUrl}">Descriptions</a> &gt;&gt;
+                <a href="${descriptionsUrl}"><fmt:message key="navigation.entityListItemTranslations" /></a> &gt;&gt;
                 Add
             </h2>
         </div>
@@ -80,6 +80,21 @@
                                 <p><c:out value="${errorMessage}" /></p>
                             </et:validationErrors>
                         </td>
+                    </tr>
+                    <tr>
+                        <td align="right"><fmt:message key="label.guidanceMimeTypeChoice" />:</td>
+                        <td>
+                            <html:select property="guidanceMimeTypeChoice">
+                                <html:optionsCollection property="guidanceMimeTypeChoices" />
+                            </html:select>
+                            <et:validationErrors id="errorMessage" property="GuidanceMimeTypeName">
+                                <p><c:out value="${errorMessage}" /></p>
+                            </et:validationErrors>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right"><fmt:message key="label.guidance" />:</td>
+                        <td><html:textarea property="guidance" cols="60" rows="5" /></td>
                     </tr>
                     <tr>
                         <td>

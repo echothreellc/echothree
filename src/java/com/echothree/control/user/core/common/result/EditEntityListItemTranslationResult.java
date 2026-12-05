@@ -16,18 +16,14 @@
 
 package com.echothree.control.user.core.common.result;
 
-import com.echothree.model.control.core.common.transfer.EntityListItemDescriptionTransfer;
-import com.echothree.model.control.core.common.transfer.EntityListItemTransfer;
-import com.echothree.util.common.command.BaseResult;
-import java.util.List;
+import com.echothree.control.user.core.common.edit.EntityListItemTranslationEdit;
+import com.echothree.model.control.core.common.transfer.EntityListItemTranslationTransfer;
+import com.echothree.util.common.command.BaseEditResult;
 
-public interface GetEntityListItemDescriptionsResult
-        extends BaseResult {
-    
-    EntityListItemTransfer getEntityListItem();
-    void setEntityListItem(EntityListItemTransfer entityListItem);
-    
-    List<EntityListItemDescriptionTransfer> getEntityListItemDescriptions();
-    void setEntityListItemDescriptions(List<EntityListItemDescriptionTransfer> entityListItemDescriptions);
-    
+public interface EditEntityListItemTranslationResult
+        extends BaseEditResult<EntityListItemTranslationEdit> {
+
+    EntityListItemTranslationTransfer getEntityListItemTranslation();
+    void setEntityListItemTranslation(EntityListItemTranslationTransfer entityListItemTranslation);
+
 }

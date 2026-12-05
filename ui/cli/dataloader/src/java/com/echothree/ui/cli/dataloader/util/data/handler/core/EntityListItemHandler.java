@@ -50,8 +50,8 @@ public class EntityListItemHandler
     @Override
     public void startElement(String namespaceURI, String localName, String qName, Attributes attrs)
             throws SAXException {
-        if(localName.equals("entityListItemDescription")) {
-            var commandForm = CoreFormFactory.getCreateEntityListItemDescriptionForm();
+        if(localName.equals("entityListItemTranslation")) {
+            var commandForm = CoreFormFactory.getCreateEntityListItemTranslationForm();
 
             commandForm.setComponentVendorName(componentVendorName);
             commandForm.setEntityTypeName(entityTypeName);
@@ -59,7 +59,7 @@ public class EntityListItemHandler
             commandForm.setEntityListItemName(entityListItemName);
             commandForm.set(getAttrsMap(attrs));
 
-            checkCommandResult(commandForm, coreService.createEntityListItemDescription(initialDataParser.getUserVisit(), commandForm));
+            checkCommandResult(commandForm, coreService.createEntityListItemTranslation(initialDataParser.getUserVisit(), commandForm));
         }
     }
 

@@ -19,30 +19,61 @@ package com.echothree.model.control.core.common.transfer;
 import com.echothree.model.control.party.common.transfer.LanguageTransfer;
 import com.echothree.util.common.transfer.BaseTransfer;
 
-public class EntityListItemDescriptionTransfer
+public class EntityListItemTranslationTransfer
         extends BaseTransfer {
-    
-    LanguageTransfer language;
-    EntityListItemTransfer entityListItem;
-    String description;
-    
-    /** Creates a new instance of EntityListItemDescriptionTransfer */
-    public EntityListItemDescriptionTransfer(LanguageTransfer language, EntityListItemTransfer entityListItem, String description) {
-        this.language = language;
+
+    private EntityListItemTransfer entityListItem;
+    private LanguageTransfer language;
+    private String description;
+    private MimeTypeTransfer guidanceMimeType;
+    private String guidance;
+
+    public EntityListItemTranslationTransfer(EntityListItemTransfer entityListItem, LanguageTransfer language, String description, MimeTypeTransfer guidanceMimeType, String guidance) {
         this.entityListItem = entityListItem;
+        this.language = language;
         this.description = description;
+        this.guidanceMimeType = guidanceMimeType;
+        this.guidance = guidance;
     }
-    
+
     public LanguageTransfer getLanguage() {
         return language;
     }
-        
+
+    public void setLanguage(LanguageTransfer language) {
+        this.language = language;
+    }
+
     public EntityListItemTransfer getEntityListItem() {
         return entityListItem;
     }
-    
+
+    public void setEntityListItem(EntityListItemTransfer entityListItem) {
+        this.entityListItem = entityListItem;
+    }
+
     public String getDescription() {
         return description;
     }
-    
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public MimeTypeTransfer getGuidanceMimeType() {
+        return guidanceMimeType;
+    }
+
+    public void setGuidanceMimeType(MimeTypeTransfer guidanceMimeType) {
+        this.guidanceMimeType = guidanceMimeType;
+    }
+
+    public String getGuidance() {
+        return guidance;
+    }
+
+    public void setGuidance(String guidance) {
+        this.guidance = guidance;
+    }
+
 }

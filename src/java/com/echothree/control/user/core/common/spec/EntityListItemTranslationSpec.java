@@ -14,13 +14,13 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.form;
+package com.echothree.control.user.core.common.spec;
 
-import com.echothree.control.user.core.common.spec.EntityListItemDescriptionSpec;
+import com.echothree.control.user.party.common.spec.LanguageSpec;
 
-public interface GetEntityListItemDescriptionForm
-        extends EntityListItemDescriptionSpec {
-    
-    // Nothing additoinal beyond EntityListItemDescriptionSpec
-    
+public interface EntityListItemTranslationSpec
+        extends EntityListItemSpec, LanguageSpec {
+
+    // Nothing additional beyond EntityListItemSpec, LanguageSpec
+
 }

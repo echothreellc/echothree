@@ -90,16 +90,16 @@
                     <entityAttributeTranslation languageIsoName="en" description="Example List Item" />
                     <entityAttributeEntityAttributeGroup entityAttributeGroupName="DEFAULT" sortOrder="1" />
                     <entityListItem entityListItemName="CHOICE_1" isDefault="true" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 1" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 1" />
                     </entityListItem>
                     <entityListItem entityListItemName="CHOICE_2" isDefault="false" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 2" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 2" />
                     </entityListItem>
                     <entityListItem entityListItemName="CHOICE_3" isDefault="false" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 3" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 3" />
                     </entityListItem>
                     <entityListItem entityListItemName="CHOICE_4" isDefault="false" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 4" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 4" />
                     </entityListItem>
                 </entityAttribute>
                 <entityAttribute entityAttributeName="EXAMPLE_MULTIPLELISTITEM" entityAttributeTypeName="MULTIPLELISTITEM" trackRevisions="true"
@@ -107,16 +107,16 @@
                     <entityAttributeTranslation languageIsoName="en" description="Example Multiple List Item" />
                     <entityAttributeEntityAttributeGroup entityAttributeGroupName="DEFAULT" sortOrder="1" />
                     <entityListItem entityListItemName="CHOICE_1" isDefault="true" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 1" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 1" />
                     </entityListItem>
                     <entityListItem entityListItemName="CHOICE_2" isDefault="false" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 2" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 2" />
                     </entityListItem>
                     <entityListItem entityListItemName="CHOICE_3" isDefault="false" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 3" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 3" />
                     </entityListItem>
                     <entityListItem entityListItemName="CHOICE_4" isDefault="false" sortOrder="1">
-                        <entityListItemDescription languageIsoName="en" description="Choice 4" />
+                        <entityListItemTranslation languageIsoName="en" description="Choice 4" />
                     </entityListItem>
                 </entityAttribute>
                 <commentType commentTypeName="ITEM_CUSTOMER" workflowName="ITEM_CUSTOMER_COMMENT_STATUS" workflowEntranceName="NEW_REVIEW"

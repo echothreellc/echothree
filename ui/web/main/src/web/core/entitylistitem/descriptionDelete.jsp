@@ -20,7 +20,7 @@
 
 <html:html xhtml="true">
     <head>
-        <title>Entity List Item Descriptions</title>
+        <title><fmt:message key="pageTitle.entityListItemTranslations" /></title>
         <html:base/>
         <%@ include file="../../include/environment.jsp" %>
     </head>
@@ -31,34 +31,34 @@
                 <a href="<c:url value="/action/Core/Main" />">Core</a> &gt;&gt;
                 <a href="<c:url value="/action/Core/ComponentVendor/Main" />">Component Vendors</a> &gt;&gt;
                 <c:url var="entityTypesUrl" value="/action/Core/EntityType/Main">
-                    <c:param name="ComponentVendorName" value="${entityListItemDescription.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="ComponentVendorName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
                 </c:url>
                 <a href="${entityTypesUrl}">Entity Types</a> &gt;&gt;
                 <c:url var="entityAttributesUrl" value="/action/Core/EntityAttribute/Main">
-                    <c:param name="ComponentVendorName" value="${entityListItemDescription.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
-                    <c:param name="EntityTypeName" value="${entityListItemDescription.entityListItem.entityAttribute.entityType.entityTypeName}" />
+                    <c:param name="ComponentVendorName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="EntityTypeName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityType.entityTypeName}" />
                 </c:url>
                 <a href="${entityAttributesUrl}">Entity Attributes</a> &gt;&gt;
                 <c:url var="entityListItemUrl" value="/action/Core/EntityListItem/Main">
-                    <c:param name="ComponentVendorName" value="${entityListItemDescription.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
-                    <c:param name="EntityTypeName" value="${entityListItemDescription.entityListItem.entityAttribute.entityType.entityTypeName}" />
-                    <c:param name="EntityAttributeName" value="${entityListItemDescription.entityListItem.entityAttribute.entityAttributeName}" />
+                    <c:param name="ComponentVendorName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="EntityTypeName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityType.entityTypeName}" />
+                    <c:param name="EntityAttributeName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityAttributeName}" />
                 </c:url>
                 <a href="${entityListItemUrl}">Entity List Items</a> &gt;&gt;
                 <c:url var="descriptionsUrl" value="/action/Core/EntityListItem/Description">
-                    <c:param name="ComponentVendorName" value="${entityListItemDescription.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
-                    <c:param name="EntityTypeName" value="${entityListItemDescription.entityListItem.entityAttribute.entityType.entityTypeName}" />
-                    <c:param name="EntityAttributeName" value="${entityListItemDescription.entityListItem.entityAttribute.entityAttributeName}" />
-                    <c:param name="EntityListItemName" value="${entityListItemDescription.entityListItem.entityListItemName}" />
+                    <c:param name="ComponentVendorName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="EntityTypeName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityType.entityTypeName}" />
+                    <c:param name="EntityAttributeName" value="${entityListItemTranslation.entityListItem.entityAttribute.entityAttributeName}" />
+                    <c:param name="EntityListItemName" value="${entityListItemTranslation.entityListItem.entityListItemName}" />
                 </c:url>
-                <a href="${descriptionsUrl}">Descriptions</a> &gt;&gt;
+                <a href="${descriptionsUrl}"><fmt:message key="navigation.entityListItemTranslations" /></a> &gt;&gt;
                 Delete
             </h2>
         </div>
         <div id="Content">
-            <p>You are about to delete the <c:out value="${entityListItemDescription.language.description}" />
-            <c:out value="${fn:toLowerCase(partyEntityType.entityType.description)}" /> for &quot;<c:out value="${entityListItemDescription.entityListItem.description}" />&quot;
-            (<c:out value="${entityListItemDescription.entityListItem.entityListItemName}" />).</p>
+            <p>You are about to delete the <c:out value="${entityListItemTranslation.language.description}" />
+            <c:out value="${fn:toLowerCase(partyEntityType.entityType.description)}" /> for &quot;<c:out value="${entityListItemTranslation.entityListItem.description}" />&quot;
+            (<c:out value="${entityListItemTranslation.entityListItem.entityListItemName}" />).</p>
             <et:executionErrors id="errorMessage">
                 <p class="executionErrors"><c:out value="${errorMessage}" /></p><br />
             </et:executionErrors>

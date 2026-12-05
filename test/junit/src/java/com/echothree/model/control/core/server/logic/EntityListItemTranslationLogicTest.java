@@ -16,15 +16,16 @@
 
 package com.echothree.model.control.core.server.logic;
 
-import com.echothree.model.control.core.common.exception.DuplicateEntityListItemDescriptionException;
+import com.echothree.model.control.core.common.exception.DuplicateEntityListItemTranslationException;
 import com.echothree.model.control.core.common.exception.UnknownEntityListItemNameException;
 import com.echothree.model.control.core.server.control.CoreControl;
 import com.echothree.model.control.party.common.exception.UnknownLanguageIsoNameException;
+import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.data.core.common.pk.ComponentVendorPK;
 import com.echothree.model.data.core.common.pk.EntityAttributePK;
 import com.echothree.model.data.core.common.pk.EntityAttributeTypePK;
-import com.echothree.model.data.core.common.pk.EntityListItemDescriptionPK;
+import com.echothree.model.data.core.common.pk.EntityListItemTranslationPK;
 import com.echothree.model.data.core.common.pk.EntityListItemPK;
 import com.echothree.model.data.core.common.pk.EntityTypePK;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
@@ -32,7 +33,8 @@ import com.echothree.model.data.core.server.entity.ComponentVendorDetail;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
 import com.echothree.model.data.core.server.entity.EntityAttributeDetail;
 import com.echothree.model.data.core.server.entity.EntityListItem;
-import com.echothree.model.data.core.server.entity.EntityListItemDescription;
+import com.echothree.model.data.core.server.entity.EntityListItemTranslation;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.entity.EntityListItemDetail;
 import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.EntityTypeDetail;
@@ -40,7 +42,7 @@ import com.echothree.model.data.core.server.value.ComponentVendorDetailValue;
 import com.echothree.model.data.core.server.value.ComponentVendorValue;
 import com.echothree.model.data.core.server.value.EntityAttributeDetailValue;
 import com.echothree.model.data.core.server.value.EntityAttributeValue;
-import com.echothree.model.data.core.server.value.EntityListItemDescriptionValue;
+import com.echothree.model.data.core.server.value.EntityListItemTranslationValue;
 import com.echothree.model.data.core.server.value.EntityListItemDetailValue;
 import com.echothree.model.data.core.server.value.EntityListItemValue;
 import com.echothree.model.data.core.server.value.EntityTypeDetailValue;
@@ -63,18 +65,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings("UnnecessaryAssignment") // Supply CDI dependencies without a container.
 @ResourceLock("CDIProvider")
-public class EntityListItemDescriptionLogicTest {
+public class EntityListItemTranslationLogicTest {
 
     private static class TestLogic extends EntityListItemLogic {
         private final PartyPK createdBy = new PartyPK(1L);
         private final Language language = new Language(new LanguageValue(new LanguagePK(1L), "en", false, 0), EntityPermission.READ_ONLY);
         private final EntityListItem entityListItem;
-        private final EntityListItemDescription entityListItemDescription;
+        private final EntityListItemTranslation entityListItemTranslation;
         private boolean missingListItem;
         private boolean missingLanguage;
         private boolean duplicate;
         private int languageLookups;
-        private int descriptionLookups;
+        private int translationLookups;
         private int writes;
 
         TestLogic() {
@@ -125,8 +127,8 @@ public class EntityListItemDescriptionLogicTest {
                     return entityListItemDetail;
                 }
             };
-            entityListItemDescription = new EntityListItemDescription(new EntityListItemDescriptionValue(new EntityListItemDescriptionPK(1L), entityListItemPK,
-                    language.getPrimaryKey(), "Description", 1L, Long.MAX_VALUE), EntityPermission.READ_WRITE);
+            entityListItemTranslation = new EntityListItemTranslation(new EntityListItemTranslationValue(new EntityListItemTranslationPK(1L), entityListItemPK,
+                    language.getPrimaryKey(), "Description", null, null, 1L, Long.MAX_VALUE), EntityPermission.READ_WRITE);
             languageLogic = new LanguageLogic() {
                 @Override
                 public Language getLanguageByName(ExecutionErrorAccumulator eea, String name) {
@@ -140,21 +142,21 @@ public class EntityListItemDescriptionLogicTest {
             };
             coreControl = new CoreControl() {
                 @Override
-                public EntityListItemDescription getEntityListItemDescription(EntityListItem group, Language suppliedLanguage) {
+                public EntityListItemTranslation getEntityListItemTranslation(EntityListItem group, Language suppliedLanguage) {
                     assertSame(entityListItem, group);
                     assertSame(language, suppliedLanguage);
-                    descriptionLookups++;
-                    return duplicate ? entityListItemDescription : null;
+                    translationLookups++;
+                    return duplicate ? entityListItemTranslation : null;
                 }
 
                 @Override
-                public EntityListItemDescription createEntityListItemDescription(EntityListItem group, Language suppliedLanguage, String description, BasePK actor) {
+                public EntityListItemTranslation createEntityListItemTranslation(EntityListItem group, Language suppliedLanguage, String description, MimeType guidanceMimeType, String guidance, BasePK actor) {
                     assertSame(entityListItem, group);
                     assertSame(language, suppliedLanguage);
                     assertSame(createdBy, actor);
                     assertEquals("Description", description);
                     writes++;
-                    return entityListItemDescription;
+                    return entityListItemTranslation;
                 }
             };
         }
@@ -171,42 +173,42 @@ public class EntityListItemDescriptionLogicTest {
             return missingListItem ? null : entityListItem;
         }
 
-        EntityListItemDescription create(ExecutionErrorAccumulator eea) {
-            return createEntityListItemDescription(eea, "VENDOR", "TYPE", "ATTRIBUTE", "LIST_ITEM", "en", "Description", createdBy);
+        EntityListItemTranslation create(ExecutionErrorAccumulator eea) {
+            return createEntityListItemTranslation(eea, "VENDOR", "TYPE", "ATTRIBUTE", "LIST_ITEM", "en", "Description", null, null, createdBy);
         }
     }
 
     @Test
-    void createsDescriptionWithResolvedListItemLanguageAndActor() {
+    void createsTranslationWithResolvedListItemLanguageAndActor() {
         var logic = new TestLogic();
         var errors = new DummyExecutionErrorAccumulator();
-        assertSame(logic.entityListItemDescription, logic.create(errors));
+        assertSame(logic.entityListItemTranslation, logic.create(errors));
         assertFalse(errors.hasExecutionErrors());
-        assertEquals(1, logic.descriptionLookups);
+        assertEquals(1, logic.translationLookups);
         assertEquals(1, logic.writes);
     }
 
     @Test
-    void missingListItemStopsBeforeLanguageAndDescriptionLookups() {
+    void missingListItemStopsBeforeLanguageAndTranslationLookups() {
         var logic = new TestLogic();
         logic.missingListItem = true;
         var errors = new DummyExecutionErrorAccumulator();
         assertNull(logic.create(errors));
         assertTrue(errors.hasExecutionErrors());
         assertEquals(0, logic.languageLookups);
-        assertEquals(0, logic.descriptionLookups);
+        assertEquals(0, logic.translationLookups);
         assertEquals(0, logic.writes);
     }
 
     @Test
-    void missingLanguageStopsBeforeDescriptionLookup() {
+    void missingLanguageStopsBeforeTranslationLookup() {
         var logic = new TestLogic();
         logic.missingLanguage = true;
         var errors = new DummyExecutionErrorAccumulator();
         assertNull(logic.create(errors));
         assertTrue(errors.hasExecutionErrors());
         assertEquals(1, logic.languageLookups);
-        assertEquals(0, logic.descriptionLookups);
+        assertEquals(0, logic.translationLookups);
         assertEquals(0, logic.writes);
     }
 
@@ -217,10 +219,39 @@ public class EntityListItemDescriptionLogicTest {
         var errors = new DummyExecutionErrorAccumulator();
         logic.create(errors);
         var error = errors.getExecutionErrors().get(Messages.EXECUTION_ERROR).next();
-        assertEquals(ExecutionErrors.DuplicateEntityListItemDescription.name(), error.getKey());
+        assertEquals(ExecutionErrors.DuplicateEntityListItemTranslation.name(), error.getKey());
         assertArrayEquals(new Object[]{"VENDOR", "TYPE", "ATTRIBUTE", "LIST_ITEM", "en"}, error.getValues());
-        assertEquals(1, logic.descriptionLookups);
+        assertEquals(1, logic.translationLookups);
         assertEquals(0, logic.writes);
+    }
+
+    @Test
+    void fallsBackToTheDefaultLanguageThenTheListItemName() {
+        var logic = new TestLogic();
+        var french = new Language(new LanguageValue(new LanguagePK(2L), "fr", false, 1), EntityPermission.READ_ONLY);
+        var coreControl = new CoreControl() {
+            {
+                partyControl = new PartyControl() {
+                    @Override
+                    public Language getDefaultLanguage() {
+                        return logic.language;
+                    }
+                };
+            }
+
+            @Override
+            public EntityListItemTranslation getEntityListItemTranslation(EntityListItem entityListItem, Language language) {
+                return language.equals(logic.language) && logic.duplicate ? logic.entityListItemTranslation : null;
+            }
+        };
+
+        logic.duplicate = true;
+        assertSame(logic.entityListItemTranslation, coreControl.getBestEntityListItemTranslation(logic.entityListItem, french));
+        assertEquals("Description", coreControl.getBestEntityListItemDescription(logic.entityListItem, french));
+
+        logic.duplicate = false;
+        assertNull(coreControl.getBestEntityListItemTranslation(logic.entityListItem, french));
+        assertEquals("LIST_ITEM", coreControl.getBestEntityListItemDescription(logic.entityListItem, french));
     }
 
     @ParameterizedTest
@@ -235,12 +266,12 @@ public class EntityListItemDescriptionLogicTest {
             switch(scenario) {
                 case "owner" -> messages.assertException(UnknownEntityListItemNameException.class, "UnknownEntityListItemName", () -> logic.create(null));
                 case "language" -> messages.assertException(UnknownLanguageIsoNameException.class, "UnknownLanguageIsoName", () -> logic.create(null));
-                case "duplicate" -> messages.assertException(DuplicateEntityListItemDescriptionException.class, "DuplicateEntityListItemDescription", () -> logic.create(null));
-                default -> assertSame(logic.entityListItemDescription, logic.create(null));
+                case "duplicate" -> messages.assertException(DuplicateEntityListItemTranslationException.class, "DuplicateEntityListItemTranslation", () -> logic.create(null));
+                default -> assertSame(logic.entityListItemTranslation, logic.create(null));
             }
         }
         assertEquals(scenario.equals("owner") ? 0 : 1, logic.languageLookups);
-        assertEquals(scenario.equals("owner") || scenario.equals("language") ? 0 : 1, logic.descriptionLookups);
+        assertEquals(scenario.equals("owner") || scenario.equals("language") ? 0 : 1, logic.translationLookups);
         assertEquals(scenario.equals("success") ? 1 : 0, logic.writes);
     }
 

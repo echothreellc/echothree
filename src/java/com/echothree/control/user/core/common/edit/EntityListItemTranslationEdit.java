@@ -14,13 +14,20 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.spec;
+package com.echothree.control.user.core.common.edit;
 
-import com.echothree.control.user.party.common.spec.LanguageSpec;
+import com.echothree.util.common.form.BaseEdit;
 
-public interface EntityListItemDescriptionSpec
-        extends EntityListItemSpec, LanguageSpec {
-    
-    // Nothing additional beyond EntityAttributeSpec, LanguageSpec
-    
+public interface EntityListItemTranslationEdit
+        extends BaseEdit {
+
+    String getDescription();
+    void setDescription(String description);
+
+    String getGuidanceMimeTypeName();
+    void setGuidanceMimeTypeName(String guidanceMimeTypeName);
+
+    String getGuidance();
+    void setGuidance(String guidance);
+
 }

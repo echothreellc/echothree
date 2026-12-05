@@ -18,26 +18,26 @@ package com.echothree.model.control.core.common.exception;
 
 import com.echothree.util.common.message.Message;
 
-public class DuplicateEntityListItemDescriptionException
+public class DuplicateEntityListItemTranslationException
         extends BaseCoreException {
-    
-    /** Creates a new instance of DuplicateEntityListItemDescriptionException */
-    public DuplicateEntityListItemDescriptionException() {
+
+    /** Creates a new instance of DuplicateEntityListItemTranslationException */
+    public DuplicateEntityListItemTranslationException() {
         super();
     }
-    
-    /** Creates a new instance of DuplicateEntityListItemDescriptionException */
-    public DuplicateEntityListItemDescriptionException(String message) {
+
+    /** Creates a new instance of DuplicateEntityListItemTranslationException */
+    public DuplicateEntityListItemTranslationException(String message) {
         super(message);
     }
-    
-    /** Creates a new instance of DuplicateEntityListItemDescriptionException */
-    public DuplicateEntityListItemDescriptionException(Throwable cause) {
+
+    /** Creates a new instance of DuplicateEntityListItemTranslationException */
+    public DuplicateEntityListItemTranslationException(Throwable cause) {
         super(cause);
     }
-    
-    /** Creates a new instance of DuplicateEntityListItemDescriptionException */
-    public DuplicateEntityListItemDescriptionException(Message message) {
+
+    /** Creates a new instance of DuplicateEntityListItemTranslationException */
+    public DuplicateEntityListItemTranslationException(Message message) {
         super(message);
     }
 

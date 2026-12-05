@@ -16,24 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.util.common.form.BaseForm;
+import com.echothree.control.user.core.common.spec.EntityListItemTranslationSpec;
 
-public interface DeleteEntityListItemDescriptionForm
-        extends BaseForm {
-    
-    String getComponentVendorName();
-    void setComponentVendorName(String componentVendorName);
-    
-    String getEntityTypeName();
-    void setEntityTypeName(String entityTypeName);
-    
-    String getEntityAttributeName();
-    void setEntityAttributeName(String entityAttributeName);
-    
-    String getEntityListItemName();
-    void setEntityListItemName(String entityListItemName);
-    
-    String getLanguageIsoName();
-    void setLanguageIsoName(String languageIsoName);
-    
+public interface DeleteEntityListItemTranslationForm
+        extends EntityListItemTranslationSpec {
+
+    // Nothing additional beyond EntityListItemTranslationSpec
+
 }
