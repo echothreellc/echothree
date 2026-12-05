@@ -24,7 +24,6 @@ import com.echothree.model.data.core.server.entity.EntityAttribute;
 import com.echothree.model.data.core.server.entity.EntityListItem;
 import com.echothree.model.data.core.server.factory.EntityListItemFactory;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BasePaginatedMultipleEntitiesCommand;
@@ -42,15 +41,16 @@ public class GetEntityListItemsCommand
     
     static {
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null),
-                new FieldDefinition("EntityAttributeName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, false, null, null),
+                new FieldDefinition("EntityAttributeName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     EntityAttributeLogic entityAttributeLogic;
-
     
     /** Creates a new instance of GetEntityListItemsCommand */
     public GetEntityListItemsCommand() {
@@ -61,38 +61,22 @@ public class GetEntityListItemsCommand
 
     @Override
     protected void handleForm() {
-        entityAttribute = entityAttributeLogic.getEntityAttributeByName(this,
-                form.getComponentVendorName(), form.getEntityTypeName(), form.getEntityAttributeName());
+        entityAttribute = entityAttributeLogic.getEntityAttributeByUniversalSpec(this, form);
+
+        if(entityAttribute != null) {
+            entityAttributeLogic.checkEntityAttributeType(this, entityAttribute,
+                    EntityAttributeTypes.LISTITEM, EntityAttributeTypes.MULTIPLELISTITEM);
+        }
     }
 
     @Override
     protected Long getTotalEntities() {
-        return hasExecutionErrors() ? null : coreControl.countEntityListItems(entityAttribute);
+        return entityAttribute == null || hasExecutionErrors() ? null : coreControl.countEntityListItems(entityAttribute);
     }
 
     @Override
     protected Collection<EntityListItem> getEntities() {
-        Collection<EntityListItem> entities = null;
-
-        if(!hasExecutionErrors()) {
-            var entityAttributeType = entityAttribute.getLastDetail().getEntityAttributeType();
-            var entityAttributeTypeName = entityAttributeType.getEntityAttributeTypeName();
-
-            if(entityAttributeTypeName.equals(EntityAttributeTypes.LISTITEM.name())
-                    || entityAttributeTypeName.equals(EntityAttributeTypes.MULTIPLELISTITEM.name())) {
-                entities = coreControl.getEntityListItems(entityAttribute);
-            } else {
-                var entityAttributeDetail = entityAttribute.getLastDetail();
-                var entityTypeDetail = entityAttributeDetail.getEntityType().getLastDetail();
-
-                addExecutionError(ExecutionErrors.InvalidEntityAttributeType.name(),
-                        entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName(),
-                        entityTypeDetail.getEntityTypeName(), entityAttributeDetail.getEntityAttributeName(),
-                        entityAttributeTypeName);
-            }
-        }
-
-        return entities;
+        return entityAttribute == null || hasExecutionErrors() ? null : coreControl.getEntityListItems(entityAttribute);
     }
 
     @Override

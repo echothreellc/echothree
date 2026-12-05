@@ -162,8 +162,10 @@ import com.echothree.control.user.core.server.command.GetEntityAttributeGroupsCo
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypeCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypesCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTranslationCommand;
+import com.echothree.control.user.core.server.command.GetEntityListItemCommand;
 import com.echothree.control.user.core.server.command.GetEntityListItemTranslationCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTranslationsCommand;
+import com.echothree.control.user.core.server.command.GetEntityListItemsCommand;
 import com.echothree.control.user.core.server.command.GetEntityListItemTranslationsCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributesCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstanceCommand;
@@ -670,6 +672,7 @@ import com.echothree.model.control.core.server.graphql.EntityAttributeEntityAttr
 import com.echothree.model.control.core.server.graphql.EntityAttributeGroupObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeTranslationObject;
+import com.echothree.model.control.core.server.graphql.EntityListItemObject;
 import com.echothree.model.control.core.server.graphql.EntityListItemTranslationObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeTypeObject;
 import com.echothree.model.control.core.server.graphql.EntityInstanceDescriptionObject;
@@ -1024,6 +1027,7 @@ import com.echothree.model.data.core.common.EntityAliasConstants;
 import com.echothree.model.data.core.common.EntityAliasTypeConstants;
 import com.echothree.model.data.core.common.EntityAttributeConstants;
 import com.echothree.model.data.core.common.EntityAttributeTranslationConstants;
+import com.echothree.model.data.core.common.EntityListItemConstants;
 import com.echothree.model.data.core.common.EntityListItemTranslationConstants;
 import com.echothree.model.data.core.common.EntityAttributeEntityAttributeGroupConstants;
 import com.echothree.model.data.core.common.EntityAttributeGroupConstants;
@@ -1055,6 +1059,7 @@ import com.echothree.model.data.core.server.entity.EntityAlias;
 import com.echothree.model.data.core.server.entity.EntityAliasType;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
 import com.echothree.model.data.core.server.entity.EntityAttributeTranslation;
+import com.echothree.model.data.core.server.entity.EntityListItem;
 import com.echothree.model.data.core.server.entity.EntityListItemTranslation;
 import com.echothree.model.data.core.server.entity.EntityAttributeEntityAttributeGroup;
 import com.echothree.model.data.core.server.entity.EntityAttributeGroup;
@@ -8604,6 +8609,75 @@ public interface GraphQlQueries {
         }
 
         return entityAttributeResultsObject;
+    }
+
+    @GraphQLField
+    @GraphQLName("entityListItem")
+    static EntityListItemObject entityListItem(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("entityTypeName") final String entityTypeName,
+            @GraphQLName("entityAttributeName") final String entityAttributeName,
+            @GraphQLName("entityListItemName") final String entityListItemName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        EntityListItem entityListItem;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetEntityListItemForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setEntityAttributeName(entityAttributeName);
+            commandForm.setEntityListItemName(entityListItemName);
+            commandForm.setUuid(id);
+
+            entityListItem = CDI.current().select(GetEntityListItemCommand.class).get().getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return entityListItem == null ? null : new EntityListItemObject(entityListItem);
+    }
+
+    @GraphQLField
+    @GraphQLName("entityListItems")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<EntityListItemObject> entityListItems(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("entityTypeName") final String entityTypeName,
+            @GraphQLName("entityAttributeName") final String entityAttributeName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        CountingPaginatedData<EntityListItemObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetEntityListItemsForm();
+            var command = CDI.current().select(GetEntityListItemsCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setEntityAttributeName(entityAttributeName);
+            commandForm.setUuid(id);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, EntityListItemConstants.COMPONENT_VENDOR_NAME, EntityListItemConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var entities = command.getEntitiesForGraphQl(userVisitPK, commandForm);
+
+                    var entityListItems = entities.stream()
+                            .map(EntityListItemObject::new)
+                            .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                    data = new CountedObjects<>(objectLimiter, entityListItems);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
     }
 
     @GraphQLField

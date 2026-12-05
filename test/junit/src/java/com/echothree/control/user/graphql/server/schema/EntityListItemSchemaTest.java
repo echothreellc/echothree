@@ -35,8 +35,32 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class EntityListItemSchemaTest {
+
+    @Test
+    public void exposesListItemQueriesByNamesOrId() {
+        var queries = GraphQlSchemaUtils.getInstance().getSchema().getQueryType();
+        for(var name : List.of("entityListItem", "entityListItems")) {
+            var query = queries.getFieldDefinition(name);
+
+            for(var argument : List.of("componentVendorName", "entityTypeName", "entityAttributeName")) {
+                assertEquals(Scalars.GraphQLString, query.getArgument(argument).getType());
+            }
+            assertEquals(Scalars.GraphQLID, query.getArgument("id").getType());
+            assertNull(query.getArgument("entityRef"));
+        }
+
+        var item = queries.getFieldDefinition("entityListItem");
+        assertEquals(Scalars.GraphQLString, item.getArgument("entityListItemName").getType());
+        assertEquals("EntityListItem", GraphQLTypeUtil.simplePrint(item.getType()));
+
+        var items = queries.getFieldDefinition("entityListItems");
+        assertNull(items.getArgument("entityListItemName"));
+        assertNotNull(items.getArgument("first"));
+        assertEquals("EntityListItemConnection!", GraphQLTypeUtil.simplePrint(items.getType()));
+    }
 
     @ParameterizedTest
     @CsvSource({"createEntityListItem", "editEntityListItem"})

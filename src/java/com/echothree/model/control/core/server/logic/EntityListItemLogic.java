@@ -245,8 +245,13 @@ public class EntityListItemLogic
                         entityListItem = coreControl.getEntityListItemByEntityInstance(entityInstance, entityPermission);
                     }
                 } else {
-                    entityListItem = getEntityListItemByName(eea, componentVendorName, entityTypeName, entityAttributeName,
-                            entityListItemName, entityPermission);
+                    var entityAttribute = entityAttributeLogic.getEntityAttributeByName(eea, componentVendorName,
+                            entityTypeName, entityAttributeName);
+
+                    if(entityAttribute != null && entityAttributeLogic.checkEntityAttributeType(eea, entityAttribute,
+                            EntityAttributeTypes.LISTITEM, EntityAttributeTypes.MULTIPLELISTITEM)) {
+                        entityListItem = getEntityListItemByName(eea, entityAttribute, entityListItemName, entityPermission);
+                    }
                 }
             }
             default -> {
