@@ -5878,8 +5878,8 @@
             <securityRole securityRoleName="Review" isDefault="false" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Entity Type Review" />
             </securityRole>
-            <securityRole securityRoleName="Description" isDefault="false" sortOrder="1">
-                <securityRoleDescription languageIsoName="en" description="Entity Type Description" />
+            <securityRole securityRoleName="Translation" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Entity Type Translation" />
             </securityRole>
             <securityRole securityRoleName="Search" isDefault="false" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Entity Type Search" />
@@ -10163,7 +10163,7 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityType" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityType" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityType" securityRoleName="Review" />
-            <partySecurityRoleTemplateRole securityRoleGroupName="EntityType" securityRoleName="Description" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="EntityType" securityRoleName="Translation" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityType" securityRoleName="Search" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityInstance" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityInstance" securityRoleName="Delete" />

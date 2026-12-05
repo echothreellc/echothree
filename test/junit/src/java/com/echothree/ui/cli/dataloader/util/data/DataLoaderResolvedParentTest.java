@@ -305,7 +305,7 @@ class DataLoaderResolvedParentTest
     }
 
     @Test
-    void loadsCoreMetadataAndUpdatesDescriptionsOnRerun() throws Exception {
+    void loadsCoreMetadataAndPreservesTranslationGuidanceOnRerun() throws Exception {
         var service = CoreUtil.getHome();
         var componentVendorName = newTestName();
         var xml = """
@@ -313,7 +313,7 @@ class DataLoaderResolvedParentTest
                     <componentVendors>
                         <componentVendor componentVendorName="%s" description="%s">
                             <entityType entityTypeName="LoaderFixture" %s>
-                                <entityTypeDescription languageIsoName="en" description="%s"/>
+                                <entityTypeTranslation languageIsoName="en" description="%s" %s/>
                             </entityType>
                         </componentVendor>
                     </componentVendors>
@@ -322,9 +322,10 @@ class DataLoaderResolvedParentTest
 
         try {
             loadXml(xml.formatted(componentVendorName, "Loader test vendor",
-                    "keepAllHistory=\"false\" isExtensible=\"false\" sortOrder=\"1\"", "Initial entity description"));
+                    "keepAllHistory=\"false\" isExtensible=\"false\" sortOrder=\"1\"", "Initial entity description",
+                    "guidanceMimeTypeName=\"text/plain\" guidance=\"Identify the loader fixture\""));
             loadXml(xml.formatted(componentVendorName, "Updated vendor",
-                    "sortOrder=\"2\"", "Updated entity description"));
+                    "sortOrder=\"2\"", "Updated entity description", ""));
 
             var getVendorForm = CoreFormFactory.getGetComponentVendorForm();
             getVendorForm.setComponentVendorName(componentVendorName);
@@ -335,11 +336,14 @@ class DataLoaderResolvedParentTest
             getEntityTypeForm.setEntityTypeName("LoaderFixture");
             assertEquals(Integer.valueOf(2), requireSuccess(service.getEntityType(userVisitPK, getEntityTypeForm))
                     .getEntityType().getSortOrder());
-            var getDescriptionForm = CoreFormFactory.getGetEntityTypeDescriptionForm();
-            getDescriptionForm.set(getEntityTypeForm.get());
-            getDescriptionForm.setLanguageIsoName("en");
-            assertEquals("Updated entity description", requireSuccess(service.getEntityTypeDescription(userVisitPK, getDescriptionForm))
-                    .getEntityTypeDescription().getDescription());
+            var getTranslationForm = CoreFormFactory.getGetEntityTypeTranslationForm();
+            getTranslationForm.set(getEntityTypeForm.get());
+            getTranslationForm.setLanguageIsoName("en");
+            var entityTypeTranslation = requireSuccess(service.getEntityTypeTranslation(userVisitPK, getTranslationForm))
+                    .getEntityTypeTranslation();
+            assertEquals("Updated entity description", entityTypeTranslation.getDescription());
+            assertEquals("Identify the loader fixture", entityTypeTranslation.getGuidance());
+            assertEquals("text/plain", entityTypeTranslation.getGuidanceMimeType().getMimeTypeName());
         } finally {
             var deleteForm = CoreFormFactory.getDeleteComponentVendorForm();
             deleteForm.setComponentVendorName(componentVendorName);

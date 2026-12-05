@@ -31,21 +31,21 @@
                 <a href="<c:url value="/action/Core/Main" />">Core</a> &gt;&gt;
                 <a href="<c:url value="/action/Core/ComponentVendor/Main" />">Component Vendors</a> &gt;&gt;
                 <c:url var="entityTypesUrl" value="/action/Core/EntityType/Main">
-                    <c:param name="ComponentVendorName" value="${entityTypeDescription.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="ComponentVendorName" value="${entityTypeTranslation.entityType.componentVendor.componentVendorName}" />
                 </c:url>
                 <a href="${entityTypesUrl}">Entity Types</a> &gt;&gt;
                 <c:url var="descriptionsUrl" value="/action/Core/EntityType/Description">
-                    <c:param name="ComponentVendorName" value="${entityTypeDescription.entityType.componentVendor.componentVendorName}" />
-                    <c:param name="EntityTypeName" value="${entityTypeDescription.entityType.entityTypeName}" />
+                    <c:param name="ComponentVendorName" value="${entityTypeTranslation.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="EntityTypeName" value="${entityTypeTranslation.entityType.entityTypeName}" />
                 </c:url>
                 <a href="${descriptionsUrl}">Descriptions</a> &gt;&gt;
                 Delete
             </h2>
         </div>
         <div id="Content">
-            <p>You are about to delete the <c:out value="${entityTypeDescription.language.description}" />
-            <c:out value="${fn:toLowerCase(partyEntityType.entityType.description)}" /> for &quot;<c:out value="${entityTypeDescription.entityType.description}" />&quot;
-            (<c:out value="${entityTypeDescription.entityType.entityTypeName}" />).</p>
+            <p>You are about to delete the <c:out value="${entityTypeTranslation.language.description}" />
+            <c:out value="${fn:toLowerCase(partyEntityType.entityType.description)}" /> for &quot;<c:out value="${entityTypeTranslation.entityType.description}" />&quot;
+            (<c:out value="${entityTypeTranslation.entityType.entityTypeName}" />).</p>
             <et:executionErrors id="errorMessage">
                 <p class="executionErrors"><c:out value="${errorMessage}" /></p><br />
             </et:executionErrors>

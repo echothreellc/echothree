@@ -508,18 +508,18 @@ public interface CoreService
     CommandResult<VoidResult> deleteEntityLongRange(UserVisitPK userVisitPK, DeleteEntityLongRangeForm form);
     
     // -------------------------------------------------------------------------
-    //   Entity Type Descriptions
+    //   Entity Type Translations
     // -------------------------------------------------------------------------
     
-    CommandResult<VoidResult> createEntityTypeDescription(UserVisitPK userVisitPK, CreateEntityTypeDescriptionForm form);
+    CommandResult<VoidResult> createEntityTypeTranslation(UserVisitPK userVisitPK, CreateEntityTypeTranslationForm form);
     
-    CommandResult<GetEntityTypeDescriptionResult> getEntityTypeDescription(UserVisitPK userVisitPK, GetEntityTypeDescriptionForm form);
+    CommandResult<GetEntityTypeTranslationResult> getEntityTypeTranslation(UserVisitPK userVisitPK, GetEntityTypeTranslationForm form);
     
-    CommandResult<GetEntityTypeDescriptionsResult> getEntityTypeDescriptions(UserVisitPK userVisitPK, GetEntityTypeDescriptionsForm form);
+    CommandResult<GetEntityTypeTranslationsResult> getEntityTypeTranslations(UserVisitPK userVisitPK, GetEntityTypeTranslationsForm form);
     
-    CommandResult<EditEntityTypeDescriptionResult> editEntityTypeDescription(UserVisitPK userVisitPK, EditEntityTypeDescriptionForm form);
+    CommandResult<EditEntityTypeTranslationResult> editEntityTypeTranslation(UserVisitPK userVisitPK, EditEntityTypeTranslationForm form);
     
-    CommandResult<VoidResult> deleteEntityTypeDescription(UserVisitPK userVisitPK, DeleteEntityTypeDescriptionForm form);
+    CommandResult<VoidResult> deleteEntityTypeTranslation(UserVisitPK userVisitPK, DeleteEntityTypeTranslationForm form);
     
     // --------------------------------------------------------------------------------
     //   Mime Type Usage Types

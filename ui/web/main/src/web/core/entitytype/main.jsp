@@ -34,8 +34,8 @@
             </h2>
         </div>
         <div id="Content">
-            <et:checkSecurityRoles securityRoles="Event.List:EntityAttributeGroup.List:EntityType.Create:EntityType.Edit:EntityType.Delete:EntityType.Review:EntityType.Description" />
-            <et:hasSecurityRole securityRoles="EntityType.Edit:EntityType.Description:EntityType.Delete">
+            <et:checkSecurityRoles securityRoles="Event.List:EntityAttributeGroup.List:EntityType.Create:EntityType.Edit:EntityType.Delete:EntityType.Review:EntityType.Translation" />
+            <et:hasSecurityRole securityRoles="EntityType.Edit:EntityType.Translation:EntityType.Delete">
                 <c:set var="linksInSecondRow" value="true" />
             </et:hasSecurityRole>
             <et:hasSecurityRole securityRole="EntityType.Create">
@@ -143,7 +143,7 @@
                         </c:url>
                         <a href="${editUrl}">Edit</a>
                     </et:hasSecurityRole>
-                    <et:hasSecurityRole securityRole="EntityType.Description">
+                    <et:hasSecurityRole securityRole="EntityType.Translation">
                         <c:url var="descriptionsUrl" value="/action/Core/EntityType/Description">
                             <c:param name="ComponentVendorName" value="${entityType.componentVendor.componentVendorName}" />
                             <c:param name="EntityTypeName" value="${entityType.entityTypeName}" />

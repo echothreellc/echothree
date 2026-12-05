@@ -14,20 +14,20 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.result;
+package com.echothree.control.user.core.common.edit;
 
-import com.echothree.model.control.core.common.transfer.EntityTypeDescriptionTransfer;
-import com.echothree.model.control.core.common.transfer.EntityTypeTransfer;
-import com.echothree.util.common.command.BaseResult;
-import java.util.List;
+import com.echothree.util.common.form.BaseEdit;
 
-public interface GetEntityTypeDescriptionsResult
-        extends BaseResult {
-    
-    EntityTypeTransfer getEntityType();
-    void setEntityType(EntityTypeTransfer entityType);
-    
-    List<EntityTypeDescriptionTransfer> getEntityTypeDescriptions();
-    void setEntityTypeDescriptions(List<EntityTypeDescriptionTransfer> entityTypeDescriptions);
-    
+public interface EntityTypeTranslationEdit
+        extends BaseEdit {
+
+    String getDescription();
+    void setDescription(String description);
+
+    String getGuidanceMimeTypeName();
+    void setGuidanceMimeTypeName(String guidanceMimeTypeName);
+
+    String getGuidance();
+    void setGuidance(String guidance);
+
 }

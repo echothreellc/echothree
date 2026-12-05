@@ -82,6 +82,8 @@ public class AddAction
         commandForm.setIsExtensible(actionForm.getIsExtensible().toString());
         commandForm.setSortOrder(actionForm.getSortOrder());
         commandForm.setDescription(actionForm.getDescription());
+        commandForm.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+        commandForm.setGuidance(actionForm.getGuidance());
 
         return CoreUtil.getHome().createEntityType(getUserVisitPK(request), commandForm);
     }

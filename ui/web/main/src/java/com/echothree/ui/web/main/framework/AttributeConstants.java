@@ -475,7 +475,7 @@ public interface AttributeConstants {
     String TIME_ZONE_DESCRIPTIONS = "timeZoneDescriptions";
     String JAVA_TIME_ZONE_NAME = "javaTimeZoneName";
     String SUBSCRIPTION = "subscription";
-    String ENTITY_TYPE_DESCRIPTIONS = "entityTypeDescriptions";
+    String ENTITY_TYPE_TRANSLATIONS = "entityTypeTranslations";
     String ENTITY_LIST_ITEM = "entityListItem";
     String COMMENT_TYPE_DESCRIPTIONS = "commentTypeDescriptions";
     String COMMENT_USAGE_TYPE_DESCRIPTIONS = "commentUsageTypeDescriptions";
@@ -824,7 +824,7 @@ public interface AttributeConstants {
     String PAYMENT_METHOD_ENTITY_METHOD = "paymentMethodEntityMethod";
     String PAYMENT_METHOD_ENTITY_METHODS = "paymentMethodEntityMethods";
     String PARTY_CONTACT_MECHANISM = "partyContactMechanism";
-    String ENTITY_TYPE_DESCRIPTION = "entityTypeDescription";
+    String ENTITY_TYPE_TRANSLATION = "entityTypeTranslation";
     String TRAINING_CLASS_SECTION = "trainingClassSection";
     String TRAINING_CLASS_SECTIONS = "trainingClassSections";
     String TRAINING_CLASS_SECTION_TRANSLATION = "trainingClassSectionTranslation";

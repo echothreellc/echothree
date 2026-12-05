@@ -16,13 +16,12 @@
 
 package com.echothree.control.user.core.server.command;
 
-import com.echothree.control.user.core.common.form.GetEntityTypeDescriptionForm;
-import com.echothree.control.user.core.common.result.CoreResultFactory;
+import com.echothree.control.user.core.common.form.CreateEntityTypeTranslationForm;
+import com.echothree.model.control.core.server.logic.EntityTypeLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -36,68 +35,66 @@ import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 
 @Dependent
-public class GetEntityTypeDescriptionCommand
-        extends BaseSimpleCommand<GetEntityTypeDescriptionForm> {
-    
+public class CreateEntityTypeTranslationCommand
+        extends BaseSimpleCommand<CreateEntityTypeTranslationForm> {
+
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
-    
+
     static {
         COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
                 new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
                 new PartyTypeDefinition(PartyTypes.EMPLOYEE.name(), List.of(
-                        new SecurityRoleDefinition(SecurityRoleGroups.EntityType.name(), SecurityRoles.Description.name())
+                        new SecurityRoleDefinition(SecurityRoleGroups.EntityType.name(), SecurityRoles.Translation.name())
                 ))
         ));
-        
+
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null)
+                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("Description", FieldType.STRING, true, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
 
     @Inject
-    PartyControl partyControl;
+    LanguageLogic languageLogic;
 
-    
-    /** Creates a new instance of GetEntityTypeDescriptionCommand */
-    public GetEntityTypeDescriptionCommand() {
-        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
+    @Inject
+    EntityTypeLogic entityTypeLogic;
+
+    /** Creates a new instance of CreateEntityTypeTranslationCommand */
+    public CreateEntityTypeTranslationCommand() {
+        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
-    
+
     @Override
     protected BaseResult execute() {
-        var result = CoreResultFactory.getGetEntityTypeDescriptionResult();
         var componentVendorName = form.getComponentVendorName();
-        var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
+        var entityTypeName = form.getEntityTypeName();
+        var entityType = entityTypeLogic.getEntityTypeByName(this, componentVendorName, entityTypeName);
+        var languageIsoName = form.getLanguageIsoName();
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
 
-        if(componentVendor != null) {
-            var entityTypeName = form.getEntityTypeName();
-            var entityType = entityTypeControl.getEntityTypeByName(componentVendor, entityTypeName);
+        if(!hasExecutionErrors()) {
+            var entityTypeTranslation = entityTypeControl.getEntityTypeTranslation(entityType, language);
 
-            if(entityType != null) {
-                var languageIsoName = form.getLanguageIsoName();
-                var language = partyControl.getLanguageByIsoName(languageIsoName);
+            if(entityTypeTranslation == null) {
+                var description = form.getDescription();
 
-                if(language != null) {
-                    var entityTypeDescription = entityTypeControl.getEntityTypeDescription(entityType, language);
+                var guidanceMimeType = entityTypeLogic.checkGuidance(this, form);
 
-                    if(entityTypeDescription != null) {
-                        result.setEntityTypeDescription(entityTypeControl.getEntityTypeDescriptionTransfer(getUserVisit(), entityTypeDescription));
-                    } else {
-                        addExecutionError(ExecutionErrors.UnknownEntityTypeDescription.name(), componentVendorName, entityTypeName, languageIsoName);
-                    }
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+                if(!hasExecutionErrors()) {
+                    entityTypeControl.createEntityTypeTranslation(entityType, language, description, guidanceMimeType, form.getGuidance(), getPartyPK());
                 }
             } else {
-                addExecutionError(ExecutionErrors.UnknownEntityTypeName.name(), componentVendorName, entityTypeName);
+                addExecutionError(ExecutionErrors.DuplicateEntityTypeTranslation.name(), componentVendorName, entityTypeName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
         }
 
-        return result;
+        return null;
     }
-    
+
 }
