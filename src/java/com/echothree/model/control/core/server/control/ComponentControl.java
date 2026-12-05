@@ -29,6 +29,7 @@ import com.echothree.model.data.core.server.entity.ComponentStage;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.ComponentVersion;
 import com.echothree.model.data.core.server.entity.EntityInstance;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.factory.ComponentDetailFactory;
 import com.echothree.model.data.core.server.factory.ComponentFactory;
 import com.echothree.model.data.core.server.factory.ComponentStageFactory;
@@ -93,10 +94,11 @@ public class ComponentControl
     @Inject
     ComponentVendorTransferCache componentVendorTransferCache;
 
-    public ComponentVendor createComponentVendor(String componentVendorName, String description, BasePK createdBy) {
+    public ComponentVendor createComponentVendor(String componentVendorName, String description, MimeType guidanceMimeType,
+            String guidance, BasePK createdBy) {
         var componentVendor = componentVendorFactory.create();
         var componentVendorDetail = componentVendorDetailFactory.create(componentVendor,
-                componentVendorName, description, session.getStartTime(), Session.MAX_TIME);
+                componentVendorName, description, guidanceMimeType, guidance, session.getStartTime(), Session.MAX_TIME);
 
         // Convert to R/W
         componentVendor = componentVendorFactory.getEntityFromPK(EntityPermission.READ_WRITE,
@@ -224,7 +226,8 @@ public class ComponentControl
             var description = componentVendorDetailValue.getDescription();
 
             componentVendorDetail = componentVendorDetailFactory.create(componentVendorPK,
-                    componentVendorName, description, session.getStartTime(), Session.MAX_TIME);
+                    componentVendorName, description, componentVendorDetailValue.getGuidanceMimeTypePK(),
+                    componentVendorDetailValue.getGuidance(), session.getStartTime(), Session.MAX_TIME);
 
             componentVendor.setActiveDetail(componentVendorDetail);
             componentVendor.setLastDetail(componentVendorDetail);

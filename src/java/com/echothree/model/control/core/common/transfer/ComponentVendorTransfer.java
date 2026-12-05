@@ -24,11 +24,15 @@ public final class ComponentVendorTransfer
     
     String componentVendorName;
     String description;
+    MimeTypeTransfer guidanceMimeType;
+    String guidance;
     
     /** Creates a new instance of ComponentVendorTransfer */
-    public ComponentVendorTransfer(String componentVendorName, String description) {
+    public ComponentVendorTransfer(String componentVendorName, String description, MimeTypeTransfer guidanceMimeType, String guidance) {
         this.componentVendorName = componentVendorName;
         this.description = description;
+        this.guidanceMimeType = guidanceMimeType;
+        this.guidance = guidance;
     }
     
     public String getComponentVendorName() {
@@ -37,6 +41,14 @@ public final class ComponentVendorTransfer
     
     public String getDescription() {
         return description;
+    }
+
+    public MimeTypeTransfer getGuidanceMimeType() {
+        return guidanceMimeType;
+    }
+
+    public String getGuidance() {
+        return guidance;
     }
 
     /** componentVendorName must be present.

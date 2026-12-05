@@ -329,7 +329,7 @@ public class LinkTypeTransferCacheTest {
     private static EntityInstance graphQlEntityInstance(long identifier) {
         var componentVendorPK = new ComponentVendorPK(1L);
         var componentVendorDetail = new ComponentVendorDetail(new ComponentVendorDetailValue(new ComponentVendorDetailPK(1L),
-                componentVendorPK, "ECHO_THREE", "Echo Three", 0L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
+                componentVendorPK, "ECHO_THREE", "Echo Three", null, null, 0L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
         var componentVendor = new ComponentVendor(new ComponentVendorValue(componentVendorPK, null, null), EntityPermission.READ_ONLY) {
             @Override public ComponentVendorDetail getLastDetail() { return componentVendorDetail; }
         };
