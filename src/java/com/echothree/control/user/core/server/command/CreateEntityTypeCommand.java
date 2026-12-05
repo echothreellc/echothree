@@ -18,13 +18,13 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateEntityTypeForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
+import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.control.uom.common.UomConstants;
 import com.echothree.model.control.uom.server.logic.UnitOfMeasureTypeLogic;
 import com.echothree.model.data.core.server.entity.EntityType;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -53,7 +53,9 @@ public class CreateEntityTypeCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null),
+                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, false, null, null),
                 new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null),
                 new FieldDefinition("KeepAllHistory", FieldType.BOOLEAN, true, null, null),
                 new FieldDefinition("LockTimeout", FieldType.UNSIGNED_LONG, false, null, null),
@@ -65,9 +67,11 @@ public class CreateEntityTypeCommand
     }
 
     @Inject
+    ComponentVendorLogic componentVendorLogic;
+
+    @Inject
     UnitOfMeasureTypeLogic unitOfMeasureTypeLogic;
 
-    
     /** Creates a new instance of CreateEntityTypeCommand */
     public CreateEntityTypeCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -76,8 +80,7 @@ public class CreateEntityTypeCommand
     @Override
     protected BaseResult execute() {
         var result = CoreResultFactory.getCreateEntityTypeResult();
-        var componentVendorName = form.getComponentVendorName();
-        var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
+        var componentVendor = componentVendorLogic.getComponentVendorByUniversalSpec(this, form);
         EntityType entityType = null;
 
         if(componentVendor != null) {
@@ -106,10 +109,9 @@ public class CreateEntityTypeCommand
                     }
                 }
             } else {
-                addExecutionError(ExecutionErrors.DuplicateEntityTypeName.name(), componentVendorName, entityTypeName);
+                addExecutionError(ExecutionErrors.DuplicateEntityTypeName.name(),
+                        componentVendor.getLastDetail().getComponentVendorName(), entityTypeName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
         }
 
         if(entityType != null) {

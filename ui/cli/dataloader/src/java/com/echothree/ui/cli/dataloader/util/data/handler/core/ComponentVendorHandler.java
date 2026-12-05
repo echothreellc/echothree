@@ -71,7 +71,7 @@ public class ComponentVendorHandler
                 var processChildren = true;
 
                 if(shouldEdit(attrsMap)) {
-                    processChildren = editOrCreate(attrsMap, CoreSpecFactory.getEntityTypeSpec(),
+                    processChildren = editOrCreate(attrsMap, CoreSpecFactory.getEntityTypeUniversalSpec(),
                             CoreFormFactory.getEditEntityTypeForm(), coreService::editEntityType,
                             CoreFormFactory.getCreateEntityTypeForm(), coreService::createEntityType,
                             ExecutionErrors.UnknownEntityTypeName).successful();

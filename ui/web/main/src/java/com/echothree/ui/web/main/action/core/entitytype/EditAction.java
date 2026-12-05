@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.common.edit.EntityTypeEdit;
 import com.echothree.control.user.core.common.form.EditEntityTypeForm;
 import com.echothree.control.user.core.common.result.EditEntityTypeResult;
-import com.echothree.control.user.core.common.spec.EntityTypeSpec;
+import com.echothree.control.user.core.common.spec.EntityTypeUniversalSpec;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
 import com.echothree.util.common.command.CommandResult;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, EntityTypeSpec, EntityTypeEdit, EditEntityTypeForm, EditEntityTypeResult> {
+        extends MainBaseEditAction<EditActionForm, EntityTypeUniversalSpec, EntityTypeEdit, EditEntityTypeForm, EditEntityTypeResult> {
     
     @Override
-    protected EntityTypeSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected EntityTypeUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getEntityTypeSpec();
+        var spec = CoreUtil.getHome().getEntityTypeUniversalSpec();
         
         spec.setComponentVendorName(findParameter(request, ParameterConstants.COMPONENT_VENDOR_NAME, actionForm.getComponentVendorName()));
         spec.setEntityTypeName(findParameter(request, ParameterConstants.ORIGINAL_ENTITY_TYPE_NAME, actionForm.getOriginalEntityTypeName()));
@@ -81,7 +81,8 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditEntityTypeResult result, EntityTypeSpec spec, EntityTypeEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditEntityTypeResult result, EntityTypeUniversalSpec spec,
+            EntityTypeEdit edit) {
         actionForm.setComponentVendorName(spec.getComponentVendorName());
         actionForm.setOriginalEntityTypeName(spec.getEntityTypeName());
         actionForm.setEntityTypeName(edit.getEntityTypeName());
