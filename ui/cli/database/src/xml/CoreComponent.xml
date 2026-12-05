@@ -43,6 +43,8 @@
                         <column name="ComponentVendorId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="ComponentVendors" destinationColumn="ComponentVendorId" />
                         <column name="ComponentVendorName" type="Name" nullAllowed="false" />
                         <column name="Description" type="Description" nullAllowed="false" />
+                        <column name="GuidanceMimeTypeId" type="ForeignKey" nullAllowed="true" onParentDelete="delete" destinationTable="MimeTypes" destinationColumn="MimeTypeId" />
+                        <column name="Guidance" type="CLOB" nullAllowed="true" />
                         <column name="FromTime" type="Time" nullAllowed="false" />
                         <column name="ThruTime" type="Time" nullAllowed="false" />
                     </columns>
@@ -56,6 +58,10 @@
                         </index>
                         <index type="Unique" name="Index2">
                             <indexColumn name="ComponentVendorName" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Multiple" name="Index3">
+                            <indexColumn name="GuidanceMimeTypeId" />
                             <indexColumn name="ThruTime" />
                         </index>
                     </indexes>

@@ -74,6 +74,20 @@ public class ComponentVendorObject
     }
 
     @GraphQLField
+    @GraphQLDescription("guidance MIME type")
+    public MimeTypeObject getGuidanceMimeType(final DataFetchingEnvironment env) {
+        var guidanceMimeType = CoreSecurityUtils.getHasMimeTypeAccess(env) ? getComponentVendorDetail().getGuidanceMimeType() : null;
+
+        return guidanceMimeType == null ? null : new MimeTypeObject(guidanceMimeType);
+    }
+
+    @GraphQLField
+    @GraphQLDescription("guidance for choosing this component vendor")
+    public String getGuidance() {
+        return getComponentVendorDetail().getGuidance();
+    }
+
+    @GraphQLField
     @GraphQLDescription("entity types")
     @GraphQLNonNull
     @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)

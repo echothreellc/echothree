@@ -250,7 +250,7 @@ class LockoutPolicyCommandFixture extends EditPartyTypeLockoutPolicyCommand {
         var componentVendor = new ComponentVendor(new ComponentVendorValue(new ComponentVendorPK(50L), null, null), EntityPermission.READ_ONLY) {
             @Override public ComponentVendorDetail getLastDetail() {
                 return new ComponentVendorDetail(new ComponentVendorDetailValue(new ComponentVendorDetailPK(51L), getPrimaryKey(),
-                        vendorName, "Vendor", 0L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
+                        vendorName, "Vendor", null, null, 0L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
             }
         };
         var entityType = new EntityType(new EntityTypeValue(new EntityTypePK(41L), null, null), EntityPermission.READ_ONLY) {

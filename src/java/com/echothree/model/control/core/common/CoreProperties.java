@@ -42,6 +42,8 @@ public interface CoreProperties {
     String ENTITY_TYPE = "entityType";
     String ENTITY_TYPE_NAME = "entityTypeName";
     String ENTITY_UNIQUE_ID = "entityUniqueId";
+    String GUIDANCE = "guidance";
+    String GUIDANCE_MIME_TYPE = "guidanceMimeType";
     String IS_DEFAULT = "isDefault";
     String IS_EXTENSIBLE = "isExtensible";
     String KEEP_ALL_HISTORY = "keepAllHistory";

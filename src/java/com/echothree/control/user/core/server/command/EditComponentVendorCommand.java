@@ -26,6 +26,7 @@ import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseEditCommand;
@@ -60,12 +61,16 @@ public class EditComponentVendorCommand
         
         EDIT_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
     
     @Inject
     ComponentVendorLogic componentVendorLogic;
+
+    private MimeType guidanceMimeType;
 
     /** Creates a new instance of EditComponentVendorCommand */
     public EditComponentVendorCommand() {
@@ -107,9 +112,12 @@ public class EditComponentVendorCommand
     @Override
     public void doLock(ComponentVendorEdit edit, ComponentVendor componentVendor) {
         var componentVendorDetail = componentVendor.getLastDetail();
+        var guidanceMimeType = componentVendorDetail.getGuidanceMimeType();
 
         edit.setComponentVendorName(componentVendorDetail.getComponentVendorName());
         edit.setDescription(componentVendorDetail.getDescription());
+        edit.setGuidanceMimeTypeName(guidanceMimeType == null ? null : guidanceMimeType.getLastDetail().getMimeTypeName());
+        edit.setGuidance(componentVendorDetail.getGuidance());
     }
 
     @Override
@@ -120,11 +128,13 @@ public class EditComponentVendorCommand
     @Override
     public void canUpdate(ComponentVendor componentVendor) {
         componentVendorLogic.validateComponentVendorUpdate(this, componentVendor, edit.getComponentVendorName());
+        guidanceMimeType = componentVendorLogic.checkGuidance(this, edit.getGuidanceMimeTypeName(), edit.getGuidance());
     }
 
     @Override
     public void doUpdate(ComponentVendor componentVendor) {
-        componentVendorLogic.updateComponentVendor(componentVendor, edit.getComponentVendorName(), edit.getDescription(), getPartyPK());
+        componentVendorLogic.updateComponentVendor(componentVendor, edit.getComponentVendorName(), edit.getDescription(),
+                guidanceMimeType, edit.getGuidance(), getPartyPK());
     }
     
 }

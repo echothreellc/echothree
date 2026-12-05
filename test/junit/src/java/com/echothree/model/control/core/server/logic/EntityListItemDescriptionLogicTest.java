@@ -81,7 +81,7 @@ public class EntityListItemDescriptionLogicTest {
             var componentVendorPK = new ComponentVendorPK(1L);
             var entityTypePK = new EntityTypePK(1L);
             var entityAttributePK = new EntityAttributePK(1L);
-            var componentVendorDetail = new ComponentVendorDetail(new ComponentVendorDetailValue(componentVendorPK, "VENDOR", "Vendor", 1L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
+            var componentVendorDetail = new ComponentVendorDetail(new ComponentVendorDetailValue(componentVendorPK, "VENDOR", "Vendor", null, null, 1L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
             var componentVendor = new ComponentVendor(new ComponentVendorValue(componentVendorPK, null, null), EntityPermission.READ_ONLY) {
                 @Override
                 public ComponentVendorDetail getLastDetail() {

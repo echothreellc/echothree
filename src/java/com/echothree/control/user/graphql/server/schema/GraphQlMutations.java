@@ -6185,7 +6185,9 @@ public interface GraphQlMutations {
     @GraphQLRelayMutation
     static MutationResultWithIdObject createComponentVendor(final DataFetchingEnvironment env,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
-            @GraphQLName("description") final String description) {
+            @GraphQLName("description") final String description,
+            @GraphQLName("guidanceMimeTypeName") final String guidanceMimeTypeName,
+            @GraphQLName("guidance") final String guidance) {
         var mutationResultObject = new MutationResultWithIdObject();
 
         try {
@@ -6193,6 +6195,8 @@ public interface GraphQlMutations {
 
             commandForm.setComponentVendorName(componentVendorName);
             commandForm.setDescription(description);
+            commandForm.setGuidanceMimeTypeName(guidanceMimeTypeName);
+            commandForm.setGuidance(guidance);
 
             var commandResult = CoreUtil.getHome().createComponentVendor(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
@@ -6237,21 +6241,25 @@ public interface GraphQlMutations {
             @GraphQLName("originalComponentVendorName") final String originalComponentVendorName,
             @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("componentVendorName") final String componentVendorName,
-            @GraphQLName("description") final String description) {
+            @GraphQLName("description") final String description,
+            @GraphQLName("guidanceMimeTypeName") final String guidanceMimeTypeName,
+            @GraphQLName("guidance") final String guidance) {
         var mutationResultObject = new MutationResultWithIdObject();
 
         try {
-            var spec = CoreUtil.getHome().getComponentVendorUniversalSpec();
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getComponentVendorUniversalSpec();
 
             spec.setComponentVendorName(originalComponentVendorName);
             spec.setUuid(id);
 
-            var commandForm = CoreUtil.getHome().getEditComponentVendorForm();
+            var commandForm = coreService.getEditComponentVendorForm();
 
             commandForm.setSpec(spec);
             commandForm.setEditMode(EditMode.LOCK);
 
-            var commandResult = CoreUtil.getHome().editComponentVendor(BaseGraphQl.getUserVisitPK(env), commandForm);
+            var commandResult = coreService.editComponentVendor(userVisitPK, commandForm);
 
             if(!commandResult.hasErrors()) {
                 var executionResult = commandResult.getExecutionResult();
@@ -6265,11 +6273,21 @@ public interface GraphQlMutations {
                     edit.setComponentVendorName(componentVendorName);
                 if(arguments.containsKey("description"))
                     edit.setDescription(description);
+                if(arguments.containsKey("guidanceMimeTypeName"))
+                    edit.setGuidanceMimeTypeName(guidanceMimeTypeName);
+                if(arguments.containsKey("guidance"))
+                    edit.setGuidance(guidance);
 
                 commandForm.setEdit(edit);
                 commandForm.setEditMode(EditMode.UPDATE);
 
-                commandResult = CoreUtil.getHome().editComponentVendor(BaseGraphQl.getUserVisitPK(env), commandForm);
+                commandResult = coreService.editComponentVendor(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEdit(null);
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editComponentVendor(userVisitPK, commandForm);
+                }
             }
 
             mutationResultObject.setCommandResult(commandResult);

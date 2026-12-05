@@ -19,6 +19,7 @@ package com.echothree.model.control.core.server.logic;
 import com.echothree.control.user.core.common.spec.ComponentVendorUniversalSpec;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.control.core.common.MimeTypeUsageTypes;
 import com.echothree.model.control.core.common.exception.DuplicateComponentVendorNameException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.ProtectedComponentVendorException;
@@ -26,6 +27,7 @@ import com.echothree.model.control.core.common.exception.UnknownComponentVendorN
 import com.echothree.model.control.core.server.control.ComponentControl;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
@@ -44,16 +46,23 @@ public class ComponentVendorLogic
     @Inject
     protected EntityInstanceLogic entityInstanceLogic;
 
+    @Inject
+    protected MimeTypeLogic mimeTypeLogic;
+
     protected ComponentVendorLogic() {
         super();
     }
 
     public ComponentVendor createComponentVendor(final ExecutionErrorAccumulator eea, final String componentVendorName,
-            final String description, final BasePK createdBy) {
+            final String description, final String guidanceMimeTypeName, final String guidance, final BasePK createdBy) {
         var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
 
         if(componentVendor == null) {
-            componentVendor = componentControl.createComponentVendor(componentVendorName, description, createdBy);
+            var guidanceMimeType = checkGuidance(eea, guidanceMimeTypeName, guidance);
+
+            if(eea == null || !eea.hasExecutionErrors()) {
+                componentVendor = componentControl.createComponentVendor(componentVendorName, description, guidanceMimeType, guidance, createdBy);
+            }
         } else {
             handleExecutionError(DuplicateComponentVendorNameException.class, eea, ExecutionErrors.DuplicateComponentVendorName.name(),
                     componentVendorName);
@@ -149,12 +158,20 @@ public class ComponentVendorLogic
         }
     }
 
+    public MimeType checkGuidance(final ExecutionErrorAccumulator eea, final String guidanceMimeTypeName, final String guidance) {
+        return mimeTypeLogic.checkMimeType(eea, guidanceMimeTypeName, guidance, MimeTypeUsageTypes.TEXT.name(),
+                ExecutionErrors.MissingRequiredGuidanceMimeTypeName.name(), ExecutionErrors.MissingRequiredGuidance.name(),
+                ExecutionErrors.UnknownGuidanceMimeTypeName.name(), ExecutionErrors.UnknownGuidanceMimeTypeUsage.name());
+    }
+
     public void updateComponentVendor(final ComponentVendor componentVendor, final String componentVendorName,
-            final String description, final BasePK updatedBy) {
+            final String description, final MimeType guidanceMimeType, final String guidance, final BasePK updatedBy) {
         var componentVendorDetailValue = componentControl.getComponentVendorDetailValueForUpdate(componentVendor);
 
         componentVendorDetailValue.setComponentVendorName(componentVendorName);
         componentVendorDetailValue.setDescription(description);
+        componentVendorDetailValue.setGuidanceMimeTypePK(guidanceMimeType == null ? null : guidanceMimeType.getPrimaryKey());
+        componentVendorDetailValue.setGuidance(guidance);
 
         componentControl.updateComponentVendorFromValue(componentVendorDetailValue, updatedBy);
     }

@@ -26,5 +26,11 @@ public interface ComponentVendorEdit
     
     String getDescription();
     void setDescription(String description);
+
+    String getGuidanceMimeTypeName();
+    void setGuidanceMimeTypeName(String guidanceMimeTypeName);
+
+    String getGuidance();
+    void setGuidance(String guidance);
     
 }

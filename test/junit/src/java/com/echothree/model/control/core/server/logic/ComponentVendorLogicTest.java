@@ -40,7 +40,7 @@ public class ComponentVendorLogicTest {
         var vendorPK = new ComponentVendorPK(1L);
         var vendorDetailPK = new ComponentVendorDetailPK(1L);
         var vendorDetail = new ComponentVendorDetail(new ComponentVendorDetailValue(vendorDetailPK, vendorPK,
-                SYSTEM_VENDOR_NAME, "Echo Three", 0L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
+                SYSTEM_VENDOR_NAME, "Echo Three", null, null, 0L, Long.MAX_VALUE), EntityPermission.READ_ONLY);
 
         return new ComponentVendor(new ComponentVendorValue(vendorPK, vendorDetailPK, vendorDetailPK), EntityPermission.READ_ONLY) {
             @Override
