@@ -64,6 +64,8 @@ public class EditAction
 
         edit.setComponentVendorName(actionForm.getComponentVendorName());
         edit.setDescription(actionForm.getDescription());
+        edit.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+        edit.setGuidance(actionForm.getGuidance());
 
         return edit;
     }
@@ -80,6 +82,8 @@ public class EditAction
         actionForm.setOriginalComponentVendorName(spec.getComponentVendorName());
         actionForm.setComponentVendorName(edit.getComponentVendorName());
         actionForm.setDescription(edit.getDescription());
+        actionForm.setGuidanceMimeTypeChoice(edit.getGuidanceMimeTypeName());
+        actionForm.setGuidance(edit.getGuidance());
     }
     
     @Override

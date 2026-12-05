@@ -130,8 +130,8 @@
             <entityType entityTypeName="EntityListItem" keepAllHistory="false" isExtensible="true" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Entity List Item" />
             </entityType>
-            <entityType entityTypeName="EntityListItemDescription" keepAllHistory="false" isExtensible="false" sortOrder="1">
-                <entityTypeTranslation languageIsoName="en" description="Entity List Item Description" />
+            <entityType entityTypeName="EntityListItemTranslation" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeTranslation languageIsoName="en" description="Entity List Item Translation" />
             </entityType>
             <entityType entityTypeName="EntityNameAttribute" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Entity Name Attribute" />

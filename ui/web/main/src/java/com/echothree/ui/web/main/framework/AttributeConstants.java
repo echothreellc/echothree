@@ -136,8 +136,8 @@ public interface AttributeConstants {
     String ENTITY_ATTRIBUTE_NAME = "entityAttributeName";
     String ENTITY_ATTRIBUTE = "entityAttribute";
     String ENTITY_ATTRIBUTES = "entityAttributes";
-    String ENTITY_LIST_ITEM_DESCRIPTION = "entityListItemDescription";
-    String ENTITY_LIST_ITEM_DESCRIPTIONS = "entityListItemDescriptions";
+    String ENTITY_LIST_ITEM_TRANSLATION = "entityListItemTranslation";
+    String ENTITY_LIST_ITEM_TRANSLATIONS = "entityListItemTranslations";
     String ENTITY_LOCK = "entityLock";
     String ENTITY_LOCKS = "entityLocks";
     String ENTITY_LIST_ITEMS = "entityListItems";

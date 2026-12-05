@@ -162,7 +162,9 @@ import com.echothree.control.user.core.server.command.GetEntityAttributeGroupsCo
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypeCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypesCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTranslationCommand;
+import com.echothree.control.user.core.server.command.GetEntityListItemTranslationCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTranslationsCommand;
+import com.echothree.control.user.core.server.command.GetEntityListItemTranslationsCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributesCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstanceCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstanceDescriptionCommand;
@@ -668,6 +670,7 @@ import com.echothree.model.control.core.server.graphql.EntityAttributeEntityAttr
 import com.echothree.model.control.core.server.graphql.EntityAttributeGroupObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeTranslationObject;
+import com.echothree.model.control.core.server.graphql.EntityListItemTranslationObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeTypeObject;
 import com.echothree.model.control.core.server.graphql.EntityInstanceDescriptionObject;
 import com.echothree.model.control.core.server.graphql.EntityInstanceObject;
@@ -1021,6 +1024,7 @@ import com.echothree.model.data.core.common.EntityAliasConstants;
 import com.echothree.model.data.core.common.EntityAliasTypeConstants;
 import com.echothree.model.data.core.common.EntityAttributeConstants;
 import com.echothree.model.data.core.common.EntityAttributeTranslationConstants;
+import com.echothree.model.data.core.common.EntityListItemTranslationConstants;
 import com.echothree.model.data.core.common.EntityAttributeEntityAttributeGroupConstants;
 import com.echothree.model.data.core.common.EntityAttributeGroupConstants;
 import com.echothree.model.data.core.common.EntityAttributeTypeConstants;
@@ -1051,6 +1055,7 @@ import com.echothree.model.data.core.server.entity.EntityAlias;
 import com.echothree.model.data.core.server.entity.EntityAliasType;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
 import com.echothree.model.data.core.server.entity.EntityAttributeTranslation;
+import com.echothree.model.data.core.server.entity.EntityListItemTranslation;
 import com.echothree.model.data.core.server.entity.EntityAttributeEntityAttributeGroup;
 import com.echothree.model.data.core.server.entity.EntityAttributeGroup;
 import com.echothree.model.data.core.server.entity.EntityAttributeType;
@@ -8599,6 +8604,74 @@ public interface GraphQlQueries {
         }
 
         return entityAttributeResultsObject;
+    }
+
+    @GraphQLField
+    @GraphQLName("entityListItemTranslation")
+    static EntityListItemTranslationObject entityListItemTranslation(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("entityAttributeName") @GraphQLNonNull final String entityAttributeName,
+            @GraphQLName("entityListItemName") @GraphQLNonNull final String entityListItemName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        EntityListItemTranslation entityListItemTranslation;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetEntityListItemTranslationForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setEntityAttributeName(entityAttributeName);
+            commandForm.setEntityListItemName(entityListItemName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            entityListItemTranslation = CDI.current().select(GetEntityListItemTranslationCommand.class).get().getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return entityListItemTranslation == null ? null : new EntityListItemTranslationObject(entityListItemTranslation);
+    }
+
+    @GraphQLField
+    @GraphQLName("entityListItemTranslations")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<EntityListItemTranslationObject> entityListItemTranslations(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("entityAttributeName") @GraphQLNonNull final String entityAttributeName,
+            @GraphQLName("entityListItemName") @GraphQLNonNull final String entityListItemName) {
+        CountingPaginatedData<EntityListItemTranslationObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetEntityListItemTranslationsForm();
+            var command = CDI.current().select(GetEntityListItemTranslationsCommand.class).get();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setEntityAttributeName(entityAttributeName);
+            commandForm.setEntityListItemName(entityListItemName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(getUserVisitPK(env), commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, EntityListItemTranslationConstants.COMPONENT_VENDOR_NAME, EntityListItemTranslationConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var entities = command.getEntitiesForGraphQl(getUserVisitPK(env), commandForm);
+
+                    var entityListItemTranslations = entities.stream()
+                            .map(EntityListItemTranslationObject::new)
+                            .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                    data = new CountedObjects<>(objectLimiter, entityListItemTranslations);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
     }
 
     @GraphQLField

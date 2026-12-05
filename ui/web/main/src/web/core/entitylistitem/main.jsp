@@ -43,8 +43,8 @@
             </h2>
         </div>
         <div id="Content">
-            <et:checkSecurityRoles securityRoles="Event.List:EntityListItem.Create:EntityListItem.Edit:EntityListItem.Delete:EntityListItem.Review:EntityListItem.Description" />
-            <et:hasSecurityRole securityRoles="EntityListItem.Edit:EntityListItem.Description:EntityListItem.Delete">
+            <et:checkSecurityRoles securityRoles="Event.List:EntityListItem.Create:EntityListItem.Edit:EntityListItem.Delete:EntityListItem.Review:EntityListItem.Translation" />
+            <et:hasSecurityRole securityRoles="EntityListItem.Edit:EntityListItem.Translation:EntityListItem.Delete">
                 <c:set var="linksInFirstRow" value="true" />
             </et:hasSecurityRole>
             <et:hasSecurityRole securityRole="EntityListItem.Create">
@@ -111,14 +111,14 @@
                             </c:url>
                             <a href="${editUrl}">Edit</a>
                         </et:hasSecurityRole>
-                        <et:hasSecurityRole securityRole="EntityListItem.Description">
-                            <c:url var="descriptionsUrl" value="/action/Core/EntityListItem/Description">
+                        <et:hasSecurityRole securityRole="EntityListItem.Translation">
+                            <c:url var="translationsUrl" value="/action/Core/EntityListItem/Translation">
                                 <c:param name="ComponentVendorName" value="${entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
                                 <c:param name="EntityTypeName" value="${entityListItem.entityAttribute.entityType.entityTypeName}" />
                                 <c:param name="EntityAttributeName" value="${entityListItem.entityAttribute.entityAttributeName}" />
                                 <c:param name="EntityListItemName" value="${entityListItem.entityListItemName}" />
                             </c:url>
-                            <a href="${descriptionsUrl}">Descriptions</a>
+                            <a href="${translationsUrl}">Translations</a>
                         </et:hasSecurityRole>
                         <et:hasSecurityRole securityRole="EntityListItem.Delete">
                             <c:url var="deleteUrl" value="/action/Core/EntityListItem/Delete">

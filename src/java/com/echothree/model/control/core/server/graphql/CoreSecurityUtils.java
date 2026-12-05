@@ -54,6 +54,8 @@ import com.echothree.control.user.core.server.command.GetEntityInstancesCommand;
 import com.echothree.control.user.core.server.command.GetEntityIntegerRangeCommand;
 import com.echothree.control.user.core.server.command.GetEntityIntegerRangesCommand;
 import com.echothree.control.user.core.server.command.GetEntityListItemCommand;
+import com.echothree.control.user.core.server.command.GetEntityListItemTranslationCommand;
+import com.echothree.control.user.core.server.command.GetEntityListItemTranslationsCommand;
 import com.echothree.control.user.core.server.command.GetEntityListItemsCommand;
 import com.echothree.control.user.core.server.command.GetEntityLongRangeCommand;
 import com.echothree.control.user.core.server.command.GetEntityLongRangesCommand;
@@ -242,6 +244,14 @@ public interface CoreSecurityUtils {
 
     static boolean getHasEntityTypeTranslationsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityTypeTranslationsCommand.class);
+    }
+
+    static boolean getHasEntityListItemTranslationAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityListItemTranslationCommand.class);
+    }
+
+    static boolean getHasEntityListItemTranslationsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityListItemTranslationsCommand.class);
     }
 
     static boolean getHasEntityListItemAccess(final DataFetchingEnvironment env) {

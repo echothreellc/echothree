@@ -7796,6 +7796,8 @@ public interface GraphQlMutations {
             @GraphQLName("entityListItemName") final String entityListItemName,
             @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
             @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder,
+            @GraphQLName("guidanceMimeTypeName") final String guidanceMimeTypeName,
+            @GraphQLName("guidance") final String guidance,
             @GraphQLName("description") final String description) {
         var mutationResultObject = new MutationResultWithIdObject();
 
@@ -7810,6 +7812,8 @@ public interface GraphQlMutations {
             commandForm.setIsDefault(isDefault);
             commandForm.setSortOrder(sortOrder);
             commandForm.setDescription(description);
+            commandForm.setGuidanceMimeTypeName(guidanceMimeTypeName);
+            commandForm.setGuidance(guidance);
 
             var commandResult = CoreUtil.getHome().createEntityListItem(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
@@ -7837,6 +7841,8 @@ public interface GraphQlMutations {
             @GraphQLName("entityListItemName") final String entityListItemName,
             @GraphQLName("isDefault") final String isDefault,
             @GraphQLName("sortOrder") final String sortOrder,
+            @GraphQLName("guidanceMimeTypeName") final String guidanceMimeTypeName,
+            @GraphQLName("guidance") final String guidance,
             @GraphQLName("description") final String description) {
         var mutationResultObject = new MutationResultObject();
 
@@ -7870,6 +7876,10 @@ public interface GraphQlMutations {
                     edit.setSortOrder(sortOrder);
                 if(arguments.containsKey("description"))
                     edit.setDescription(description);
+                if(arguments.containsKey("guidanceMimeTypeName"))
+                    edit.setGuidanceMimeTypeName(guidanceMimeTypeName);
+                if(arguments.containsKey("guidance"))
+                    edit.setGuidance(guidance);
 
                 commandForm.setEdit(edit);
                 commandForm.setEditMode(EditMode.UPDATE);
@@ -7906,6 +7916,121 @@ public interface GraphQlMutations {
 
             var commandResult = CoreUtil.getHome().deleteEntityListItem(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject createEntityListItemTranslation(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("entityAttributeName") @GraphQLNonNull final String entityAttributeName,
+            @GraphQLName("entityListItemName") @GraphQLNonNull final String entityListItemName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") @GraphQLNonNull final String description,
+            @GraphQLName("guidanceMimeTypeName") final String guidanceMimeTypeName,
+            @GraphQLName("guidance") final String guidance) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var commandForm = CoreUtil.getHome().getCreateEntityListItemTranslationForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setEntityAttributeName(entityAttributeName);
+            commandForm.setEntityListItemName(entityListItemName);
+            commandForm.setLanguageIsoName(languageIsoName);
+            commandForm.setDescription(description);
+            commandForm.setGuidanceMimeTypeName(guidanceMimeTypeName);
+            commandForm.setGuidance(guidance);
+
+            mutationResultObject.setCommandResult(CoreUtil.getHome().createEntityListItemTranslation(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editEntityListItemTranslation(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("entityAttributeName") @GraphQLNonNull final String entityAttributeName,
+            @GraphQLName("entityListItemName") @GraphQLNonNull final String entityListItemName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") final String description,
+            @GraphQLName("guidanceMimeTypeName") final String guidanceMimeTypeName,
+            @GraphQLName("guidance") final String guidance) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var spec = CoreUtil.getHome().getEntityListItemTranslationSpec();
+
+            spec.setComponentVendorName(componentVendorName);
+            spec.setEntityTypeName(entityTypeName);
+            spec.setEntityAttributeName(entityAttributeName);
+            spec.setEntityListItemName(entityListItemName);
+            spec.setLanguageIsoName(languageIsoName);
+
+            var commandForm = CoreUtil.getHome().getEditEntityListItemTranslationForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = CoreUtil.getHome().editEntityListItemTranslation(BaseGraphQl.getUserVisitPK(env), commandForm);
+            if(!commandResult.hasErrors()) {
+                var executionResult = commandResult.getExecutionResult();
+                var result = executionResult.getResult();
+                Map<String, Object> arguments = env.getArgument("input");
+                var edit = result.getEdit();
+
+                if(arguments.containsKey("description"))
+                    edit.setDescription(description);
+                if(arguments.containsKey("guidanceMimeTypeName"))
+                    edit.setGuidanceMimeTypeName(guidanceMimeTypeName);
+                if(arguments.containsKey("guidance"))
+                    edit.setGuidance(guidance);
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = CoreUtil.getHome().editEntityListItemTranslation(BaseGraphQl.getUserVisitPK(env), commandForm);
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteEntityListItemTranslation(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
+            @GraphQLName("entityAttributeName") @GraphQLNonNull final String entityAttributeName,
+            @GraphQLName("entityListItemName") @GraphQLNonNull final String entityListItemName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var commandForm = CoreUtil.getHome().getDeleteEntityListItemTranslationForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setEntityAttributeName(entityAttributeName);
+            commandForm.setEntityListItemName(entityListItemName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            mutationResultObject.setCommandResult(CoreUtil.getHome().deleteEntityListItemTranslation(BaseGraphQl.getUserVisitPK(env), commandForm));
         } catch (NamingException ex) {
             throw new RuntimeException(ex);
         }

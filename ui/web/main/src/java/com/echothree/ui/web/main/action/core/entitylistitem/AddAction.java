@@ -79,6 +79,8 @@ public class AddAction
                     commandForm.setIsDefault(actionForm.getIsDefault().toString());
                     commandForm.setSortOrder(actionForm.getSortOrder());
                     commandForm.setDescription(actionForm.getDescription());
+                    commandForm.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+                    commandForm.setGuidance(actionForm.getGuidance());
 
                     var commandResult = CoreUtil.getHome().createEntityListItem(getUserVisitPK(request), commandForm);
                     
