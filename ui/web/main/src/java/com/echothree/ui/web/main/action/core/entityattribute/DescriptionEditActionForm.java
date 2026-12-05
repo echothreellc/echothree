@@ -16,10 +16,16 @@
 
 package com.echothree.ui.web.main.action.core.entityattribute;
 
+import com.echothree.control.user.core.common.CoreUtil;
+import com.echothree.model.control.core.common.MimeTypeUsageTypes;
+import com.echothree.model.control.core.common.choice.MimeTypeChoicesBean;
 import com.echothree.view.client.web.struts.BaseActionForm;
 import com.echothree.view.client.web.struts.sprout.annotation.SproutForm;
+import java.util.List;
+import javax.naming.NamingException;
+import org.apache.struts.util.LabelValueBean;
 
-@SproutForm(name="EntityAttributeDescriptionEdit")
+@SproutForm(name="EntityAttributeTranslationEdit")
 public class DescriptionEditActionForm
         extends BaseActionForm {
     
@@ -28,6 +34,9 @@ public class DescriptionEditActionForm
     private String entityAttributeName;
     private String languageIsoName;
     private String description;
+    private MimeTypeChoicesBean guidanceMimeTypeChoices;
+    private String guidanceMimeTypeChoice;
+    private String guidance;
     
     public String getComponentVendorName() {
         return componentVendorName;
@@ -68,5 +77,39 @@ public class DescriptionEditActionForm
     public void setDescription(String description) {
         this.description = description;
     }
-    
+
+    public List<LabelValueBean> getGuidanceMimeTypeChoices() throws NamingException {
+        if(guidanceMimeTypeChoices == null) {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getGetMimeTypeChoicesForm();
+
+            commandForm.setDefaultMimeTypeChoice(guidanceMimeTypeChoice);
+            commandForm.setAllowNullChoice("true");
+            commandForm.setMimeTypeUsageTypeName(MimeTypeUsageTypes.TEXT.name());
+
+            var commandResult = coreService.getMimeTypeChoices(userVisitPK, commandForm);
+            if(!commandResult.hasErrors()) {
+                guidanceMimeTypeChoices = commandResult.getResult().getMimeTypeChoices();
+            }
+        }
+
+        return convertChoicesOrEmptyChoice(guidanceMimeTypeChoices);
+    }
+
+    public String getGuidanceMimeTypeChoice() {
+        return guidanceMimeTypeChoice;
+    }
+
+    public void setGuidanceMimeTypeChoice(String guidanceMimeTypeChoice) {
+        this.guidanceMimeTypeChoice = guidanceMimeTypeChoice;
+    }
+
+    public String getGuidance() {
+        return guidance;
+    }
+
+    public void setGuidance(String guidance) {
+        this.guidance = guidance;
+    }
+
 }

@@ -33,6 +33,7 @@ import com.echothree.model.control.sequence.server.logic.SequenceTypeLogic;
 import com.echothree.model.control.uom.server.logic.UnitOfMeasureTypeLogic;
 import com.echothree.model.control.workflow.server.logic.WorkflowLogic;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.sequence.server.entity.Sequence;
 import com.echothree.model.data.uom.server.entity.UnitOfMeasureType;
 import com.echothree.model.data.user.common.pk.UserVisitPK;
@@ -78,7 +79,9 @@ public class EditEntityAttributeCommand
                 new FieldDefinition("EntityAttributeName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("TrackRevisions", FieldType.BOOLEAN, true, null, null),
                 new FieldDefinition("SortOrder", FieldType.SIGNED_INTEGER, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
 
@@ -157,7 +160,7 @@ public class EditEntityAttributeCommand
     
     @Override
     public void doLock(EntityAttributeEdit edit, EntityAttribute entityAttribute) {
-        var entityAttributeDescription = coreControl.getEntityAttributeDescription(entityAttribute, getPreferredLanguage());
+        var entityAttributeTranslation = coreControl.getEntityAttributeTranslation(entityAttribute, getPreferredLanguage());
         var entityAttributeDetail = entityAttribute.getLastDetail();
         var entityAttributeTypeName = entityAttribute.getLastDetail().getEntityAttributeType().getEntityAttributeTypeName();
         var entityAttributeType = EntityAttributeTypes.valueOf(entityAttributeTypeName);
@@ -253,10 +256,16 @@ public class EditEntityAttributeCommand
             }
         }
         
-        if(entityAttributeDescription != null) {
-            edit.setDescription(entityAttributeDescription.getDescription());
+        if(entityAttributeTranslation != null) {
+            var guidanceMimeType = entityAttributeTranslation.getGuidanceMimeType();
+
+            edit.setDescription(entityAttributeTranslation.getDescription());
+            edit.setGuidanceMimeTypeName(guidanceMimeType == null ? null : guidanceMimeType.getLastDetail().getMimeTypeName());
+            edit.setGuidance(entityAttributeTranslation.getGuidance());
         }
     }
+
+    private MimeType guidanceMimeType;
 
     @Override
     public void canUpdate(EntityAttribute entityAttribute) {
@@ -299,6 +308,10 @@ public class EditEntityAttributeCommand
             if(!hasExecutionErrors() && entityAttributeTypeName.equals(EntityAttributeTypes.WORKFLOW.name())) {
                 workflow = workflowLogic.getWorkflowByName(this, edit.getWorkflowName());
             }
+
+            if(!hasExecutionErrors()) {
+                guidanceMimeType = entityAttributeLogic.checkParentTranslation(this, edit);
+            }
         } else {
             addExecutionError(ExecutionErrors.DuplicateEntityAttributeName.name(), entityAttributeName);
         }
@@ -308,7 +321,7 @@ public class EditEntityAttributeCommand
     public void doUpdate(EntityAttribute entityAttribute) {
         var partyPK = getPartyPK();
         var entityAttributeDetailValue = coreControl.getEntityAttributeDetailValueForUpdate(entityAttribute);
-        var entityAttributeDescription = coreControl.getEntityAttributeDescriptionForUpdate(entityAttribute, getPreferredLanguage());
+        var entityAttributeTranslation = coreControl.getEntityAttributeTranslationForUpdate(entityAttribute, getPreferredLanguage());
         var strCheckContentWebAddress = edit.getCheckContentWebAddress();
         var checkContentWebAddress = strCheckContentWebAddress == null ? null : Boolean.valueOf(strCheckContentWebAddress);
         var validationPattern = edit.getValidationPattern();
@@ -460,17 +473,19 @@ public class EditEntityAttributeCommand
             }
         }
         
-        if(entityAttributeDescription == null && description != null) {
-            entityAttributeLogic.createEntityAttributeDescription(this, entityAttribute, getPreferredLanguage(), description, partyPK);
-        } else if(entityAttributeDescription != null) {
-            if(description == null) {
-                entityAttributeLogic.deleteEntityAttributeDescription(this, entityAttributeDescription, partyPK);
-            } else {
-                var entityAttributeDescriptionValue = coreControl.getEntityAttributeDescriptionValue(entityAttributeDescription);
-
-                entityAttributeDescriptionValue.setDescription(description);
-                entityAttributeLogic.updateEntityAttributeDescriptionFromValue(this, entityAttributeDescriptionValue, partyPK);
+        if(description == null) {
+            if(entityAttributeTranslation != null) {
+                coreControl.deleteEntityAttributeTranslation(entityAttributeTranslation, partyPK);
             }
+        } else if(entityAttributeTranslation == null) {
+            coreControl.createEntityAttributeTranslation(entityAttribute, getPreferredLanguage(), description, guidanceMimeType, edit.getGuidance(), partyPK);
+        } else {
+            var entityAttributeTranslationValue = coreControl.getEntityAttributeTranslationValue(entityAttributeTranslation);
+
+            entityAttributeTranslationValue.setDescription(description);
+            entityAttributeTranslationValue.setGuidanceMimeTypePK(guidanceMimeType == null ? null : guidanceMimeType.getPrimaryKey());
+            entityAttributeTranslationValue.setGuidance(edit.getGuidance());
+            coreControl.updateEntityAttributeTranslationFromValue(entityAttributeTranslationValue, partyPK);
         }
     }
     

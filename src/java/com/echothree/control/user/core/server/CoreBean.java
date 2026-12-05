@@ -685,32 +685,32 @@ public class CoreBean
     }
     
     // -------------------------------------------------------------------------
-    //   Entity Attribute Descriptions
+    //   Entity Attribute Translations
     // -------------------------------------------------------------------------
     
     @Override
-    public CommandResult<VoidResult> createEntityAttributeDescription(UserVisitPK userVisitPK, CreateEntityAttributeDescriptionForm form) {
-        return CDI.current().select(CreateEntityAttributeDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<VoidResult> createEntityAttributeTranslation(UserVisitPK userVisitPK, CreateEntityAttributeTranslationForm form) {
+        return CDI.current().select(CreateEntityAttributeTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<GetEntityAttributeDescriptionResult> getEntityAttributeDescription(UserVisitPK userVisitPK, GetEntityAttributeDescriptionForm form) {
-        return CDI.current().select(GetEntityAttributeDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<GetEntityAttributeTranslationResult> getEntityAttributeTranslation(UserVisitPK userVisitPK, GetEntityAttributeTranslationForm form) {
+        return CDI.current().select(GetEntityAttributeTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<GetEntityAttributeDescriptionsResult> getEntityAttributeDescriptions(UserVisitPK userVisitPK, GetEntityAttributeDescriptionsForm form) {
-        return CDI.current().select(GetEntityAttributeDescriptionsCommand.class).get().run(userVisitPK, form);
+    public CommandResult<GetEntityAttributeTranslationsResult> getEntityAttributeTranslations(UserVisitPK userVisitPK, GetEntityAttributeTranslationsForm form) {
+        return CDI.current().select(GetEntityAttributeTranslationsCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<EditEntityAttributeDescriptionResult> editEntityAttributeDescription(UserVisitPK userVisitPK, EditEntityAttributeDescriptionForm form) {
-        return CDI.current().select(EditEntityAttributeDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<EditEntityAttributeTranslationResult> editEntityAttributeTranslation(UserVisitPK userVisitPK, EditEntityAttributeTranslationForm form) {
+        return CDI.current().select(EditEntityAttributeTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<VoidResult> deleteEntityAttributeDescription(UserVisitPK userVisitPK, DeleteEntityAttributeDescriptionForm form) {
-        return CDI.current().select(DeleteEntityAttributeDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<VoidResult> deleteEntityAttributeTranslation(UserVisitPK userVisitPK, DeleteEntityAttributeTranslationForm form) {
+        return CDI.current().select(DeleteEntityAttributeTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     // -------------------------------------------------------------------------

@@ -33,7 +33,7 @@ import javax.servlet.http.HttpServletRequest;
 @SproutAction(
     path = "/Core/EntityAttribute/DescriptionDelete",
     mappingClass = SecureActionMapping.class,
-    name = "EntityAttributeDescriptionDelete",
+    name = "EntityAttributeTranslationDelete",
     properties = {
         @SproutProperty(property = "secure", value = "true")
     },
@@ -47,7 +47,7 @@ public class DescriptionDeleteAction
 
     @Override
     public String getEntityTypeName(final DescriptionDeleteActionForm actionForm) {
-        return EntityTypes.EntityAttributeDescription.name();
+        return EntityTypes.EntityAttributeTranslation.name();
     }
     
     @Override
@@ -61,33 +61,33 @@ public class DescriptionDeleteAction
     @Override
     public void setupTransfer(DescriptionDeleteActionForm actionForm, HttpServletRequest request)
             throws NamingException {
-        var commandForm = CoreUtil.getHome().getGetEntityAttributeDescriptionForm();
+        var commandForm = CoreUtil.getHome().getGetEntityAttributeTranslationForm();
         
         commandForm.setComponentVendorName(actionForm.getComponentVendorName());
         commandForm.setEntityTypeName(actionForm.getEntityTypeName());
         commandForm.setEntityAttributeName(actionForm.getEntityAttributeName());
         commandForm.setLanguageIsoName(actionForm.getLanguageIsoName());
 
-        var commandResult = CoreUtil.getHome().getEntityAttributeDescription(getUserVisitPK(request), commandForm);
+        var commandResult = CoreUtil.getHome().getEntityAttributeTranslation(getUserVisitPK(request), commandForm);
         if(!commandResult.hasErrors()) {
             var executionResult = commandResult.getExecutionResult();
             var result = executionResult.getResult();
 
-            request.setAttribute(AttributeConstants.ENTITY_ATTRIBUTE_DESCRIPTION, result.getEntityAttributeDescription());
+            request.setAttribute(AttributeConstants.ENTITY_ATTRIBUTE_TRANSLATION, result.getEntityAttributeTranslation());
         }
     }
     
     @Override
     public CommandResult doDelete(DescriptionDeleteActionForm actionForm, HttpServletRequest request)
             throws NamingException {
-        var commandForm = CoreUtil.getHome().getDeleteEntityAttributeDescriptionForm();
+        var commandForm = CoreUtil.getHome().getDeleteEntityAttributeTranslationForm();
 
         commandForm.setComponentVendorName(actionForm.getComponentVendorName());
         commandForm.setEntityTypeName(actionForm.getEntityTypeName());
         commandForm.setEntityAttributeName(actionForm.getEntityAttributeName());
         commandForm.setLanguageIsoName(actionForm.getLanguageIsoName());
 
-        return CoreUtil.getHome().deleteEntityAttributeDescription(getUserVisitPK(request), commandForm);
+        return CoreUtil.getHome().deleteEntityAttributeTranslation(getUserVisitPK(request), commandForm);
     }
     
     @Override

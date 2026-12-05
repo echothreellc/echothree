@@ -84,7 +84,9 @@ public class CreateEntityAttributeCommand
                 new FieldDefinition("EntityAttributeTypeName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("TrackRevisions", FieldType.BOOLEAN, true, null, null),
                 new FieldDefinition("SortOrder", FieldType.SIGNED_INTEGER, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
         
         BLOB_FORM_FIELD_DEFINITIONS = List.of(
@@ -352,14 +354,13 @@ public class CreateEntityAttributeCommand
                                 var strLowerRangeLongValue = form.getLowerRangeLongValue();
                                 var lowerRangeLongValue = strLowerRangeLongValue == null ? null : Long.valueOf(strLowerRangeLongValue);
                                 var sortOrder = Integer.valueOf(form.getSortOrder());
-                                var description = form.getDescription();
 
                                 entityAttribute = entityAttributeLogic.createEntityAttribute(this, entityType,
                                         entityAttributeName, entityAttributeType, trackRevisions, checkContentWebAddress,
                                         validationPattern, upperRangeIntegerValue, upperLimitIntegerValue, lowerLimitIntegerValue,
                                         lowerRangeIntegerValue, upperRangeLongValue, upperLimitLongValue, lowerLimitLongValue,
                                         lowerRangeLongValue, entityListItemSequence, unitOfMeasureType, workflow, sortOrder,
-                                        partyPK, getPreferredLanguage(), description);
+                                        partyPK, getPreferredLanguage(), form);
                             }
                         }
                     }

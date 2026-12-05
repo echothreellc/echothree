@@ -14,26 +14,20 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.form;
+package com.echothree.control.user.core.common.edit;
 
-import com.echothree.util.common.form.BaseForm;
+import com.echothree.util.common.form.BaseEdit;
 
-public interface CreateEntityAttributeDescriptionForm
-        extends BaseForm {
-    
-    String getComponentVendorName();
-    void setComponentVendorName(String componentVendorName);
-    
-    String getEntityTypeName();
-    void setEntityTypeName(String entityTypeName);
-    
-    String getEntityAttributeName();
-    void setEntityAttributeName(String entityAttributeName);
-    
-    String getLanguageIsoName();
-    void setLanguageIsoName(String languageIsoName);
-    
+public interface EntityAttributeTranslationEdit
+        extends BaseEdit {
+
     String getDescription();
     void setDescription(String description);
-    
+
+    String getGuidanceMimeTypeName();
+    void setGuidanceMimeTypeName(String guidanceMimeTypeName);
+
+    String getGuidance();
+    void setGuidance(String guidance);
+
 }

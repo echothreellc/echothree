@@ -16,13 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.edit.EntityAttributeDescriptionEdit;
-import com.echothree.control.user.core.common.spec.EntityAttributeDescriptionSpec;
-import com.echothree.util.common.form.BaseEditForm;
+import com.echothree.control.user.core.common.spec.EntityAttributeSpec;
 
-public interface EditEntityAttributeDescriptionForm
-        extends BaseEditForm<EntityAttributeDescriptionSpec, EntityAttributeDescriptionEdit> {
-    
-    // Nothing additional beyond BaseEditForm
-    
+public interface GetEntityAttributeTranslationsForm
+        extends EntityAttributeSpec {
+
+    // Nothing additional beyond GetEntityAttributeTranslationsForm
+
 }

@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.EntityAttributeDescriptionSpec;
+import com.echothree.control.user.core.common.spec.EntityAttributeTranslationSpec;
 
-public interface GetEntityAttributeDescriptionForm
-        extends EntityAttributeDescriptionSpec {
-    
-    // Nothing additional beyond EntityAttributeDescriptionSpec
-    
+public interface DeleteEntityAttributeTranslationForm
+        extends EntityAttributeTranslationSpec {
+
+    // Nothing additional beyond EntityAttributeTranslationSpec
+
 }
