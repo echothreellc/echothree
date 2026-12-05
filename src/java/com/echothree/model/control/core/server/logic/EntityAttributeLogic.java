@@ -28,6 +28,7 @@ import com.echothree.model.control.core.common.exception.DuplicateEntityAttribut
 import com.echothree.model.control.core.common.exception.DuplicateEntityAttributeTranslationException;
 import com.echothree.model.control.core.common.exception.DuplicateWorkflowUsageInEntityAttributeException;
 import com.echothree.model.control.core.common.exception.EntityTypeIsNotExtensibleException;
+import com.echothree.model.control.core.common.exception.InvalidEntityAttributeTypeException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.MismatchedEntityAttributeTypeException;
 import com.echothree.model.control.core.common.exception.MismatchedEntityTypeException;
@@ -79,6 +80,7 @@ import com.echothree.util.server.message.ExecutionErrorAccumulator;
 import com.echothree.util.server.persistence.EntityPermission;
 import com.echothree.util.server.persistence.Session;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -229,6 +231,25 @@ public class EntityAttributeLogic
         }
         
         return entityAttribute;
+    }
+
+    public boolean checkEntityAttributeType(final ExecutionErrorAccumulator eea, final EntityAttribute entityAttribute,
+            final EntityAttributeTypes... entityAttributeTypes) {
+        var entityAttributeDetail = entityAttribute.getLastDetail();
+        var entityAttributeTypeName = entityAttributeDetail.getEntityAttributeType().getEntityAttributeTypeName();
+        var valid = Arrays.stream(entityAttributeTypes)
+                .map(EntityAttributeTypes::name)
+                .anyMatch(entityAttributeTypeName::equals);
+
+        if(!valid) {
+            var entityTypeDetail = entityAttributeDetail.getEntityType().getLastDetail();
+
+            handleExecutionError(InvalidEntityAttributeTypeException.class, eea, ExecutionErrors.InvalidEntityAttributeType.name(),
+                    entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName(),
+                    entityTypeDetail.getEntityTypeName(), entityAttributeDetail.getEntityAttributeName(), entityAttributeTypeName);
+        }
+
+        return valid;
     }
 
     public EntityAttribute getEntityAttributeByName(final ExecutionErrorAccumulator eea, final EntityType entityType,

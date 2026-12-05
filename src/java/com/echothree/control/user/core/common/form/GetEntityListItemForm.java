@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.EntityListItemSpec;
+import com.echothree.control.user.core.common.spec.EntityListItemUniversalSpec;
 
 public interface GetEntityListItemForm
-        extends EntityListItemSpec {
+        extends EntityListItemUniversalSpec {
     
-    // Nothing additional beyond EntityListItemSpec
+    // Nothing additional beyond EntityListItemUniversalSpec
     
 }
