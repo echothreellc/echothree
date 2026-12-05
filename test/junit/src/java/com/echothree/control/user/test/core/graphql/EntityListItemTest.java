@@ -16,7 +16,10 @@
 
 package com.echothree.control.user.test.core.graphql;
 
+import com.echothree.control.user.authentication.common.AuthenticationUtil;
+import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -51,6 +54,8 @@ public class EntityListItemTest
                     , isDefault: "false", sortOrder: "1",
                     description: "English description", guidanceMimeTypeName: "text/plain", guidance: "English guidance"
                     """);
+            assertItemReads(attribute, selector);
+
             var created = getListItem(readTranslations(attribute, selector));
             assertThat(getString(created, "entityListItemTranslation.guidance")).isEqualTo("English guidance");
             assertMutationSucceeds("editEntityListItem", editSelector + ", guidance: \"Updated guidance\"");
@@ -106,6 +111,51 @@ public class EntityListItemTest
             assertThat(getObject(untranslated, "entityListItemTranslation")).isNull();
         } finally {
             assertMutationSucceeds("deleteEntityType", parent);
+        }
+    }
+
+    private void assertItemReads(String attribute, String selector) throws Exception {
+        var named = executeUsingPost("""
+                query {
+                    entityAttribute(%s) { id entityInstance { entityRef } }
+                    entityListItem(%s) { id entityListItemName entityInstance { entityRef } }
+                    entityListItems(%s, first: 1) { totalCount edges { node { id } } }
+                }
+                """.formatted(attribute, selector, attribute));
+        assertThat(named).doesNotContainKey("errors");
+
+        var itemId = getString(named, "data.entityListItem.id");
+        var attributeId = getString(named, "data.entityAttribute.id");
+        assertThat(getString(named, "data.entityListItem.entityListItemName")).isEqualTo("TEST_GUIDANCE");
+        assertThat(getLong(named, "data.entityListItems.totalCount")).isEqualTo(1L);
+        assertThat(getList(named, "data.entityListItems.edges"))
+                .containsExactly(Map.of("node", Map.of("id", itemId)));
+
+        var identified = executeUsingPost("""
+                query {
+                    entityListItem(id: "%s") { id }
+                    entityListItems(id: "%s", first: 1) { totalCount edges { node { id } } }
+                }
+                """.formatted(itemId, attributeId));
+        assertThat(identified).doesNotContainKey("errors");
+        assertThat(getString(identified, "data.entityListItem.id")).isEqualTo(itemId);
+        assertThat(getMap(identified, "data.entityListItems")).isEqualTo(getMap(named, "data.entityListItems"));
+
+        var coreService = CoreUtil.getHome();
+        var userVisitPK = AuthenticationUtil.getHome().getDataLoaderUserVisit();
+        for(var identifier : List.of("Uuid", "EntityRef")) {
+            var itemForm = coreService.getGetEntityListItemForm();
+            itemForm.set(identifier, identifier.equals("Uuid") ? itemId : getString(named, "data.entityListItem.entityInstance.entityRef"));
+            var item = coreService.getEntityListItem(userVisitPK, itemForm);
+            assertThat(item.hasErrors()).isFalse();
+            assertThat(item.getExecutionResult().getResult().getEntityListItem().getEntityListItemName()).isEqualTo("TEST_GUIDANCE");
+
+            var itemsForm = coreService.getGetEntityListItemsForm();
+            itemsForm.set(identifier, identifier.equals("Uuid") ? attributeId : getString(named, "data.entityAttribute.entityInstance.entityRef"));
+            var items = coreService.getEntityListItems(userVisitPK, itemsForm);
+            assertThat(items.hasErrors()).isFalse();
+            assertThat(items.getExecutionResult().getResult().getEntityListItems())
+                    .singleElement().satisfies(entityListItem -> assertThat(entityListItem.getEntityListItemName()).isEqualTo("TEST_GUIDANCE"));
         }
     }
 
