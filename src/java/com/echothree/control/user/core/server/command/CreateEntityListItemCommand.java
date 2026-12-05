@@ -60,7 +60,9 @@ public class CreateEntityListItemCommand
                 new FieldDefinition("EntityListItemName", FieldType.ENTITY_NAME, false, null, null),
                 new FieldDefinition("IsDefault", FieldType.BOOLEAN, true, null, null),
                 new FieldDefinition("SortOrder", FieldType.SIGNED_INTEGER, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
 
@@ -87,10 +89,9 @@ public class CreateEntityListItemCommand
             var isDefault = Boolean.valueOf(form.getIsDefault());
             var sortOrder = Integer.valueOf(form.getSortOrder());
             var partyPK = getPartyPK();
-            var description = form.getDescription();
 
             entityListItem = entityListItemLogic.createEntityListItem(this, entityAttribute, entityListItemName, isDefault,
-                    sortOrder, partyPK, getPreferredLanguage(), description);
+                    sortOrder, partyPK, getPreferredLanguage(), form);
         }
                 
         if(entityListItem != null) {

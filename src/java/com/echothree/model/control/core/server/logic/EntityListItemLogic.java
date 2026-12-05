@@ -16,13 +16,16 @@
 
 package com.echothree.model.control.core.server.logic;
 
+import com.echothree.control.user.core.common.edit.EntityListItemTranslationEdit;
 import com.echothree.control.user.core.common.edit.EntityListItemAttributeEdit;
 import com.echothree.control.user.core.common.spec.EntityListItemUniversalSpec;
 import com.echothree.control.user.core.common.spec.EntityListItemUuid;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityAttributeTypes;
 import com.echothree.model.control.core.common.EntityTypes;
-import com.echothree.model.control.core.common.exception.DuplicateEntityListItemDescriptionException;
+import com.echothree.model.control.core.common.MimeTypeUsageTypes;
+import com.echothree.model.control.core.common.exception.DuplicateEntityListItemTranslationException;
+import com.echothree.model.control.core.common.exception.MissingRequiredEntityListItemDescriptionException;
 import com.echothree.model.control.core.common.exception.DuplicateEntityListItemNameException;
 import com.echothree.model.control.core.common.exception.InvalidEntityAttributeTypeException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
@@ -38,8 +41,8 @@ import com.echothree.model.control.sequence.common.exception.MissingDefaultSeque
 import com.echothree.model.control.sequence.server.logic.SequenceGeneratorLogic;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
 import com.echothree.model.data.core.server.entity.EntityListItem;
-import com.echothree.model.data.core.server.entity.EntityListItemDescription;
-import com.echothree.model.data.core.server.value.EntityListItemDescriptionValue;
+import com.echothree.model.data.core.server.entity.EntityListItemTranslation;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.value.EntityListItemDetailValue;
 import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.model.data.queue.server.value.QueuedEntityValue;
@@ -74,6 +77,9 @@ public class EntityListItemLogic
     protected LanguageLogic languageLogic;
 
     @Inject
+    protected MimeTypeLogic mimeTypeLogic;
+
+    @Inject
     protected QueueTypeLogic queueTypeLogic;
 
     @Inject
@@ -85,7 +91,7 @@ public class EntityListItemLogic
 
     public EntityListItem createEntityListItem(final ExecutionErrorAccumulator eea, final EntityAttribute entityAttribute,
             String entityListItemName, final Boolean isDefault, final Integer sortOrder, final BasePK createdBy,
-            final Language language, final String description) {
+            final Language language, final EntityListItemTranslationEdit translationEdit) {
         EntityListItem entityListItem = null;
         var entityAttributeTypeName = entityAttribute.getLastDetail().getEntityAttributeType().getEntityAttributeTypeName();
 
@@ -111,11 +117,16 @@ public class EntityListItemLogic
                 entityListItem = entityListItemName == null ? null : coreControl.getEntityListItemByName(entityAttribute, entityListItemName);
 
                 if(entityListItem == null) {
-                    entityListItem = coreControl.createEntityListItem(entityAttribute, entityListItemName, isDefault, sortOrder,
-                            createdBy);
+                    var guidanceMimeType = checkParentTranslation(eea, translationEdit);
 
-                    if(description != null) {
-                        createEntityListItemDescription(eea, entityListItem, language, description, createdBy);
+                    if(!hasExecutionErrors(eea)) {
+                        entityListItem = coreControl.createEntityListItem(entityAttribute, entityListItemName, isDefault, sortOrder,
+                                createdBy);
+
+                        var description = translationEdit.getDescription();
+                        if(description != null) {
+                            coreControl.createEntityListItemTranslation(entityListItem, language, description, guidanceMimeType, translationEdit.getGuidance(), createdBy);
+                        }
                     }
                 } else {
                     var entityAttributeDetail = entityAttribute.getLastDetail();
@@ -335,48 +346,56 @@ public class EntityListItemLogic
         coreControl.deleteEntityListItem(entityListItem, deletedBy);
     }
 
-    public EntityListItemDescription createEntityListItemDescription(final ExecutionErrorAccumulator eea, final EntityListItem entityListItem,
-            final Language language, final String description, final BasePK createdBy) {
-        var entityListItemDescription = coreControl.getEntityListItemDescription(entityListItem, language);
+    public MimeType checkGuidance(ExecutionErrorAccumulator eea, EntityListItemTranslationEdit edit) {
+        return mimeTypeLogic.checkMimeType(eea, edit.getGuidanceMimeTypeName(), edit.getGuidance(), MimeTypeUsageTypes.TEXT.name(),
+                ExecutionErrors.MissingRequiredGuidanceMimeTypeName.name(), ExecutionErrors.MissingRequiredGuidance.name(),
+                ExecutionErrors.UnknownGuidanceMimeTypeName.name(), ExecutionErrors.UnknownGuidanceMimeTypeUsage.name());
+    }
 
-        if(entityListItemDescription == null) {
-            entityListItemDescription = coreControl.createEntityListItemDescription(entityListItem, language, description, createdBy);
+    public MimeType checkParentTranslation(ExecutionErrorAccumulator eea, EntityListItemTranslationEdit edit) {
+        var guidanceMimeType = checkGuidance(eea, edit);
+
+        if(edit.getDescription() == null && edit.getGuidance() != null) {
+            handleExecutionError(MissingRequiredEntityListItemDescriptionException.class, eea,
+                    ExecutionErrors.MissingRequiredEntityListItemDescription.name());
+        }
+
+        return guidanceMimeType;
+    }
+
+    public EntityListItemTranslation createEntityListItemTranslation(final ExecutionErrorAccumulator eea, final EntityListItem entityListItem,
+            final Language language, final String description, final MimeType guidanceMimeType, final String guidance, final BasePK createdBy) {
+        var entityListItemTranslation = coreControl.getEntityListItemTranslation(entityListItem, language);
+
+        if(entityListItemTranslation == null) {
+            entityListItemTranslation = coreControl.createEntityListItemTranslation(entityListItem, language, description, guidanceMimeType, guidance, createdBy);
         } else {
             var entityAttributeDetail = entityListItem.getLastDetail().getEntityAttribute().getLastDetail();
             var entityTypeDetail = entityAttributeDetail.getEntityType().getLastDetail();
 
-            handleExecutionError(DuplicateEntityListItemDescriptionException.class, eea, ExecutionErrors.DuplicateEntityListItemDescription.name(),
+            handleExecutionError(DuplicateEntityListItemTranslationException.class, eea, ExecutionErrors.DuplicateEntityListItemTranslation.name(),
                     entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName(), entityTypeDetail.getEntityTypeName(),
                     entityAttributeDetail.getEntityAttributeName(), entityListItem.getLastDetail().getEntityListItemName(), language.getLanguageIsoName());
         }
 
-        return entityListItemDescription;
+        return entityListItemTranslation;
     }
 
-    public EntityListItemDescription createEntityListItemDescription(final ExecutionErrorAccumulator eea, final String componentVendorName,
-            final String entityTypeName, final String entityAttributeName, final String entityListItemName, final String languageIsoName, final String description, final BasePK createdBy) {
-        EntityListItemDescription entityListItemDescription = null;
+    public EntityListItemTranslation createEntityListItemTranslation(final ExecutionErrorAccumulator eea, final String componentVendorName,
+            final String entityTypeName, final String entityAttributeName, final String entityListItemName,
+            final String languageIsoName, final String description, final MimeType guidanceMimeType, final String guidance, final BasePK createdBy) {
+        EntityListItemTranslation entityListItemTranslation = null;
         var entityListItem = getEntityListItemByName(eea, componentVendorName, entityTypeName, entityAttributeName, entityListItemName);
 
         if(!hasExecutionErrors(eea)) {
             var language = languageLogic.getLanguageByName(eea, languageIsoName);
 
             if(!hasExecutionErrors(eea)) {
-                entityListItemDescription = createEntityListItemDescription(eea, entityListItem, language, description, createdBy);
+                entityListItemTranslation = createEntityListItemTranslation(eea, entityListItem, language, description, guidanceMimeType, guidance, createdBy);
             }
         }
 
-        return entityListItemDescription;
-    }
-
-    public void updateEntityListItemDescriptionFromValue(final ExecutionErrorAccumulator eea, final EntityListItemDescriptionValue entityListItemDescriptionValue,
-            final BasePK updatedBy) {
-        coreControl.updateEntityListItemDescriptionFromValue(entityListItemDescriptionValue, updatedBy);
-    }
-
-    public void deleteEntityListItemDescription(final ExecutionErrorAccumulator eea, final EntityListItemDescription entityListItemDescription,
-            final BasePK deletedBy) {
-        coreControl.deleteEntityListItemDescription(entityListItemDescription, deletedBy);
+        return entityListItemTranslation;
     }
 
 }

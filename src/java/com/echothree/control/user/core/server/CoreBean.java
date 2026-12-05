@@ -805,32 +805,32 @@ public class CoreBean
     }
     
     // -------------------------------------------------------------------------
-    //   Entity List Item Descriptions
+    //   Entity List Item Translations
     // -------------------------------------------------------------------------
     
     @Override
-    public CommandResult<VoidResult> createEntityListItemDescription(UserVisitPK userVisitPK, CreateEntityListItemDescriptionForm form) {
-        return CDI.current().select(CreateEntityListItemDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<VoidResult> createEntityListItemTranslation(UserVisitPK userVisitPK, CreateEntityListItemTranslationForm form) {
+        return CDI.current().select(CreateEntityListItemTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<GetEntityListItemDescriptionResult> getEntityListItemDescription(UserVisitPK userVisitPK, GetEntityListItemDescriptionForm form) {
-        return CDI.current().select(GetEntityListItemDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<GetEntityListItemTranslationResult> getEntityListItemTranslation(UserVisitPK userVisitPK, GetEntityListItemTranslationForm form) {
+        return CDI.current().select(GetEntityListItemTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<GetEntityListItemDescriptionsResult> getEntityListItemDescriptions(UserVisitPK userVisitPK, GetEntityListItemDescriptionsForm form) {
-        return CDI.current().select(GetEntityListItemDescriptionsCommand.class).get().run(userVisitPK, form);
+    public CommandResult<GetEntityListItemTranslationsResult> getEntityListItemTranslations(UserVisitPK userVisitPK, GetEntityListItemTranslationsForm form) {
+        return CDI.current().select(GetEntityListItemTranslationsCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<EditEntityListItemDescriptionResult> editEntityListItemDescription(UserVisitPK userVisitPK, EditEntityListItemDescriptionForm form) {
-        return CDI.current().select(EditEntityListItemDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<EditEntityListItemTranslationResult> editEntityListItemTranslation(UserVisitPK userVisitPK, EditEntityListItemTranslationForm form) {
+        return CDI.current().select(EditEntityListItemTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     @Override
-    public CommandResult<VoidResult> deleteEntityListItemDescription(UserVisitPK userVisitPK, DeleteEntityListItemDescriptionForm form) {
-        return CDI.current().select(DeleteEntityListItemDescriptionCommand.class).get().run(userVisitPK, form);
+    public CommandResult<VoidResult> deleteEntityListItemTranslation(UserVisitPK userVisitPK, DeleteEntityListItemTranslationForm form) {
+        return CDI.current().select(DeleteEntityListItemTranslationCommand.class).get().run(userVisitPK, form);
     }
     
     // -------------------------------------------------------------------------

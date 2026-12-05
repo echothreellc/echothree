@@ -412,18 +412,18 @@ public interface CoreService
     CommandResult<GetEntityAttributeTypeChoicesResult> getEntityAttributeTypeChoices(UserVisitPK userVisitPK, GetEntityAttributeTypeChoicesForm form);
     
     // -------------------------------------------------------------------------
-    //   Entity List Item Descriptions
+    //   Entity List Item Translations
     // -------------------------------------------------------------------------
     
-    CommandResult<VoidResult> createEntityListItemDescription(UserVisitPK userVisitPK, CreateEntityListItemDescriptionForm form);
+    CommandResult<VoidResult> createEntityListItemTranslation(UserVisitPK userVisitPK, CreateEntityListItemTranslationForm form);
     
-    CommandResult<GetEntityListItemDescriptionResult> getEntityListItemDescription(UserVisitPK userVisitPK, GetEntityListItemDescriptionForm form);
+    CommandResult<GetEntityListItemTranslationResult> getEntityListItemTranslation(UserVisitPK userVisitPK, GetEntityListItemTranslationForm form);
     
-    CommandResult<GetEntityListItemDescriptionsResult> getEntityListItemDescriptions(UserVisitPK userVisitPK, GetEntityListItemDescriptionsForm form);
+    CommandResult<GetEntityListItemTranslationsResult> getEntityListItemTranslations(UserVisitPK userVisitPK, GetEntityListItemTranslationsForm form);
     
-    CommandResult<EditEntityListItemDescriptionResult> editEntityListItemDescription(UserVisitPK userVisitPK, EditEntityListItemDescriptionForm form);
+    CommandResult<EditEntityListItemTranslationResult> editEntityListItemTranslation(UserVisitPK userVisitPK, EditEntityListItemTranslationForm form);
     
-    CommandResult<VoidResult> deleteEntityListItemDescription(UserVisitPK userVisitPK, DeleteEntityListItemDescriptionForm form);
+    CommandResult<VoidResult> deleteEntityListItemTranslation(UserVisitPK userVisitPK, DeleteEntityListItemTranslationForm form);
     
     // -------------------------------------------------------------------------
     //   Entity List Items

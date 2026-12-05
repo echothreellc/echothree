@@ -23,6 +23,7 @@
         <title>Entity List Items</title>
         <html:base/>
         <%@ include file="../../include/environment.jsp" %>
+        <%@ include file="tinyMce.jsp" %>
     </head>
     <body>
         <div id="Header">
@@ -89,6 +90,21 @@
                                 <p><c:out value="${errorMessage}" /></p>
                             </et:validationErrors>
                         </td>
+                    </tr>
+                    <tr>
+                        <td align="right"><fmt:message key="label.guidanceMimeTypeChoice" />:</td>
+                        <td>
+                            <html:select property="guidanceMimeTypeChoice" styleId="guidanceMimeTypeChoices">
+                                <html:optionsCollection property="guidanceMimeTypeChoices" />
+                            </html:select>
+                            <et:validationErrors id="errorMessage" property="GuidanceMimeTypeName">
+                                <p><c:out value="${errorMessage}" /></p>
+                            </et:validationErrors>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right"><fmt:message key="label.guidance" />:</td>
+                        <td><html:textarea property="guidance" cols="60" rows="5" styleId="guidanceTA" /></td>
                     </tr>
                     <tr>
                         <td>

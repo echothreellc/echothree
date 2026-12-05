@@ -42,7 +42,7 @@ import com.echothree.model.control.core.common.transfer.EntityIntegerRangeDescri
 import com.echothree.model.control.core.common.transfer.EntityIntegerRangeTransfer;
 import com.echothree.model.control.core.common.transfer.EntityListItemAttributeTransfer;
 import com.echothree.model.control.core.common.transfer.EntityListItemDefaultTransfer;
-import com.echothree.model.control.core.common.transfer.EntityListItemDescriptionTransfer;
+import com.echothree.model.control.core.common.transfer.EntityListItemTranslationTransfer;
 import com.echothree.model.control.core.common.transfer.EntityListItemTransfer;
 import com.echothree.model.control.core.common.transfer.EntityLongAttributeTransfer;
 import com.echothree.model.control.core.common.transfer.EntityLongDefaultTransfer;
@@ -75,7 +75,7 @@ import com.echothree.model.control.core.server.transfer.EntityIntegerRangeDescri
 import com.echothree.model.control.core.server.transfer.EntityIntegerRangeTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityListItemAttributeTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityListItemDefaultTransferCache;
-import com.echothree.model.control.core.server.transfer.EntityListItemDescriptionTransferCache;
+import com.echothree.model.control.core.server.transfer.EntityListItemTranslationTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityListItemTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityLongAttributeTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityLongDefaultTransferCache;
@@ -124,7 +124,7 @@ import com.echothree.model.data.core.server.entity.EntityIntegerRangeDescription
 import com.echothree.model.data.core.server.entity.EntityListItem;
 import com.echothree.model.data.core.server.entity.EntityListItemAttribute;
 import com.echothree.model.data.core.server.entity.EntityListItemDefault;
-import com.echothree.model.data.core.server.entity.EntityListItemDescription;
+import com.echothree.model.data.core.server.entity.EntityListItemTranslation;
 import com.echothree.model.data.core.server.entity.EntityLongAttribute;
 import com.echothree.model.data.core.server.entity.EntityLongDefault;
 import com.echothree.model.data.core.server.entity.EntityLongRange;
@@ -168,7 +168,7 @@ import com.echothree.model.data.core.server.factory.EntityIntegerRangeDetailFact
 import com.echothree.model.data.core.server.factory.EntityIntegerRangeFactory;
 import com.echothree.model.data.core.server.factory.EntityListItemAttributeFactory;
 import com.echothree.model.data.core.server.factory.EntityListItemDefaultFactory;
-import com.echothree.model.data.core.server.factory.EntityListItemDescriptionFactory;
+import com.echothree.model.data.core.server.factory.EntityListItemTranslationFactory;
 import com.echothree.model.data.core.server.factory.EntityListItemDetailFactory;
 import com.echothree.model.data.core.server.factory.EntityListItemFactory;
 import com.echothree.model.data.core.server.factory.EntityLongAttributeFactory;
@@ -207,7 +207,7 @@ import com.echothree.model.data.core.server.value.EntityIntegerRangeDescriptionV
 import com.echothree.model.data.core.server.value.EntityIntegerRangeDetailValue;
 import com.echothree.model.data.core.server.value.EntityListItemAttributeValue;
 import com.echothree.model.data.core.server.value.EntityListItemDefaultValue;
-import com.echothree.model.data.core.server.value.EntityListItemDescriptionValue;
+import com.echothree.model.data.core.server.value.EntityListItemTranslationValue;
 import com.echothree.model.data.core.server.value.EntityListItemDetailValue;
 import com.echothree.model.data.core.server.value.EntityLongAttributeValue;
 import com.echothree.model.data.core.server.value.EntityLongDefaultValue;
@@ -240,7 +240,7 @@ import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_I
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_LIST_ITEMS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_LIST_ITEMS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_LIST_ITEM_ATTRIBUTES_ENTITY_INSTANCE_FK;
-import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_LIST_ITEM_DESCRIPTIONS_LANGUAGE_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_LIST_ITEM_TRANSLATIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_LONG_RANGES_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_LONG_RANGE_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_MULTIPLE_LIST_ITEM_ATTRIBUTES_ENTITY_INSTANCE_FK;
@@ -285,7 +285,7 @@ import static com.echothree.model.jooq.server.tables.core.EntityIntegerRangeDeta
 import static com.echothree.model.jooq.server.tables.core.EntityIntegerRanges.EntityIntegerRanges;
 import static com.echothree.model.jooq.server.tables.core.EntityListItemAttributes.EntityListItemAttributes;
 import static com.echothree.model.jooq.server.tables.core.EntityListItemDefaults.EntityListItemDefaults;
-import static com.echothree.model.jooq.server.tables.core.EntityListItemDescriptions.EntityListItemDescriptions;
+import static com.echothree.model.jooq.server.tables.core.EntityListItemTranslations.EntityListItemTranslations;
 import static com.echothree.model.jooq.server.tables.core.EntityListItemDetails.EntityListItemDetails;
 import static com.echothree.model.jooq.server.tables.core.EntityListItems.EntityListItems;
 import static com.echothree.model.jooq.server.tables.core.EntityLongAttributes.EntityLongAttributes;
@@ -1982,7 +1982,7 @@ public class CoreControl
             deleteEntityMultipleListItemAttributesByEntityListItem(entityListItem, deletedBy);
         }
         
-        deleteEntityListItemDescriptionsByEntityListItem(entityListItem, deletedBy);
+        deleteEntityListItemTranslationsByEntityListItem(entityListItem, deletedBy);
         
         entityListItemDetail.setThruTime(session.getStartTime());
         entityListItem.setActiveDetail(null);
@@ -2024,149 +2024,157 @@ public class CoreControl
     }
     
     // --------------------------------------------------------------------------------
-    //   Entity List Item Descriptions
+    //   Entity List Item Translations
     // --------------------------------------------------------------------------------
 
     @Inject
-    protected EntityListItemDescriptionFactory entityListItemDescriptionFactory;
+    protected EntityListItemTranslationFactory entityListItemTranslationFactory;
 
     @Inject
-    EntityListItemDescriptionTransferCache entityListItemDescriptionTransferCache;
+    EntityListItemTranslationTransferCache entityListItemTranslationTransferCache;
 
-    public EntityListItemDescription createEntityListItemDescription(EntityListItem entityListItem, Language language, String description, BasePK createdBy) {
-        var entityListItemDescription = entityListItemDescriptionFactory.create(entityListItem, language, description, session.getStartTime(),
-                Session.MAX_TIME);
-        
-        sendEvent(entityListItem.getPrimaryKey(), EventTypes.MODIFY, entityListItemDescription.getPrimaryKey(), EventTypes.CREATE, createdBy);
-        
-        return entityListItemDescription;
+    public EntityListItemTranslation createEntityListItemTranslation(EntityListItem entityListItem, Language language, String description, MimeType guidanceMimeType, String guidance, BasePK createdBy) {
+        var entityListItemTranslation = entityListItemTranslationFactory.create(entityListItem, language, description, guidanceMimeType, guidance,
+                session.getStartTime(), Session.MAX_TIME);
+
+        sendEvent(entityListItem.getPrimaryKey(), EventTypes.MODIFY, entityListItemTranslation.getPrimaryKey(), EventTypes.CREATE, createdBy);
+
+        return entityListItemTranslation;
     }
-    
-    private EntityListItemDescription getEntityListItemDescription(EntityListItem entityListItem, Language language, EntityPermission entityPermission) {
+
+    public EntityListItemTranslation getEntityListItemTranslation(final EntityListItem entityListItem,
+            final Language language, final EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
-                .select(EntityListItemDescriptions.fields())
-                .from(EntityListItemDescriptions)
-                .where(EntityListItemDescriptions.ENTITY_LIST_ITEM.eq(entityListItem.getPrimaryKey()),
-                        EntityListItemDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
-                        EntityListItemDescriptions.THRU_TIME.eq(Session.MAX_TIME));
-        
+                .select(EntityListItemTranslations.fields())
+                .from(EntityListItemTranslations)
+                .where(EntityListItemTranslations.ENTITY_LIST_ITEM.eq(entityListItem.getPrimaryKey()),
+                        EntityListItemTranslations.LANGUAGE.eq(language.getPrimaryKey()),
+                        EntityListItemTranslations.THRU_TIME.eq(Session.MAX_TIME));
+
         var query = switch(entityPermission) {
             case READ_ONLY -> baseQuery;
             case READ_WRITE -> baseQuery.forUpdate();
         };
-            
-        return entityListItemDescriptionFactory.getEntityFromQuery(entityPermission, query);
+
+        return entityListItemTranslationFactory.getEntityFromQuery(entityPermission, query);
     }
-    
-    public EntityListItemDescription getEntityListItemDescription(EntityListItem entityListItem, Language language) {
-        return getEntityListItemDescription(entityListItem, language, EntityPermission.READ_ONLY);
+
+    public EntityListItemTranslation getEntityListItemTranslation(EntityListItem entityListItem, Language language) {
+        return getEntityListItemTranslation(entityListItem, language, EntityPermission.READ_ONLY);
     }
-    
-    public EntityListItemDescription getEntityListItemDescriptionForUpdate(EntityListItem entityListItem, Language language) {
-        return getEntityListItemDescription(entityListItem, language, EntityPermission.READ_WRITE);
+
+    public EntityListItemTranslation getEntityListItemTranslationForUpdate(EntityListItem entityListItem, Language language) {
+        return getEntityListItemTranslation(entityListItem, language, EntityPermission.READ_WRITE);
     }
-    
-    public EntityListItemDescriptionValue getEntityListItemDescriptionValue(EntityListItemDescription entityListItemDescription) {
-        return entityListItemDescription == null? null: entityListItemDescription.getEntityListItemDescriptionValue().clone();
+
+    public EntityListItemTranslationValue getEntityListItemTranslationValue(EntityListItemTranslation entityListItemTranslation) {
+        return entityListItemTranslation == null ? null : entityListItemTranslation.getEntityListItemTranslationValue().clone();
     }
-    
-    public EntityListItemDescriptionValue getEntityListItemDescriptionValueForUpdate(EntityListItem entityListItem, Language language) {
-        return getEntityListItemDescriptionValue(getEntityListItemDescriptionForUpdate(entityListItem, language));
-    }
-    
-    private List<EntityListItemDescription> getEntityListItemDescriptionsByEntityListItem(EntityListItem entityListItem, EntityPermission entityPermission) {
+
+    private List<EntityListItemTranslation> getEntityListItemTranslationsByEntityListItem(
+            final EntityListItem entityListItem, final EntityPermission entityPermission) {
         var query = switch(entityPermission) {
             case READ_ONLY -> session.applyLimit(session.getDslContext()
-                    .select(EntityListItemDescriptions.fields())
-                    .from(EntityListItemDescriptions)
-                    .join(Languages).onKey(ENTITY_LIST_ITEM_DESCRIPTIONS_LANGUAGE_FK)
-                    .where(EntityListItemDescriptions.ENTITY_LIST_ITEM.eq(entityListItem.getPrimaryKey()),
-                            EntityListItemDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                    .select(EntityListItemTranslations.fields())
+                    .from(EntityListItemTranslations)
+                    .join(Languages).onKey(ENTITY_LIST_ITEM_TRANSLATIONS_LANGUAGE_FK)
+                    .where(EntityListItemTranslations.ENTITY_LIST_ITEM.eq(entityListItem.getPrimaryKey()),
+                            EntityListItemTranslations.THRU_TIME.eq(Session.MAX_TIME))
                     .orderBy(Languages.SORT_ORDER, Languages.LANGUAGE_ISO_NAME),
-                    EntityListItemDescriptionFactory.class);
+                    EntityListItemTranslationFactory.class);
             case READ_WRITE -> session.getDslContext()
-                    .select(EntityListItemDescriptions.fields())
-                    .from(EntityListItemDescriptions)
-                    .where(EntityListItemDescriptions.ENTITY_LIST_ITEM.eq(entityListItem.getPrimaryKey()),
-                            EntityListItemDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                    .select(EntityListItemTranslations.fields())
+                    .from(EntityListItemTranslations)
+                    .where(EntityListItemTranslations.ENTITY_LIST_ITEM.eq(entityListItem.getPrimaryKey()),
+                            EntityListItemTranslations.THRU_TIME.eq(Session.MAX_TIME))
                     .forUpdate();
         };
 
-        return entityListItemDescriptionFactory.getEntitiesFromQuery(entityPermission, query);
+        return entityListItemTranslationFactory.getEntitiesFromQuery(entityPermission, query);
     }
-    
-    public List<EntityListItemDescription> getEntityListItemDescriptionsByEntityListItem(EntityListItem entityListItem) {
-        return getEntityListItemDescriptionsByEntityListItem(entityListItem, EntityPermission.READ_ONLY);
-    }
-    
-    public List<EntityListItemDescription> getEntityListItemDescriptionsByEntityListItemForUpdate(EntityListItem entityListItem) {
-        return getEntityListItemDescriptionsByEntityListItem(entityListItem, EntityPermission.READ_WRITE);
-    }
-    
-    public String getBestEntityListItemDescription(EntityListItem entityListItem, Language language) {
-        String description;
-        var entityListItemDescription = getEntityListItemDescription(entityListItem, language);
-        
-        if(entityListItemDescription == null && !language.getIsDefault()) {
-            entityListItemDescription = getEntityListItemDescription(entityListItem, partyControl.getDefaultLanguage());
-        }
-        
-        if(entityListItemDescription == null) {
-            description = entityListItem.getLastDetail().getEntityListItemName();
-        } else {
-            description = entityListItemDescription.getDescription();
-        }
-        
-        return description;
-    }
-    
-    public EntityListItemDescriptionTransfer getEntityListItemDescriptionTransfer(UserVisit userVisit, EntityListItemDescription entityListItemDescription, EntityInstance entityInstance) {
-        return entityListItemDescriptionTransferCache.getEntityListItemDescriptionTransfer(userVisit, entityListItemDescription, entityInstance);
-    }
-    
-    public List<EntityListItemDescriptionTransfer> getEntityListItemDescriptionTransfersByEntityListItem(UserVisit userVisit, EntityListItem entityListItem, EntityInstance entityInstance) {
-        var entityListItemDescriptions = getEntityListItemDescriptionsByEntityListItem(entityListItem);
-        List<EntityListItemDescriptionTransfer> entityListItemDescriptionTransfers = new ArrayList<>(entityListItemDescriptions.size());
-        
-        entityListItemDescriptions.forEach((entityListItemDescription) ->
-                entityListItemDescriptionTransfers.add(entityListItemDescriptionTransferCache.getEntityListItemDescriptionTransfer(userVisit, entityListItemDescription, entityInstance))
-        );
-        
-        return entityListItemDescriptionTransfers;
-    }
-    
-    public void updateEntityListItemDescriptionFromValue(EntityListItemDescriptionValue entityListItemDescriptionValue, BasePK updatedBy) {
-        if(entityListItemDescriptionValue.hasBeenModified()) {
-            var entityListItemDescription = entityListItemDescriptionFactory.getEntityFromPK(EntityPermission.READ_WRITE, entityListItemDescriptionValue.getPrimaryKey());
-            
-            entityListItemDescription.setThruTime(session.getStartTime());
-            entityListItemDescription.store();
 
-            var entityListItem = entityListItemDescription.getEntityListItem();
-            var language = entityListItemDescription.getLanguage();
-            var description = entityListItemDescriptionValue.getDescription();
-            
-            entityListItemDescription = entityListItemDescriptionFactory.create(entityListItem, language,
-                    description, session.getStartTime(), Session.MAX_TIME);
-            
-            sendEvent(entityListItem.getPrimaryKey(), EventTypes.MODIFY, entityListItemDescription.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
+    public List<EntityListItemTranslation> getEntityListItemTranslationsByEntityListItem(EntityListItem entityListItem) {
+        return getEntityListItemTranslationsByEntityListItem(entityListItem, EntityPermission.READ_ONLY);
+    }
+
+    public List<EntityListItemTranslation> getEntityListItemTranslationsByEntityListItemForUpdate(EntityListItem entityListItem) {
+        return getEntityListItemTranslationsByEntityListItem(entityListItem, EntityPermission.READ_WRITE);
+    }
+
+    public long countEntityListItemTranslationsByEntityListItem(EntityListItem entityListItem) {
+        return session.getDslContext()
+                .selectCount()
+                .from(EntityListItemTranslations)
+                .where(EntityListItemTranslations.ENTITY_LIST_ITEM.eq(entityListItem.getPrimaryKey()), EntityListItemTranslations.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public EntityListItemTranslation getBestEntityListItemTranslation(EntityListItem entityListItem, Language language) {
+        var entityListItemTranslation = getEntityListItemTranslation(entityListItem, language);
+
+        if(entityListItemTranslation == null && !language.getIsDefault()) {
+            entityListItemTranslation = getEntityListItemTranslation(entityListItem, partyControl.getDefaultLanguage());
+        }
+
+        return entityListItemTranslation;
+    }
+
+    public String getBestEntityListItemDescription(EntityListItem entityListItem, Language language) {
+        var entityListItemTranslation = getBestEntityListItemTranslation(entityListItem, language);
+
+        return entityListItemTranslation == null ? entityListItem.getLastDetail().getEntityListItemName() : entityListItemTranslation.getDescription();
+    }
+
+    public EntityListItemTranslationTransfer getEntityListItemTranslationTransfer(UserVisit userVisit, EntityListItemTranslation entityListItemTranslation) {
+        return entityListItemTranslationTransferCache.getTransfer(userVisit, entityListItemTranslation);
+    }
+
+    public List<EntityListItemTranslationTransfer> getEntityListItemTranslationTransfers(UserVisit userVisit,
+            Collection<EntityListItemTranslation> entityListItemTranslations) {
+        List<EntityListItemTranslationTransfer> entityListItemTranslationTransfers = new ArrayList<>(entityListItemTranslations.size());
+
+        entityListItemTranslations.forEach((entityListItemTranslation) ->
+                entityListItemTranslationTransfers.add(entityListItemTranslationTransferCache.getTransfer(userVisit, entityListItemTranslation))
+        );
+
+        return entityListItemTranslationTransfers;
+    }
+
+    public void updateEntityListItemTranslationFromValue(EntityListItemTranslationValue entityListItemTranslationValue, BasePK updatedBy) {
+        if(entityListItemTranslationValue.hasBeenModified()) {
+            var entityListItemTranslation = entityListItemTranslationFactory.getEntityFromPK(EntityPermission.READ_WRITE,
+                    entityListItemTranslationValue.getPrimaryKey());
+
+            entityListItemTranslation.setThruTime(session.getStartTime());
+            entityListItemTranslation.store();
+
+            var entityListItem = entityListItemTranslation.getEntityListItem();
+            var language = entityListItemTranslation.getLanguage();
+            var description = entityListItemTranslationValue.getDescription();
+
+            entityListItemTranslation = entityListItemTranslationFactory.create(entityListItem.getPrimaryKey(), language.getPrimaryKey(), description,
+                    entityListItemTranslationValue.getGuidanceMimeTypePK(), entityListItemTranslationValue.getGuidance(), session.getStartTime(), Session.MAX_TIME);
+
+            sendEvent(entityListItem.getPrimaryKey(), EventTypes.MODIFY, entityListItemTranslation.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
         }
     }
-    
-    public void deleteEntityListItemDescription(EntityListItemDescription entityListItemDescription, BasePK deletedBy) {
-        entityListItemDescription.setThruTime(session.getStartTime());
-        
-        sendEvent(entityListItemDescription.getEntityListItemPK(), EventTypes.MODIFY, entityListItemDescription.getPrimaryKey(), EventTypes.DELETE, deletedBy);
+
+    public void deleteEntityListItemTranslation(EntityListItemTranslation entityListItemTranslation, BasePK deletedBy) {
+        entityListItemTranslation.setThruTime(session.getStartTime());
+
+        sendEvent(entityListItemTranslation.getEntityListItemPK(), EventTypes.MODIFY, entityListItemTranslation.getPrimaryKey(), EventTypes.DELETE, deletedBy);
+
     }
-    
-    public void deleteEntityListItemDescriptionsByEntityListItem(EntityListItem entityListItem, BasePK deletedBy) {
-        var entityListItemDescriptions = getEntityListItemDescriptionsByEntityListItemForUpdate(entityListItem);
-        
-        entityListItemDescriptions.forEach((entityListItemDescription) -> 
-                deleteEntityListItemDescription(entityListItemDescription, deletedBy)
+
+    public void deleteEntityListItemTranslationsByEntityListItem(EntityListItem entityListItem, BasePK deletedBy) {
+        var entityListItemTranslations = getEntityListItemTranslationsByEntityListItemForUpdate(entityListItem);
+
+        entityListItemTranslations.forEach((entityListItemTranslation) ->
+                deleteEntityListItemTranslation(entityListItemTranslation, deletedBy)
         );
     }
-    
+
     // --------------------------------------------------------------------------------
     //   Entity Integer Ranges
     // --------------------------------------------------------------------------------

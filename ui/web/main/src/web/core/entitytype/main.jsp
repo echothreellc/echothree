@@ -144,11 +144,11 @@
                         <a href="${editUrl}">Edit</a>
                     </et:hasSecurityRole>
                     <et:hasSecurityRole securityRole="EntityType.Translation">
-                        <c:url var="descriptionsUrl" value="/action/Core/EntityType/Description">
+                        <c:url var="translationsUrl" value="/action/Core/EntityType/Translation">
                             <c:param name="ComponentVendorName" value="${entityType.componentVendor.componentVendorName}" />
                             <c:param name="EntityTypeName" value="${entityType.entityTypeName}" />
                         </c:url>
-                        <a href="${descriptionsUrl}">Descriptions</a>
+                        <a href="${translationsUrl}">Translations</a>
                     </et:hasSecurityRole>
                     <et:hasSecurityRole securityRole="EntityType.Delete">
                         <c:url var="deleteUrl" value="/action/Core/EntityType/Delete">

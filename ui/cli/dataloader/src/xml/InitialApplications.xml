@@ -186,6 +186,22 @@
                     isDefault="false" sortOrder="1">
                 <applicationEditorUseDescription languageIsoName="en" description="Harmonized Tariff Schedule Code - Overview" />
             </applicationEditorUse>
+            <applicationEditorUse applicationEditorUseName="ComponentVendorGuidance" defaultEditorName="TINYMCE" defaultHeight="10" defaultWidth="60"
+                    isDefault="false" sortOrder="1">
+                <applicationEditorUseDescription languageIsoName="en" description="Component Vendor - Guidance" />
+            </applicationEditorUse>
+            <applicationEditorUse applicationEditorUseName="EntityTypeGuidance" defaultEditorName="TINYMCE" defaultHeight="10" defaultWidth="60"
+                    isDefault="false" sortOrder="1">
+                <applicationEditorUseDescription languageIsoName="en" description="Entity Type - Guidance" />
+            </applicationEditorUse>
+            <applicationEditorUse applicationEditorUseName="EntityAttributeGuidance" defaultEditorName="TINYMCE" defaultHeight="10" defaultWidth="60"
+                    isDefault="false" sortOrder="1">
+                <applicationEditorUseDescription languageIsoName="en" description="Entity Attribute - Guidance" />
+            </applicationEditorUse>
+            <applicationEditorUse applicationEditorUseName="EntityListItemGuidance" defaultEditorName="TINYMCE" defaultHeight="10" defaultWidth="60"
+                    isDefault="false" sortOrder="1">
+                <applicationEditorUseDescription languageIsoName="en" description="Entity List Item - Guidance" />
+            </applicationEditorUse>
             <applicationEditorUse applicationEditorUseName="EntityAttribute" defaultEditorName="TINYMCE" defaultHeight="40" defaultWidth="60"
                     isDefault="false" sortOrder="1">
                 <applicationEditorUseDescription languageIsoName="en" description="Entity Attribute" />

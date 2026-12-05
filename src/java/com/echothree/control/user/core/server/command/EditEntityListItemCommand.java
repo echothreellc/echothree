@@ -27,6 +27,7 @@ import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.EntityListItem;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -68,7 +69,9 @@ public class EditEntityListItemCommand
                 new FieldDefinition("EntityListItemName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("IsDefault", FieldType.BOOLEAN, true, null, null),
                 new FieldDefinition("SortOrder", FieldType.SIGNED_INTEGER, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
 
@@ -114,17 +117,23 @@ public class EditEntityListItemCommand
 
     @Override
     public void doLock(EntityListItemEdit edit, EntityListItem entityListItem) {
-        var entityListItemDescription = coreControl.getEntityListItemDescription(entityListItem, getPreferredLanguage());
+        var entityListItemTranslation = coreControl.getEntityListItemTranslation(entityListItem, getPreferredLanguage());
         var entityListItemDetail = entityListItem.getLastDetail();
 
         edit.setEntityListItemName(entityListItemDetail.getEntityListItemName());
         edit.setIsDefault(entityListItemDetail.getIsDefault().toString());
         edit.setSortOrder(entityListItemDetail.getSortOrder().toString());
 
-        if(entityListItemDescription != null) {
-            edit.setDescription(entityListItemDescription.getDescription());
+        if(entityListItemTranslation != null) {
+            var guidanceMimeType = entityListItemTranslation.getGuidanceMimeType();
+
+            edit.setDescription(entityListItemTranslation.getDescription());
+            edit.setGuidanceMimeTypeName(guidanceMimeType == null ? null : guidanceMimeType.getLastDetail().getMimeTypeName());
+            edit.setGuidance(entityListItemTranslation.getGuidance());
         }
     }
+
+    private MimeType guidanceMimeType;
 
     @Override
     public void canUpdate(EntityListItem entityListItem) {
@@ -133,7 +142,14 @@ public class EditEntityListItemCommand
                 entityListItemName);
 
         if(duplicateEntityListItem != null && !entityListItem.equals(duplicateEntityListItem)) {
-            addExecutionError(ExecutionErrors.DuplicateEntityListItemName.name(), entityListItemName);
+            var entityAttributeDetail = entityListItem.getLastDetail().getEntityAttribute().getLastDetail();
+            var entityTypeDetail = entityAttributeDetail.getEntityType().getLastDetail();
+
+            addExecutionError(ExecutionErrors.DuplicateEntityListItemName.name(),
+                    entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName(),
+                    entityTypeDetail.getEntityTypeName(), entityAttributeDetail.getEntityAttributeName(), entityListItemName);
+        } else {
+            guidanceMimeType = entityListItemLogic.checkParentTranslation(this, edit);
         }
     }
 
@@ -141,7 +157,7 @@ public class EditEntityListItemCommand
     public void doUpdate(EntityListItem entityListItem) {
         var partyPK = getPartyPK();
         var entityListItemDetailValue = coreControl.getEntityListItemDetailValueForUpdate(entityListItem);
-        var entityListItemDescription = coreControl.getEntityListItemDescriptionForUpdate(entityListItem, getPreferredLanguage());
+        var entityListItemTranslation = coreControl.getEntityListItemTranslationForUpdate(entityListItem, getPreferredLanguage());
         var description = edit.getDescription();
 
         entityListItemDetailValue.setEntityListItemName(edit.getEntityListItemName());
@@ -150,19 +166,19 @@ public class EditEntityListItemCommand
 
         entityListItemLogic.updateEntityListItemFromValue(session, entityListItemDetailValue, partyPK);
 
-        if(entityListItemDescription == null && description != null) {
-            entityListItemLogic.createEntityListItemDescription(this, entityListItem, getPreferredLanguage(), description, partyPK);
-        } else {
-            if(entityListItemDescription != null && description == null) {
-                entityListItemLogic.deleteEntityListItemDescription(this, entityListItemDescription, partyPK);
-            } else {
-                if(entityListItemDescription != null && description != null) {
-                    var entityListItemDescriptionValue = coreControl.getEntityListItemDescriptionValue(entityListItemDescription);
-
-                    entityListItemDescriptionValue.setDescription(description);
-                    entityListItemLogic.updateEntityListItemDescriptionFromValue(this, entityListItemDescriptionValue, partyPK);
-                }
+        if(description == null) {
+            if(entityListItemTranslation != null) {
+                coreControl.deleteEntityListItemTranslation(entityListItemTranslation, partyPK);
             }
+        } else if(entityListItemTranslation == null) {
+            coreControl.createEntityListItemTranslation(entityListItem, getPreferredLanguage(), description, guidanceMimeType, edit.getGuidance(), partyPK);
+        } else {
+            var entityListItemTranslationValue = coreControl.getEntityListItemTranslationValue(entityListItemTranslation);
+
+            entityListItemTranslationValue.setDescription(description);
+            entityListItemTranslationValue.setGuidanceMimeTypePK(guidanceMimeType == null ? null : guidanceMimeType.getPrimaryKey());
+            entityListItemTranslationValue.setGuidance(edit.getGuidance());
+            coreControl.updateEntityListItemTranslationFromValue(entityListItemTranslationValue, partyPK);
         }
     }
     
