@@ -325,7 +325,7 @@
                                             <c:param name="EntityAttributeName" value="${entityListItem.entityAttribute.entityAttributeName}" />
                                             <c:param name="EntityListItemName" value="${entityListItem.entityListItemName}" />
                                         </c:url>
-                                        <a href="${translationsUrl}"><fmt:message key="navigation.entityListItemTranslations" /></a>
+                                        <a href="${translationsUrl}">Translations</a>
                                     </et:hasSecurityRole>
                                     <et:hasSecurityRole securityRole="EntityListItem.Delete">
                                         <c:url var="deleteUrl" value="/action/Core/EntityListItem/Delete">

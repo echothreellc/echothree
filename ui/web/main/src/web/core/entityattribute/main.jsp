@@ -157,7 +157,7 @@
                             <c:param name="EntityTypeName" value="${entityAttribute.entityType.entityTypeName}" />
                             <c:param name="EntityAttributeName" value="${entityAttribute.entityAttributeName}" />
                         </c:url>
-                        <a href="${translationsUrl}"><fmt:message key="navigation.entityAttributeTranslations" /></a>
+                        <a href="${translationsUrl}">Translations</a>
                     </et:hasSecurityRole>
                     <et:hasSecurityRole securityRole="EntityAttribute.Delete">
                         <c:url var="deleteUrl" value="/action/Core/EntityAttribute/Delete">

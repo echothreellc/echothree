@@ -148,7 +148,7 @@
                             <c:param name="ComponentVendorName" value="${entityType.componentVendor.componentVendorName}" />
                             <c:param name="EntityTypeName" value="${entityType.entityTypeName}" />
                         </c:url>
-                        <a href="${translationsUrl}"><fmt:message key="navigation.entityTypeTranslations" /></a>
+                        <a href="${translationsUrl}">Translations</a>
                     </et:hasSecurityRole>
                     <et:hasSecurityRole securityRole="EntityType.Delete">
                         <c:url var="deleteUrl" value="/action/Core/EntityType/Delete">
