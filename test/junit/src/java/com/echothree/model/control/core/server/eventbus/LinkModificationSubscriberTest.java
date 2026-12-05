@@ -48,7 +48,7 @@ public class LinkModificationSubscriberTest {
     private static EntityType entityType(String componentVendorName, String entityTypeName, long identifier) {
         var componentVendorPK = new ComponentVendorPK(1L);
         var componentVendorDetail = new ComponentVendorDetail(new ComponentVendorDetailValue(
-                new ComponentVendorDetailPK(2L), componentVendorPK, componentVendorName, componentVendorName, 0L, Long.MAX_VALUE), READ_ONLY);
+                new ComponentVendorDetailPK(2L), componentVendorPK, componentVendorName, componentVendorName, null, null, 0L, Long.MAX_VALUE), READ_ONLY);
         var componentVendor = new ComponentVendor(new ComponentVendorValue(componentVendorPK, null, null), READ_ONLY) {
             @Override
             public ComponentVendorDetail getLastDetail() {

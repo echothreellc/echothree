@@ -50,7 +50,9 @@ public class CreateComponentVendorCommand
         
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, true, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, true, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
     
@@ -65,7 +67,8 @@ public class CreateComponentVendorCommand
     @Override
     protected BaseResult execute() {
         var result = CoreResultFactory.getCreateComponentVendorResult();
-        var componentVendor = componentVendorLogic.createComponentVendor(this, form.getComponentVendorName(), form.getDescription(), getPartyPK());
+        var componentVendor = componentVendorLogic.createComponentVendor(this, form.getComponentVendorName(), form.getDescription(),
+                form.getGuidanceMimeTypeName(), form.getGuidance(), getPartyPK());
 
         if(componentVendor != null) {
             var basePK = componentVendor.getPrimaryKey();
