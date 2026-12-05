@@ -121,8 +121,8 @@
             <entityType entityTypeName="EntityAttribute" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Entity Attribute" />
             </entityType>
-            <entityType entityTypeName="EntityAttributeDescription" keepAllHistory="false" isExtensible="false" sortOrder="1">
-                <entityTypeTranslation languageIsoName="en" description="Entity Attribute Description" />
+            <entityType entityTypeName="EntityAttributeTranslation" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeTranslation languageIsoName="en" description="Entity Attribute Translation" />
             </entityType>
             <entityType entityTypeName="EntityAttributeEntityAttributeGroup" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Entity Attribute Entity Attribute Group" />

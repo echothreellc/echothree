@@ -14,14 +14,16 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.edit;
+package com.echothree.control.user.core.common.result;
 
-import com.echothree.util.common.form.BaseEdit;
+import com.echothree.control.user.core.common.edit.EntityAttributeTranslationEdit;
+import com.echothree.model.control.core.common.transfer.EntityAttributeTranslationTransfer;
+import com.echothree.util.common.command.BaseEditResult;
 
-public interface EntityAttributeDescriptionEdit
-        extends BaseEdit {
-    
-    String getDescription();
-    void setDescription(String description);
-    
+public interface EditEntityAttributeTranslationResult
+        extends BaseEditResult<EntityAttributeTranslationEdit> {
+
+    EntityAttributeTranslationTransfer getEntityAttributeTranslation();
+    void setEntityAttributeTranslation(EntityAttributeTranslationTransfer entityAttributeTranslation);
+
 }

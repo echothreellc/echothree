@@ -14,23 +14,13 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.form;
+package com.echothree.control.user.core.common.spec;
 
-import com.echothree.util.common.form.BaseForm;
+import com.echothree.control.user.party.common.spec.LanguageSpec;
 
-public interface DeleteEntityAttributeDescriptionForm
-        extends BaseForm {
-    
-    String getComponentVendorName();
-    void setComponentVendorName(String componentVendorName);
-    
-    String getEntityTypeName();
-    void setEntityTypeName(String entityTypeName);
-    
-    String getEntityAttributeName();
-    void setEntityAttributeName(String entityAttributeName);
-    
-    String getLanguageIsoName();
-    void setLanguageIsoName(String languageIsoName);
-    
+public interface EntityAttributeTranslationSpec
+        extends EntityAttributeSpec, LanguageSpec {
+
+    // Nothing additional beyond EntityAttributeSpec, LanguageSpec
+
 }

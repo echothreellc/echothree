@@ -18,14 +18,16 @@ package com.echothree.ui.web.main.action.core.entityattribute;
 
 import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.sequence.common.SequenceUtil;
-import com.echothree.control.user.workflow.common.WorkflowUtil;
 import com.echothree.control.user.uom.common.UomUtil;
+import com.echothree.control.user.workflow.common.WorkflowUtil;
+import com.echothree.model.control.core.common.MimeTypeUsageTypes;
 import com.echothree.model.control.core.common.choice.EntityAttributeTypeChoicesBean;
+import com.echothree.model.control.core.common.choice.MimeTypeChoicesBean;
 import com.echothree.model.control.sequence.common.SequenceTypes;
 import com.echothree.model.control.sequence.common.choice.SequenceChoicesBean;
-import com.echothree.model.control.workflow.common.choice.WorkflowChoicesBean;
 import com.echothree.model.control.uom.common.choice.UnitOfMeasureKindChoicesBean;
 import com.echothree.model.control.uom.common.choice.UnitOfMeasureTypeChoicesBean;
+import com.echothree.model.control.workflow.common.choice.WorkflowChoicesBean;
 import com.echothree.ui.web.main.framework.ParameterConstants;
 import com.echothree.view.client.web.struts.BaseActionForm;
 import com.echothree.view.client.web.struts.sprout.annotation.SproutForm;
@@ -67,6 +69,9 @@ public class AddActionForm
     private String workflowChoice;
     private String sortOrder;
     private String description;
+    private MimeTypeChoicesBean guidanceMimeTypeChoices;
+    private String guidanceMimeTypeChoice;
+    private String guidance;
     
     private void setupEntityAttributeTypeChoices()
             throws NamingException {
@@ -403,5 +408,39 @@ public class AddActionForm
         trackRevisions = false;
         checkContentWebAddress = false;
     }
-    
+
+    public List<LabelValueBean> getGuidanceMimeTypeChoices() throws NamingException {
+        if(guidanceMimeTypeChoices == null) {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getGetMimeTypeChoicesForm();
+
+            commandForm.setDefaultMimeTypeChoice(guidanceMimeTypeChoice);
+            commandForm.setAllowNullChoice("true");
+            commandForm.setMimeTypeUsageTypeName(MimeTypeUsageTypes.TEXT.name());
+
+            var commandResult = coreService.getMimeTypeChoices(userVisitPK, commandForm);
+            if(!commandResult.hasErrors()) {
+                guidanceMimeTypeChoices = commandResult.getResult().getMimeTypeChoices();
+            }
+        }
+
+        return convertChoicesOrEmptyChoice(guidanceMimeTypeChoices);
+    }
+
+    public String getGuidanceMimeTypeChoice() {
+        return guidanceMimeTypeChoice;
+    }
+
+    public void setGuidanceMimeTypeChoice(String guidanceMimeTypeChoice) {
+        this.guidanceMimeTypeChoice = guidanceMimeTypeChoice;
+    }
+
+    public String getGuidance() {
+        return guidance;
+    }
+
+    public void setGuidance(String guidance) {
+        this.guidance = guidance;
+    }
+
 }

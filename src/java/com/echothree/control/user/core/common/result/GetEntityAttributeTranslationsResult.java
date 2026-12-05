@@ -16,18 +16,21 @@
 
 package com.echothree.control.user.core.common.result;
 
-import com.echothree.model.control.core.common.transfer.EntityAttributeDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.EntityAttributeTransfer;
+import com.echothree.model.control.core.common.transfer.EntityAttributeTranslationTransfer;
 import com.echothree.util.common.command.BaseResult;
 import java.util.List;
 
-public interface GetEntityAttributeDescriptionsResult
+public interface GetEntityAttributeTranslationsResult
         extends BaseResult {
-    
+
     EntityAttributeTransfer getEntityAttribute();
     void setEntityAttribute(EntityAttributeTransfer entityAttribute);
-    
-    List<EntityAttributeDescriptionTransfer> getEntityAttributeDescriptions();
-    void setEntityAttributeDescriptions(List<EntityAttributeDescriptionTransfer> entityAttributeDescriptions);
-    
+
+    Long getEntityAttributeTranslationCount();
+    void setEntityAttributeTranslationCount(Long entityAttributeTranslationCount);
+
+    List<EntityAttributeTranslationTransfer> getEntityAttributeTranslations();
+    void setEntityAttributeTranslations(List<EntityAttributeTranslationTransfer> entityAttributeTranslations);
+
 }

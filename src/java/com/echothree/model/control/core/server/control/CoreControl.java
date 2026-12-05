@@ -22,7 +22,7 @@ import com.echothree.model.control.core.common.choice.EntityAttributeTypeChoices
 import com.echothree.model.control.core.common.choice.EntityIntegerRangeChoicesBean;
 import com.echothree.model.control.core.common.choice.EntityListItemChoicesBean;
 import com.echothree.model.control.core.common.choice.EntityLongRangeChoicesBean;
-import com.echothree.model.control.core.common.transfer.EntityAttributeDescriptionTransfer;
+import com.echothree.model.control.core.common.transfer.EntityAttributeTranslationTransfer;
 import com.echothree.model.control.core.common.transfer.EntityAttributeEntityTypeTransfer;
 import com.echothree.model.control.core.common.transfer.EntityAttributeTransfer;
 import com.echothree.model.control.core.common.transfer.EntityAttributeTypeTransfer;
@@ -55,7 +55,7 @@ import com.echothree.model.control.core.common.transfer.EntityStringAttributeTra
 import com.echothree.model.control.core.common.transfer.EntityStringDefaultTransfer;
 import com.echothree.model.control.core.common.transfer.EntityTimeAttributeTransfer;
 import com.echothree.model.control.core.common.transfer.EntityTimeDefaultTransfer;
-import com.echothree.model.control.core.server.transfer.EntityAttributeDescriptionTransferCache;
+import com.echothree.model.control.core.server.transfer.EntityAttributeTranslationTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityAttributeEntityTypeTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityAttributeTransferCache;
 import com.echothree.model.control.core.server.transfer.EntityAttributeTypeTransferCache;
@@ -95,7 +95,7 @@ import com.echothree.model.data.core.common.pk.EntityListItemPK;
 import com.echothree.model.data.core.common.pk.EntityLongRangePK;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
 import com.echothree.model.data.core.server.entity.EntityAttributeBlob;
-import com.echothree.model.data.core.server.entity.EntityAttributeDescription;
+import com.echothree.model.data.core.server.entity.EntityAttributeTranslation;
 import com.echothree.model.data.core.server.entity.EntityAttributeEntityType;
 import com.echothree.model.data.core.server.entity.EntityAttributeGroup;
 import com.echothree.model.data.core.server.entity.EntityAttributeInteger;
@@ -139,7 +139,7 @@ import com.echothree.model.data.core.server.entity.EntityTimeDefault;
 import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.factory.EntityAttributeBlobFactory;
-import com.echothree.model.data.core.server.factory.EntityAttributeDescriptionFactory;
+import com.echothree.model.data.core.server.factory.EntityAttributeTranslationFactory;
 import com.echothree.model.data.core.server.factory.EntityAttributeDetailFactory;
 import com.echothree.model.data.core.server.factory.EntityAttributeEntityTypeFactory;
 import com.echothree.model.data.core.server.factory.EntityAttributeFactory;
@@ -184,7 +184,7 @@ import com.echothree.model.data.core.server.factory.EntityStringDefaultFactory;
 import com.echothree.model.data.core.server.factory.EntityTimeAttributeFactory;
 import com.echothree.model.data.core.server.factory.EntityTimeDefaultFactory;
 import com.echothree.model.data.core.server.value.EntityAttributeBlobValue;
-import com.echothree.model.data.core.server.value.EntityAttributeDescriptionValue;
+import com.echothree.model.data.core.server.value.EntityAttributeTranslationValue;
 import com.echothree.model.data.core.server.value.EntityAttributeDetailValue;
 import com.echothree.model.data.core.server.value.EntityAttributeIntegerValue;
 import com.echothree.model.data.core.server.value.EntityAttributeListItemValue;
@@ -226,7 +226,7 @@ import com.echothree.model.data.workflow.server.entity.Workflow;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VENDORS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_ATTRIBUTES_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_ATTRIBUTES_LAST_DETAIL_FK;
-import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_ATTRIBUTE_DESCRIPTIONS_LANGUAGE_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_ATTRIBUTE_TRANSLATIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_ATTRIBUTE_DETAILS_ENTITY_ATTRIBUTE_TYPE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_ATTRIBUTE_DETAILS_ENTITY_TYPE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_ATTRIBUTE_ENTITY_ATTRIBUTE_GROUPS_ENTITY_ATTRIBUTE_FK;
@@ -254,7 +254,7 @@ import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.ENTITY_T
 import static com.echothree.model.jooq.server.tables.core.ComponentVendorDetails.ComponentVendorDetails;
 import static com.echothree.model.jooq.server.tables.core.ComponentVendors.ComponentVendors;
 import static com.echothree.model.jooq.server.tables.core.EntityAttributeBlobs.EntityAttributeBlobs;
-import static com.echothree.model.jooq.server.tables.core.EntityAttributeDescriptions.EntityAttributeDescriptions;
+import static com.echothree.model.jooq.server.tables.core.EntityAttributeTranslations.EntityAttributeTranslations;
 import static com.echothree.model.jooq.server.tables.core.EntityAttributeDetails.EntityAttributeDetails;
 import static com.echothree.model.jooq.server.tables.core.EntityAttributeEntityAttributeGroups.EntityAttributeEntityAttributeGroups;
 import static com.echothree.model.jooq.server.tables.core.EntityAttributeEntityTypes.EntityAttributeEntityTypes;
@@ -864,7 +864,7 @@ public class CoreControl
         }
         
         entityAttributeGroupControl.deleteEntityAttributeEntityAttributeGroupsByEntityAttribute(entityAttribute, deletedBy);
-        deleteEntityAttributeDescriptionsByEntityAttribute(entityAttribute, deletedBy);
+        deleteEntityAttributeTranslationsByEntityAttribute(entityAttribute, deletedBy);
         
         if(entityAttribute.getEntityPermission().equals(EntityPermission.READ_ONLY)) {
             // Convert to R/W
@@ -925,154 +925,157 @@ public class CoreControl
     }
     
     // --------------------------------------------------------------------------------
-    //   Entity Attribute Descriptions
+    //   Entity Attribute Translations
     // --------------------------------------------------------------------------------
 
     @Inject
-    protected EntityAttributeDescriptionFactory entityAttributeDescriptionFactory;
+    protected EntityAttributeTranslationFactory entityAttributeTranslationFactory;
 
     @Inject
-    EntityAttributeDescriptionTransferCache entityAttributeDescriptionTransferCache;
+    EntityAttributeTranslationTransferCache entityAttributeTranslationTransferCache;
 
-    public EntityAttributeDescription createEntityAttributeDescription(EntityAttribute entityAttribute, Language language,
-            String description, BasePK createdBy) {
-        var entityAttributeDescription = entityAttributeDescriptionFactory.create(
-                entityAttribute, language, description, session.getStartTime(), Session.MAX_TIME);
-        
-        sendEvent(entityAttribute.getPrimaryKey(), EventTypes.MODIFY, entityAttributeDescription.getPrimaryKey(), EventTypes.CREATE, createdBy);
-        
-        return entityAttributeDescription;
+    public EntityAttributeTranslation createEntityAttributeTranslation(EntityAttribute entityAttribute, Language language, String description, MimeType guidanceMimeType, String guidance, BasePK createdBy) {
+        var entityAttributeTranslation = entityAttributeTranslationFactory.create(entityAttribute, language, description, guidanceMimeType, guidance,
+                session.getStartTime(), Session.MAX_TIME);
+
+        sendEvent(entityAttribute.getPrimaryKey(), EventTypes.MODIFY, entityAttributeTranslation.getPrimaryKey(), EventTypes.CREATE, createdBy);
+
+        return entityAttributeTranslation;
     }
-    
-    private EntityAttributeDescription getEntityAttributeDescription(EntityAttribute entityAttribute, Language language,
-            EntityPermission entityPermission) {
+
+    public EntityAttributeTranslation getEntityAttributeTranslation(final EntityAttribute entityAttribute,
+            final Language language, final EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
-                .select(EntityAttributeDescriptions.fields())
-                .from(EntityAttributeDescriptions)
-                .where(EntityAttributeDescriptions.ENTITY_ATTRIBUTE.eq(entityAttribute.getPrimaryKey()),
-                        EntityAttributeDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
-                        EntityAttributeDescriptions.THRU_TIME.eq(Session.MAX_TIME));
-        
+                .select(EntityAttributeTranslations.fields())
+                .from(EntityAttributeTranslations)
+                .where(EntityAttributeTranslations.ENTITY_ATTRIBUTE.eq(entityAttribute.getPrimaryKey()),
+                        EntityAttributeTranslations.LANGUAGE.eq(language.getPrimaryKey()),
+                        EntityAttributeTranslations.THRU_TIME.eq(Session.MAX_TIME));
+
         var query = switch(entityPermission) {
             case READ_ONLY -> baseQuery;
             case READ_WRITE -> baseQuery.forUpdate();
         };
-            
-        return entityAttributeDescriptionFactory.getEntityFromQuery(entityPermission, query);
+
+        return entityAttributeTranslationFactory.getEntityFromQuery(entityPermission, query);
     }
-    
-    public EntityAttributeDescription getEntityAttributeDescription(EntityAttribute entityAttribute, Language language) {
-        return getEntityAttributeDescription(entityAttribute, language, EntityPermission.READ_ONLY);
+
+    public EntityAttributeTranslation getEntityAttributeTranslation(EntityAttribute entityAttribute, Language language) {
+        return getEntityAttributeTranslation(entityAttribute, language, EntityPermission.READ_ONLY);
     }
-    
-    public EntityAttributeDescription getEntityAttributeDescriptionForUpdate(EntityAttribute entityAttribute, Language language) {
-        return getEntityAttributeDescription(entityAttribute, language, EntityPermission.READ_WRITE);
+
+    public EntityAttributeTranslation getEntityAttributeTranslationForUpdate(EntityAttribute entityAttribute, Language language) {
+        return getEntityAttributeTranslation(entityAttribute, language, EntityPermission.READ_WRITE);
     }
-    
-    public EntityAttributeDescriptionValue getEntityAttributeDescriptionValue(EntityAttributeDescription entityAttributeDescription) {
-        return entityAttributeDescription == null? null: entityAttributeDescription.getEntityAttributeDescriptionValue().clone();
+
+    public EntityAttributeTranslationValue getEntityAttributeTranslationValue(EntityAttributeTranslation entityAttributeTranslation) {
+        return entityAttributeTranslation == null ? null : entityAttributeTranslation.getEntityAttributeTranslationValue().clone();
     }
-    
-    public EntityAttributeDescriptionValue getEntityAttributeDescriptionValueForUpdate(EntityAttribute entityAttribute, Language language) {
-        return getEntityAttributeDescriptionValue(getEntityAttributeDescriptionForUpdate(entityAttribute, language));
-    }
-    
-    private List<EntityAttributeDescription> getEntityAttributeDescriptionsByEntityAttribute(EntityAttribute entityAttribute,
-            EntityPermission entityPermission) {
+
+    private List<EntityAttributeTranslation> getEntityAttributeTranslationsByEntityAttribute(
+            final EntityAttribute entityAttribute, final EntityPermission entityPermission) {
         var query = switch(entityPermission) {
             case READ_ONLY -> session.applyLimit(session.getDslContext()
-                    .select(EntityAttributeDescriptions.fields())
-                    .from(EntityAttributeDescriptions)
-                    .join(Languages).onKey(ENTITY_ATTRIBUTE_DESCRIPTIONS_LANGUAGE_FK)
-                    .where(EntityAttributeDescriptions.ENTITY_ATTRIBUTE.eq(entityAttribute.getPrimaryKey()),
-                            EntityAttributeDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                    .select(EntityAttributeTranslations.fields())
+                    .from(EntityAttributeTranslations)
+                    .join(Languages).onKey(ENTITY_ATTRIBUTE_TRANSLATIONS_LANGUAGE_FK)
+                    .where(EntityAttributeTranslations.ENTITY_ATTRIBUTE.eq(entityAttribute.getPrimaryKey()),
+                            EntityAttributeTranslations.THRU_TIME.eq(Session.MAX_TIME))
                     .orderBy(Languages.SORT_ORDER, Languages.LANGUAGE_ISO_NAME),
-                    EntityAttributeDescriptionFactory.class);
+                    EntityAttributeTranslationFactory.class);
             case READ_WRITE -> session.getDslContext()
-                    .select(EntityAttributeDescriptions.fields())
-                    .from(EntityAttributeDescriptions)
-                    .where(EntityAttributeDescriptions.ENTITY_ATTRIBUTE.eq(entityAttribute.getPrimaryKey()),
-                            EntityAttributeDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                    .select(EntityAttributeTranslations.fields())
+                    .from(EntityAttributeTranslations)
+                    .where(EntityAttributeTranslations.ENTITY_ATTRIBUTE.eq(entityAttribute.getPrimaryKey()),
+                            EntityAttributeTranslations.THRU_TIME.eq(Session.MAX_TIME))
                     .forUpdate();
         };
 
-        return entityAttributeDescriptionFactory.getEntitiesFromQuery(entityPermission, query);
+        return entityAttributeTranslationFactory.getEntitiesFromQuery(entityPermission, query);
     }
-    
-    public List<EntityAttributeDescription> getEntityAttributeDescriptionsByEntityAttribute(EntityAttribute entityAttribute) {
-        return getEntityAttributeDescriptionsByEntityAttribute(entityAttribute, EntityPermission.READ_ONLY);
-    }
-    
-    public List<EntityAttributeDescription> getEntityAttributeDescriptionsByEntityAttributeForUpdate(EntityAttribute entityAttribute) {
-        return getEntityAttributeDescriptionsByEntityAttribute(entityAttribute, EntityPermission.READ_WRITE);
-    }
-    
-    public String getBestEntityAttributeDescription(EntityAttribute entityAttribute, Language language) {
-        String description;
-        var entityAttributeDescription = getEntityAttributeDescription(entityAttribute, language);
-        
-        if(entityAttributeDescription == null && !language.getIsDefault()) {
-            entityAttributeDescription = getEntityAttributeDescription(entityAttribute, partyControl.getDefaultLanguage());
-        }
-        
-        if(entityAttributeDescription == null) {
-            description = entityAttribute.getLastDetail().getEntityAttributeName();
-        } else {
-            description = entityAttributeDescription.getDescription();
-        }
-        
-        return description;
-    }
-    
-    public EntityAttributeDescriptionTransfer getEntityAttributeDescriptionTransfer(UserVisit userVisit, EntityAttributeDescription entityAttributeDescription, EntityInstance entityInstance) {
-        return entityAttributeDescriptionTransferCache.getEntityAttributeDescriptionTransfer(userVisit, entityAttributeDescription, entityInstance);
-    }
-    
-    public List<EntityAttributeDescriptionTransfer> getEntityAttributeDescriptionTransfersByEntityAttribute(UserVisit userVisit,
-            EntityAttribute entityAttribute, EntityInstance entityInstance) {
-        var entityAttributeDescriptions = getEntityAttributeDescriptionsByEntityAttribute(entityAttribute);
-        List<EntityAttributeDescriptionTransfer> entityAttributeDescriptionTransfers = new ArrayList<>(entityAttributeDescriptions.size());
-        
-        entityAttributeDescriptions.forEach((entityAttributeDescription) ->
-                entityAttributeDescriptionTransfers.add(entityAttributeDescriptionTransferCache.getEntityAttributeDescriptionTransfer(userVisit, entityAttributeDescription, entityInstance))
-        );
-        
-        return entityAttributeDescriptionTransfers;
-    }
-    
-    public void updateEntityAttributeDescriptionFromValue(EntityAttributeDescriptionValue entityAttributeDescriptionValue, BasePK updatedBy) {
-        if(entityAttributeDescriptionValue.hasBeenModified()) {
-            var entityAttributeDescription = entityAttributeDescriptionFactory.getEntityFromPK(EntityPermission.READ_WRITE,
-                     entityAttributeDescriptionValue.getPrimaryKey());
-            
-            entityAttributeDescription.setThruTime(session.getStartTime());
-            entityAttributeDescription.store();
 
-            var entityAttribute = entityAttributeDescription.getEntityAttribute();
-            var language = entityAttributeDescription.getLanguage();
-            var description = entityAttributeDescriptionValue.getDescription();
-            
-            entityAttributeDescription = entityAttributeDescriptionFactory.create(entityAttribute, language,
-                    description, session.getStartTime(), Session.MAX_TIME);
-            
-            sendEvent(entityAttribute.getPrimaryKey(), EventTypes.MODIFY, entityAttributeDescription.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
+    public List<EntityAttributeTranslation> getEntityAttributeTranslationsByEntityAttribute(EntityAttribute entityAttribute) {
+        return getEntityAttributeTranslationsByEntityAttribute(entityAttribute, EntityPermission.READ_ONLY);
+    }
+
+    public List<EntityAttributeTranslation> getEntityAttributeTranslationsByEntityAttributeForUpdate(EntityAttribute entityAttribute) {
+        return getEntityAttributeTranslationsByEntityAttribute(entityAttribute, EntityPermission.READ_WRITE);
+    }
+
+    public long countEntityAttributeTranslationsByEntityAttribute(EntityAttribute entityAttribute) {
+        return session.getDslContext()
+                .selectCount()
+                .from(EntityAttributeTranslations)
+                .where(EntityAttributeTranslations.ENTITY_ATTRIBUTE.eq(entityAttribute.getPrimaryKey()), EntityAttributeTranslations.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public EntityAttributeTranslation getBestEntityAttributeTranslation(EntityAttribute entityAttribute, Language language) {
+        var entityAttributeTranslation = getEntityAttributeTranslation(entityAttribute, language);
+
+        if(entityAttributeTranslation == null && !language.getIsDefault()) {
+            entityAttributeTranslation = getEntityAttributeTranslation(entityAttribute, partyControl.getDefaultLanguage());
+        }
+
+        return entityAttributeTranslation;
+    }
+
+    public String getBestEntityAttributeDescription(EntityAttribute entityAttribute, Language language) {
+        var entityAttributeTranslation = getBestEntityAttributeTranslation(entityAttribute, language);
+
+        return entityAttributeTranslation == null ? entityAttribute.getLastDetail().getEntityAttributeName() : entityAttributeTranslation.getDescription();
+    }
+
+    public EntityAttributeTranslationTransfer getEntityAttributeTranslationTransfer(UserVisit userVisit, EntityAttributeTranslation entityAttributeTranslation) {
+        return entityAttributeTranslationTransferCache.getTransfer(userVisit, entityAttributeTranslation);
+    }
+
+    public List<EntityAttributeTranslationTransfer> getEntityAttributeTranslationTransfers(UserVisit userVisit,
+            Collection<EntityAttributeTranslation> entityAttributeTranslations) {
+        List<EntityAttributeTranslationTransfer> entityAttributeTranslationTransfers = new ArrayList<>(entityAttributeTranslations.size());
+
+        entityAttributeTranslations.forEach((entityAttributeTranslation) ->
+                entityAttributeTranslationTransfers.add(entityAttributeTranslationTransferCache.getTransfer(userVisit, entityAttributeTranslation))
+        );
+
+        return entityAttributeTranslationTransfers;
+    }
+
+    public void updateEntityAttributeTranslationFromValue(EntityAttributeTranslationValue entityAttributeTranslationValue, BasePK updatedBy) {
+        if(entityAttributeTranslationValue.hasBeenModified()) {
+            var entityAttributeTranslation = entityAttributeTranslationFactory.getEntityFromPK(EntityPermission.READ_WRITE,
+                    entityAttributeTranslationValue.getPrimaryKey());
+
+            entityAttributeTranslation.setThruTime(session.getStartTime());
+            entityAttributeTranslation.store();
+
+            var entityAttribute = entityAttributeTranslation.getEntityAttribute();
+            var language = entityAttributeTranslation.getLanguage();
+            var description = entityAttributeTranslationValue.getDescription();
+
+            entityAttributeTranslation = entityAttributeTranslationFactory.create(entityAttribute.getPrimaryKey(), language.getPrimaryKey(), description,
+                    entityAttributeTranslationValue.getGuidanceMimeTypePK(), entityAttributeTranslationValue.getGuidance(), session.getStartTime(), Session.MAX_TIME);
+
+            sendEvent(entityAttribute.getPrimaryKey(), EventTypes.MODIFY, entityAttributeTranslation.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
         }
     }
-    
-    public void deleteEntityAttributeDescription(EntityAttributeDescription entityAttributeDescription, BasePK deletedBy) {
-        entityAttributeDescription.setThruTime(session.getStartTime());
-        
-        sendEvent(entityAttributeDescription.getEntityAttributePK(), EventTypes.MODIFY, entityAttributeDescription.getPrimaryKey(), EventTypes.DELETE, deletedBy);
+
+    public void deleteEntityAttributeTranslation(EntityAttributeTranslation entityAttributeTranslation, BasePK deletedBy) {
+        entityAttributeTranslation.setThruTime(session.getStartTime());
+
+        sendEvent(entityAttributeTranslation.getEntityAttributePK(), EventTypes.MODIFY, entityAttributeTranslation.getPrimaryKey(), EventTypes.DELETE, deletedBy);
+
     }
-    
-    public void deleteEntityAttributeDescriptionsByEntityAttribute(EntityAttribute entityAttribute, BasePK deletedBy) {
-        var entityAttributeDescriptions = getEntityAttributeDescriptionsByEntityAttributeForUpdate(entityAttribute);
-        
-        entityAttributeDescriptions.forEach((entityAttributeDescription) -> 
-                deleteEntityAttributeDescription(entityAttributeDescription, deletedBy)
+
+    public void deleteEntityAttributeTranslationsByEntityAttribute(EntityAttribute entityAttribute, BasePK deletedBy) {
+        var entityAttributeTranslations = getEntityAttributeTranslationsByEntityAttributeForUpdate(entityAttribute);
+
+        entityAttributeTranslations.forEach((entityAttributeTranslation) ->
+                deleteEntityAttributeTranslation(entityAttributeTranslation, deletedBy)
         );
     }
-    
+
     // --------------------------------------------------------------------------------
     //   Entity Attribute Blobs
     // --------------------------------------------------------------------------------

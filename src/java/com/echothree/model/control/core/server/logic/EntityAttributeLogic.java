@@ -16,19 +16,22 @@
 
 package com.echothree.model.control.core.server.logic;
 
+import com.echothree.control.user.core.common.edit.EntityAttributeTranslationEdit;
 import com.echothree.control.user.core.common.spec.EntityAttributeSpec;
 import com.echothree.control.user.core.common.spec.EntityAttributeUniversalSpec;
 import com.echothree.control.user.core.common.spec.EntityAttributeUuid;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityAttributeTypes;
 import com.echothree.model.control.core.common.EntityTypes;
-import com.echothree.model.control.core.common.exception.DuplicateEntityAttributeDescriptionException;
+import com.echothree.model.control.core.common.MimeTypeUsageTypes;
 import com.echothree.model.control.core.common.exception.DuplicateEntityAttributeNameException;
+import com.echothree.model.control.core.common.exception.DuplicateEntityAttributeTranslationException;
 import com.echothree.model.control.core.common.exception.DuplicateWorkflowUsageInEntityAttributeException;
 import com.echothree.model.control.core.common.exception.EntityTypeIsNotExtensibleException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.MismatchedEntityAttributeTypeException;
 import com.echothree.model.control.core.common.exception.MismatchedEntityTypeException;
+import com.echothree.model.control.core.common.exception.MissingRequiredEntityAttributeDescriptionException;
 import com.echothree.model.control.core.common.exception.UnknownEntityAttributeNameException;
 import com.echothree.model.control.core.server.database.EntityInstancePKResult;
 import com.echothree.model.control.core.server.database.EntityInstancePKsByBlobEntityAttributeQuery;
@@ -57,11 +60,11 @@ import com.echothree.model.control.workflow.common.exception.UnknownWorkflowEnti
 import com.echothree.model.control.workflow.server.control.WorkflowControl;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
-import com.echothree.model.data.core.server.entity.EntityAttributeDescription;
+import com.echothree.model.data.core.server.entity.EntityAttributeTranslation;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.entity.EntityAttributeType;
 import com.echothree.model.data.core.server.entity.EntityInstance;
 import com.echothree.model.data.core.server.entity.EntityType;
-import com.echothree.model.data.core.server.value.EntityAttributeDescriptionValue;
 import com.echothree.model.data.core.server.value.EntityAttributeDetailValue;
 import com.echothree.model.data.party.common.pk.PartyPK;
 import com.echothree.model.data.party.server.entity.Language;
@@ -106,6 +109,9 @@ public class EntityAttributeLogic
     protected LanguageLogic languageLogic;
 
     @Inject
+    protected MimeTypeLogic mimeTypeLogic;
+
+    @Inject
     protected QueueTypeLogic queueTypeLogic;
 
     @Inject
@@ -122,7 +128,7 @@ public class EntityAttributeLogic
             final Long upperRangeLongValue, final Long upperLimitLongValue, final Long lowerLimitLongValue,
             final Long lowerRangeLongValue, final Sequence entityListItemSequence, final UnitOfMeasureType unitOfMeasureType,
             final Workflow workflow, final Integer sortOrder, final BasePK createdBy, final Language language,
-            final String description) {
+            final EntityAttributeTranslationEdit translationEdit) {
         EntityAttribute entityAttribute = null;
         var entityTypeDetail = entityType.getLastDetail();
 
@@ -158,12 +164,18 @@ public class EntityAttributeLogic
                     }
                 }
 
+                MimeType guidanceMimeType = null;
+                if(!hasExecutionErrors(eea)) {
+                    guidanceMimeType = checkParentTranslation(eea, translationEdit);
+                }
+
                 if(!hasExecutionErrors(eea)) {
                     entityAttribute = coreControl.createEntityAttribute(entityType, entityAttributeName, entityAttributeType,
                             trackRevisions, sortOrder, createdBy);
 
+                    var description = translationEdit.getDescription();
                     if(description != null) {
-                        createEntityAttributeDescription(eea, entityAttribute, language, description, createdBy);
+                        coreControl.createEntityAttributeTranslation(entityAttribute, language, description, guidanceMimeType, translationEdit.getGuidance(), createdBy);
                     }
 
                     switch(entityAttributeTypeEnum) {
@@ -473,48 +485,56 @@ public class EntityAttributeLogic
         coreControl.deleteEntityAttribute(entityAttribute, deletedByPK);
     }
 
-    public EntityAttributeDescription createEntityAttributeDescription(final ExecutionErrorAccumulator eea, final EntityAttribute entityAttribute,
-            final Language language, final String description, final BasePK createdBy) {
-        var entityAttributeDescription = coreControl.getEntityAttributeDescription(entityAttribute, language);
+    public MimeType checkGuidance(ExecutionErrorAccumulator eea, EntityAttributeTranslationEdit edit) {
+        return mimeTypeLogic.checkMimeType(eea, edit.getGuidanceMimeTypeName(), edit.getGuidance(), MimeTypeUsageTypes.TEXT.name(),
+                ExecutionErrors.MissingRequiredGuidanceMimeTypeName.name(), ExecutionErrors.MissingRequiredGuidance.name(),
+                ExecutionErrors.UnknownGuidanceMimeTypeName.name(), ExecutionErrors.UnknownGuidanceMimeTypeUsage.name());
+    }
 
-        if(entityAttributeDescription == null) {
-            entityAttributeDescription = coreControl.createEntityAttributeDescription(entityAttribute, language, description, createdBy);
+    public MimeType checkParentTranslation(ExecutionErrorAccumulator eea, EntityAttributeTranslationEdit edit) {
+        var guidanceMimeType = checkGuidance(eea, edit);
+
+        if(edit.getDescription() == null && edit.getGuidance() != null) {
+            handleExecutionError(MissingRequiredEntityAttributeDescriptionException.class, eea,
+                    ExecutionErrors.MissingRequiredEntityAttributeDescription.name());
+        }
+
+        return guidanceMimeType;
+    }
+
+    public EntityAttributeTranslation createEntityAttributeTranslation(final ExecutionErrorAccumulator eea, final EntityAttribute entityAttribute,
+            final Language language, final String description, final MimeType guidanceMimeType, final String guidance, final BasePK createdBy) {
+        var entityAttributeTranslation = coreControl.getEntityAttributeTranslation(entityAttribute, language);
+
+        if(entityAttributeTranslation == null) {
+            entityAttributeTranslation = coreControl.createEntityAttributeTranslation(entityAttribute, language, description, guidanceMimeType, guidance, createdBy);
         } else {
             var entityAttributeDetail = entityAttribute.getLastDetail();
             var entityTypeDetail = entityAttributeDetail.getEntityType().getLastDetail();
 
-            handleExecutionError(DuplicateEntityAttributeDescriptionException.class, eea, ExecutionErrors.DuplicateEntityAttributeDescription.name(),
+            handleExecutionError(DuplicateEntityAttributeTranslationException.class, eea, ExecutionErrors.DuplicateEntityAttributeTranslation.name(),
                     entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName(), entityTypeDetail.getEntityTypeName(),
                     entityAttributeDetail.getEntityAttributeName(), language.getLanguageIsoName());
         }
 
-        return entityAttributeDescription;
+        return entityAttributeTranslation;
     }
 
-    public EntityAttributeDescription createEntityAttributeDescription(final ExecutionErrorAccumulator eea, final String componentVendorName,
-            final String entityTypeName, final String entityAttributeName, final String languageIsoName, final String description, final BasePK createdBy) {
-        EntityAttributeDescription entityAttributeDescription = null;
+    public EntityAttributeTranslation createEntityAttributeTranslation(final ExecutionErrorAccumulator eea, final String componentVendorName,
+            final String entityTypeName, final String entityAttributeName, final String languageIsoName, final String description,
+            final MimeType guidanceMimeType, final String guidance, final BasePK createdBy) {
+        EntityAttributeTranslation entityAttributeTranslation = null;
         var entityAttribute = getEntityAttributeByName(eea, componentVendorName, entityTypeName, entityAttributeName);
 
         if(!hasExecutionErrors(eea)) {
             var language = languageLogic.getLanguageByName(eea, languageIsoName);
 
             if(!hasExecutionErrors(eea)) {
-                entityAttributeDescription = createEntityAttributeDescription(eea, entityAttribute, language, description, createdBy);
+                entityAttributeTranslation = createEntityAttributeTranslation(eea, entityAttribute, language, description, guidanceMimeType, guidance, createdBy);
             }
         }
 
-        return entityAttributeDescription;
-    }
-
-    public void updateEntityAttributeDescriptionFromValue(final ExecutionErrorAccumulator eea, final EntityAttributeDescriptionValue entityAttributeDescriptionValue,
-            final BasePK updatedBy) {
-        coreControl.updateEntityAttributeDescriptionFromValue(entityAttributeDescriptionValue, updatedBy);
-    }
-
-    public void deleteEntityAttributeDescription(final ExecutionErrorAccumulator eea, final EntityAttributeDescription entityAttributeDescription,
-            final BasePK deletedBy) {
-        coreControl.deleteEntityAttributeDescription(entityAttributeDescription, deletedBy);
+        return entityAttributeTranslation;
     }
 
 }

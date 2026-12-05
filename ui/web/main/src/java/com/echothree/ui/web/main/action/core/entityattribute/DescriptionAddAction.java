@@ -38,7 +38,7 @@ import org.apache.struts.action.ActionMapping;
 @SproutAction(
     path = "/Core/EntityAttribute/DescriptionAdd",
     mappingClass = SecureActionMapping.class,
-    name = "CoreEntityAttributeDescriptionAdd",
+    name = "CoreEntityAttributeTranslationAdd",
     properties = {
         @SproutProperty(property = "secure", value = "true")
     },
@@ -63,7 +63,7 @@ public class DescriptionAddAction
                 var actionForm = (DescriptionAddActionForm)form;
                 
                 if(wasPost(request)) {
-                    var commandForm = CoreUtil.getHome().getCreateEntityAttributeDescriptionForm();
+                    var commandForm = CoreUtil.getHome().getCreateEntityAttributeTranslationForm();
                     
                     if(componentVendorName == null)
                         componentVendorName = actionForm.getComponentVendorName();
@@ -77,8 +77,10 @@ public class DescriptionAddAction
                     commandForm.setEntityAttributeName(entityAttributeName);
                     commandForm.setLanguageIsoName(actionForm.getLanguageChoice());
                     commandForm.setDescription(actionForm.getDescription());
+                    commandForm.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+                    commandForm.setGuidance(actionForm.getGuidance());
 
-                    var commandResult = CoreUtil.getHome().createEntityAttributeDescription(getUserVisitPK(request), commandForm);
+                    var commandResult = CoreUtil.getHome().createEntityAttributeTranslation(getUserVisitPK(request), commandForm);
                     
                     if(commandResult.hasErrors()) {
                         setCommandResultAttribute(request, commandResult);

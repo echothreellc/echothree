@@ -81,6 +81,8 @@ public class AddAction
                     commandForm.setTrackRevisions(actionForm.getTrackRevisions().toString());
                     commandForm.setSortOrder(actionForm.getSortOrder());
                     commandForm.setDescription(actionForm.getDescription());
+                    commandForm.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+                    commandForm.setGuidance(actionForm.getGuidance());
                     
                     var entityAttributeType = EntityAttributeTypes.valueOf(entityAttributeTypeChoice);
                     switch(entityAttributeType) {

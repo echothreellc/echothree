@@ -16,12 +16,14 @@
 
 package com.echothree.control.user.core.server.command;
 
-import com.echothree.control.user.core.common.form.CreateEntityAttributeDescriptionForm;
+import com.echothree.control.user.core.common.form.DeleteEntityAttributeTranslationForm;
 import com.echothree.model.control.core.server.logic.EntityAttributeLogic;
 import com.echothree.model.control.party.common.PartyTypes;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.util.common.command.BaseResult;
+import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -33,44 +35,59 @@ import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 
 @Dependent
-public class CreateEntityAttributeDescriptionCommand
-        extends BaseSimpleCommand<CreateEntityAttributeDescriptionForm> {
-    
+public class DeleteEntityAttributeTranslationCommand
+        extends BaseSimpleCommand<DeleteEntityAttributeTranslationForm> {
+
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
-    
+
     static {
         COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
                 new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
                 new PartyTypeDefinition(PartyTypes.EMPLOYEE.name(), List.of(
-                        new SecurityRoleDefinition(SecurityRoleGroups.EntityAttribute.name(), SecurityRoles.Description.name())
+                        new SecurityRoleDefinition(SecurityRoleGroups.EntityAttribute.name(), SecurityRoles.Translation.name())
                 ))
         ));
-        
+
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null),
                 new FieldDefinition("EntityAttributeName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, true, 1L, 132L)
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 
     @Inject
-    protected EntityAttributeLogic entityAttributeLogic;
+    LanguageLogic languageLogic;
 
-    
-    /** Creates a new instance of CreateEntityAttributeDescriptionCommand */
-    public CreateEntityAttributeDescriptionCommand() {
+    @Inject
+    EntityAttributeLogic entityAttributeLogic;
+
+    /** Creates a new instance of DeleteEntityAttributeTranslationCommand */
+    public DeleteEntityAttributeTranslationCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
-    
+
     @Override
     protected BaseResult execute() {
-        entityAttributeLogic.createEntityAttributeDescription(this, form.getComponentVendorName(), form.getEntityTypeName(),
-                form.getEntityAttributeName(), form.getLanguageIsoName(), form.getDescription(), getPartyPK());
+        var componentVendorName = form.getComponentVendorName();
+        var entityTypeName = form.getEntityTypeName();
+        var entityAttributeName = form.getEntityAttributeName();
+        var entityAttribute = entityAttributeLogic.getEntityAttributeByName(this, componentVendorName, entityTypeName, entityAttributeName);
+        var languageIsoName = form.getLanguageIsoName();
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+
+        if(!hasExecutionErrors()) {
+            var entityAttributeTranslation = coreControl.getEntityAttributeTranslationForUpdate(entityAttribute, language);
+
+            if(entityAttributeTranslation != null) {
+                coreControl.deleteEntityAttributeTranslation(entityAttributeTranslation, getPartyPK());
+            } else {
+                addExecutionError(ExecutionErrors.UnknownEntityAttributeTranslation.name(), componentVendorName, entityTypeName, entityAttributeName, languageIsoName);
+            }
+        }
 
         return null;
     }
-    
+
 }

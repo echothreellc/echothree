@@ -31,27 +31,27 @@
                 <a href="<c:url value="/action/Core/Main" />">Core</a> &gt;&gt;
                 <a href="<c:url value="/action/Core/ComponentVendor/Main" />">Component Vendors</a> &gt;&gt;
                 <c:url var="entityTypesUrl" value="/action/Core/EntityType/Main">
-                    <c:param name="ComponentVendorName" value="${entityAttributeDescription.entityAttribute.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="ComponentVendorName" value="${entityAttributeTranslation.entityAttribute.entityType.componentVendor.componentVendorName}" />
                 </c:url>
                 <a href="${entityTypesUrl}">Entity Types</a> &gt;&gt;
                 <c:url var="entityAttributesUrl" value="/action/Core/EntityAttribute/Main">
-                    <c:param name="ComponentVendorName" value="${entityAttributeDescription.entityAttribute.entityType.componentVendor.componentVendorName}" />
-                    <c:param name="EntityTypeName" value="${entityAttributeDescription.entityAttribute.entityType.entityTypeName}" />
+                    <c:param name="ComponentVendorName" value="${entityAttributeTranslation.entityAttribute.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="EntityTypeName" value="${entityAttributeTranslation.entityAttribute.entityType.entityTypeName}" />
                 </c:url>
                 <a href="${entityAttributesUrl}">Entity Attributes</a> &gt;&gt;
                 <c:url var="descriptionsUrl" value="/action/Core/EntityAttribute/Description">
-                    <c:param name="ComponentVendorName" value="${entityAttributeDescription.entityAttribute.entityType.componentVendor.componentVendorName}" />
-                    <c:param name="EntityTypeName" value="${entityAttributeDescription.entityAttribute.entityType.entityTypeName}" />
-                    <c:param name="EntityAttributeName" value="${entityAttributeDescription.entityAttribute.entityAttributeName}" />
+                    <c:param name="ComponentVendorName" value="${entityAttributeTranslation.entityAttribute.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="EntityTypeName" value="${entityAttributeTranslation.entityAttribute.entityType.entityTypeName}" />
+                    <c:param name="EntityAttributeName" value="${entityAttributeTranslation.entityAttribute.entityAttributeName}" />
                 </c:url>
                 <a href="${descriptionsUrl}">Descriptions</a> &gt;&gt;
                 Delete
             </h2>
         </div>
         <div id="Content">
-            <p>You are about to delete the <c:out value="${entityAttributeDescription.language.description}" />
-            <c:out value="${fn:toLowerCase(partyEntityType.entityType.description)}" /> for &quot;<c:out value="${entityAttributeDescription.entityAttribute.description}" />&quot;
-            (<c:out value="${entityAttributeDescription.entityAttribute.entityAttributeName}" />).</p>
+            <p>You are about to delete the <c:out value="${entityAttributeTranslation.language.description}" />
+            <c:out value="${fn:toLowerCase(partyEntityType.entityType.description)}" /> for &quot;<c:out value="${entityAttributeTranslation.entityAttribute.description}" />&quot;
+            (<c:out value="${entityAttributeTranslation.entityAttribute.entityAttributeName}" />).</p>
             <et:executionErrors id="errorMessage">
                 <p class="executionErrors"><c:out value="${errorMessage}" /></p><br />
             </et:executionErrors>
