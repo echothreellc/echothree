@@ -131,8 +131,8 @@ public interface AttributeConstants {
     String CONTENT_WEB_ADDRESS = "contentWebAddress";
     String CONTENT_WEB_ADDRESS_DESCRIPTION = "contentWebAddressDescription";
     String CONTENT_WEB_ADDRESS_DESCRIPTIONS = "contentWebAddressDescriptions";
-    String ENTITY_ATTRIBUTE_DESCRIPTION = "entityAttributeDescription";
-    String ENTITY_ATTRIBUTE_DESCRIPTIONS = "entityAttributeDescriptions";
+    String ENTITY_ATTRIBUTE_TRANSLATION = "entityAttributeTranslation";
+    String ENTITY_ATTRIBUTE_TRANSLATIONS = "entityAttributeTranslations";
     String ENTITY_ATTRIBUTE_NAME = "entityAttributeName";
     String ENTITY_ATTRIBUTE = "entityAttribute";
     String ENTITY_ATTRIBUTES = "entityAttributes";

@@ -16,18 +16,12 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.util.common.form.BaseForm;
+import com.echothree.control.user.core.common.edit.EntityAttributeTranslationEdit;
+import com.echothree.control.user.core.common.spec.EntityAttributeTranslationSpec;
 
-public interface GetEntityAttributeDescriptionsForm
-        extends BaseForm {
-    
-    String getComponentVendorName();
-    void setComponentVendorName(String componentVendorName);
-    
-    String getEntityTypeName();
-    void setEntityTypeName(String entityTypeName);
-    
-    String getEntityAttributeName();
-    void setEntityAttributeName(String entityAttributeName);
-    
+public interface CreateEntityAttributeTranslationForm
+        extends EntityAttributeTranslationSpec, EntityAttributeTranslationEdit {
+
+    // Nothing additional beyond EntityAttributeTranslationSpec, EntityAttributeTranslationEdit
+
 }

@@ -352,18 +352,18 @@ public interface CoreService
     CommandResult<VoidResult> deleteEntityAttributeGroupDescription(UserVisitPK userVisitPK, DeleteEntityAttributeGroupDescriptionForm form);
     
     // -------------------------------------------------------------------------
-    //   Entity Attribute Descriptions
+    //   Entity Attribute Translations
     // -------------------------------------------------------------------------
     
-    CommandResult<VoidResult> createEntityAttributeDescription(UserVisitPK userVisitPK, CreateEntityAttributeDescriptionForm form);
+    CommandResult<VoidResult> createEntityAttributeTranslation(UserVisitPK userVisitPK, CreateEntityAttributeTranslationForm form);
     
-    CommandResult<GetEntityAttributeDescriptionResult> getEntityAttributeDescription(UserVisitPK userVisitPK, GetEntityAttributeDescriptionForm form);
+    CommandResult<GetEntityAttributeTranslationResult> getEntityAttributeTranslation(UserVisitPK userVisitPK, GetEntityAttributeTranslationForm form);
     
-    CommandResult<GetEntityAttributeDescriptionsResult> getEntityAttributeDescriptions(UserVisitPK userVisitPK, GetEntityAttributeDescriptionsForm form);
+    CommandResult<GetEntityAttributeTranslationsResult> getEntityAttributeTranslations(UserVisitPK userVisitPK, GetEntityAttributeTranslationsForm form);
     
-    CommandResult<EditEntityAttributeDescriptionResult> editEntityAttributeDescription(UserVisitPK userVisitPK, EditEntityAttributeDescriptionForm form);
+    CommandResult<EditEntityAttributeTranslationResult> editEntityAttributeTranslation(UserVisitPK userVisitPK, EditEntityAttributeTranslationForm form);
     
-    CommandResult<VoidResult> deleteEntityAttributeDescription(UserVisitPK userVisitPK, DeleteEntityAttributeDescriptionForm form);
+    CommandResult<VoidResult> deleteEntityAttributeTranslation(UserVisitPK userVisitPK, DeleteEntityAttributeTranslationForm form);
     
     // -------------------------------------------------------------------------
     //   Entity Attributes

@@ -38,8 +38,8 @@
             </h2>
         </div>
         <div id="Content">
-            <et:checkSecurityRoles securityRoles="Event.List:EntityAttribute.Create:EntityAttribute.Edit:EntityAttribute.Delete:EntityAttribute.Review:EntityAttribute.Description:EntityAttribute.EntityAttributeEntityAttributeGroup:EntityAttributeEntityType.List:EntityListItem.List:EntityIntegerRange.List:EntityLongRange.List" />
-            <et:hasSecurityRole securityRoles="EntityAttribute.Edit:EntityAttribute.Description:EntityAttribute.Delete">
+            <et:checkSecurityRoles securityRoles="Event.List:EntityAttribute.Create:EntityAttribute.Edit:EntityAttribute.Delete:EntityAttribute.Review:EntityAttribute.Translation:EntityAttribute.EntityAttributeEntityAttributeGroup:EntityAttributeEntityType.List:EntityListItem.List:EntityIntegerRange.List:EntityLongRange.List" />
+            <et:hasSecurityRole securityRoles="EntityAttribute.Edit:EntityAttribute.Translation:EntityAttribute.Delete">
                 <c:set var="linksInSecondRow" value="true" />
             </et:hasSecurityRole>
             <et:hasSecurityRole securityRole="EntityAttribute.Create">
@@ -151,7 +151,7 @@
                         </c:url>
                         <a href="${editUrl}">Edit</a>
                     </et:hasSecurityRole>
-                    <et:hasSecurityRole securityRole="EntityAttribute.Description">
+                    <et:hasSecurityRole securityRole="EntityAttribute.Translation">
                         <c:url var="descriptionsUrl" value="/action/Core/EntityAttribute/Description">
                             <c:param name="ComponentVendorName" value="${entityAttribute.entityType.componentVendor.componentVendorName}" />
                             <c:param name="EntityTypeName" value="${entityAttribute.entityType.entityTypeName}" />

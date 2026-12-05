@@ -53,15 +53,15 @@ public class EntityAttributeHandler
     @Override
     public void startElement(String namespaceURI, String localName, String qName, Attributes attrs)
             throws SAXException {
-        if(localName.equals("entityAttributeDescription")) {
-            var commandForm = CoreFormFactory.getCreateEntityAttributeDescriptionForm();
+        if(localName.equals("entityAttributeTranslation")) {
+            var commandForm = CoreFormFactory.getCreateEntityAttributeTranslationForm();
 
             commandForm.setComponentVendorName(componentVendorName);
             commandForm.setEntityTypeName(entityTypeName);
             commandForm.setEntityAttributeName(entityAttributeName);
             commandForm.set(getAttrsMap(attrs));
 
-            checkCommandResult(commandForm, coreService.createEntityAttributeDescription(initialDataParser.getUserVisit(), commandForm));
+            checkCommandResult(commandForm, coreService.createEntityAttributeTranslation(initialDataParser.getUserVisit(), commandForm));
         } if(localName.equals("entityDateDefault")) {
             var commandForm = CoreFormFactory.getCreateEntityDateDefaultForm();
 

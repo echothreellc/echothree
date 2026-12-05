@@ -244,6 +244,21 @@
                                 </td>
                             </tr>
                             <tr>
+                                <td align="right"><fmt:message key="label.guidanceMimeTypeChoice" />:</td>
+                                <td>
+                                    <html:select property="guidanceMimeTypeChoice">
+                                        <html:optionsCollection property="guidanceMimeTypeChoices" />
+                                    </html:select>
+                                    <et:validationErrors id="errorMessage" property="GuidanceMimeTypeName">
+                                        <p><c:out value="${errorMessage}" /></p>
+                                    </et:validationErrors>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="right"><fmt:message key="label.guidance" />:</td>
+                                <td><html:textarea property="guidance" cols="60" rows="5" /></td>
+                            </tr>
+                            <tr>
                                 <td>
                                     <input type="hidden" name="refreshUnitOfMeasureTypes" value="false" />
                                     <html:hidden property="entityAttributeTypeChoice" />

@@ -16,26 +16,28 @@
 
 package com.echothree.model.control.core.server.logic;
 
-import com.echothree.model.control.core.common.exception.DuplicateEntityAttributeDescriptionException;
+import com.echothree.model.control.core.common.exception.DuplicateEntityAttributeTranslationException;
 import com.echothree.model.control.core.common.exception.UnknownEntityAttributeNameException;
 import com.echothree.model.control.core.server.control.CoreControl;
 import com.echothree.model.control.party.common.exception.UnknownLanguageIsoNameException;
+import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.data.core.common.pk.ComponentVendorPK;
-import com.echothree.model.data.core.common.pk.EntityAttributeDescriptionPK;
+import com.echothree.model.data.core.common.pk.EntityAttributeTranslationPK;
 import com.echothree.model.data.core.common.pk.EntityAttributePK;
 import com.echothree.model.data.core.common.pk.EntityAttributeTypePK;
 import com.echothree.model.data.core.common.pk.EntityTypePK;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.ComponentVendorDetail;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
-import com.echothree.model.data.core.server.entity.EntityAttributeDescription;
+import com.echothree.model.data.core.server.entity.EntityAttributeTranslation;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.entity.EntityAttributeDetail;
 import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.EntityTypeDetail;
 import com.echothree.model.data.core.server.value.ComponentVendorDetailValue;
 import com.echothree.model.data.core.server.value.ComponentVendorValue;
-import com.echothree.model.data.core.server.value.EntityAttributeDescriptionValue;
+import com.echothree.model.data.core.server.value.EntityAttributeTranslationValue;
 import com.echothree.model.data.core.server.value.EntityAttributeDetailValue;
 import com.echothree.model.data.core.server.value.EntityAttributeValue;
 import com.echothree.model.data.core.server.value.EntityTypeDetailValue;
@@ -58,18 +60,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings("UnnecessaryAssignment") // Supply CDI dependencies without a container.
 @ResourceLock("CDIProvider")
-public class EntityAttributeDescriptionLogicTest {
+public class EntityAttributeTranslationLogicTest {
 
     private static class TestLogic extends EntityAttributeLogic {
         private final PartyPK createdBy = new PartyPK(1L);
         private final Language language = new Language(new LanguageValue(new LanguagePK(1L), "en", false, 0), EntityPermission.READ_ONLY);
         private final EntityAttribute entityAttribute;
-        private final EntityAttributeDescription entityAttributeDescription;
+        private final EntityAttributeTranslation entityAttributeTranslation;
         private boolean missingAttribute;
         private boolean missingLanguage;
         private boolean duplicate;
         private int languageLookups;
-        private int descriptionLookups;
+        private int translationLookups;
         private int writes;
 
         TestLogic() {
@@ -107,8 +109,8 @@ public class EntityAttributeDescriptionLogicTest {
                     return entityAttributeDetail;
                 }
             };
-            entityAttributeDescription = new EntityAttributeDescription(new EntityAttributeDescriptionValue(new EntityAttributeDescriptionPK(1L), entityAttributePK,
-                    language.getPrimaryKey(), "Description", 1L, Long.MAX_VALUE), EntityPermission.READ_WRITE);
+            entityAttributeTranslation = new EntityAttributeTranslation(new EntityAttributeTranslationValue(new EntityAttributeTranslationPK(1L), entityAttributePK,
+                    language.getPrimaryKey(), "Description", null, null, 1L, Long.MAX_VALUE), EntityPermission.READ_WRITE);
             languageLogic = new LanguageLogic() {
                 @Override
                 public Language getLanguageByName(ExecutionErrorAccumulator eea, String name) {
@@ -122,21 +124,21 @@ public class EntityAttributeDescriptionLogicTest {
             };
             coreControl = new CoreControl() {
                 @Override
-                public EntityAttributeDescription getEntityAttributeDescription(EntityAttribute group, Language suppliedLanguage) {
+                public EntityAttributeTranslation getEntityAttributeTranslation(EntityAttribute group, Language suppliedLanguage) {
                     assertSame(entityAttribute, group);
                     assertSame(language, suppliedLanguage);
-                    descriptionLookups++;
-                    return duplicate ? entityAttributeDescription : null;
+                    translationLookups++;
+                    return duplicate ? entityAttributeTranslation : null;
                 }
 
                 @Override
-                public EntityAttributeDescription createEntityAttributeDescription(EntityAttribute group, Language suppliedLanguage, String description, BasePK actor) {
+                public EntityAttributeTranslation createEntityAttributeTranslation(EntityAttribute group, Language suppliedLanguage, String description, MimeType guidanceMimeType, String guidance, BasePK actor) {
                     assertSame(entityAttribute, group);
                     assertSame(language, suppliedLanguage);
                     assertSame(createdBy, actor);
                     assertEquals("Description", description);
                     writes++;
-                    return entityAttributeDescription;
+                    return entityAttributeTranslation;
                 }
             };
         }
@@ -152,42 +154,42 @@ public class EntityAttributeDescriptionLogicTest {
             return missingAttribute ? null : entityAttribute;
         }
 
-        EntityAttributeDescription create(ExecutionErrorAccumulator eea) {
-            return createEntityAttributeDescription(eea, "VENDOR", "TYPE", "ATTRIBUTE", "en", "Description", createdBy);
+        EntityAttributeTranslation create(ExecutionErrorAccumulator eea) {
+            return createEntityAttributeTranslation(eea, "VENDOR", "TYPE", "ATTRIBUTE", "en", "Description", null, null, createdBy);
         }
     }
 
     @Test
-    void createsDescriptionWithResolvedAttributeLanguageAndActor() {
+    void createsTranslationWithResolvedAttributeLanguageAndActor() {
         var logic = new TestLogic();
         var errors = new DummyExecutionErrorAccumulator();
-        assertSame(logic.entityAttributeDescription, logic.create(errors));
+        assertSame(logic.entityAttributeTranslation, logic.create(errors));
         assertFalse(errors.hasExecutionErrors());
-        assertEquals(1, logic.descriptionLookups);
+        assertEquals(1, logic.translationLookups);
         assertEquals(1, logic.writes);
     }
 
     @Test
-    void missingAttributeStopsBeforeLanguageAndDescriptionLookups() {
+    void missingAttributeStopsBeforeLanguageAndTranslationLookups() {
         var logic = new TestLogic();
         logic.missingAttribute = true;
         var errors = new DummyExecutionErrorAccumulator();
         assertNull(logic.create(errors));
         assertTrue(errors.hasExecutionErrors());
         assertEquals(0, logic.languageLookups);
-        assertEquals(0, logic.descriptionLookups);
+        assertEquals(0, logic.translationLookups);
         assertEquals(0, logic.writes);
     }
 
     @Test
-    void missingLanguageStopsBeforeDescriptionLookup() {
+    void missingLanguageStopsBeforeTranslationLookup() {
         var logic = new TestLogic();
         logic.missingLanguage = true;
         var errors = new DummyExecutionErrorAccumulator();
         assertNull(logic.create(errors));
         assertTrue(errors.hasExecutionErrors());
         assertEquals(1, logic.languageLookups);
-        assertEquals(0, logic.descriptionLookups);
+        assertEquals(0, logic.translationLookups);
         assertEquals(0, logic.writes);
     }
 
@@ -198,10 +200,39 @@ public class EntityAttributeDescriptionLogicTest {
         var errors = new DummyExecutionErrorAccumulator();
         logic.create(errors);
         var error = errors.getExecutionErrors().get(Messages.EXECUTION_ERROR).next();
-        assertEquals(ExecutionErrors.DuplicateEntityAttributeDescription.name(), error.getKey());
+        assertEquals(ExecutionErrors.DuplicateEntityAttributeTranslation.name(), error.getKey());
         assertArrayEquals(new Object[]{"VENDOR", "TYPE", "ATTRIBUTE", "en"}, error.getValues());
-        assertEquals(1, logic.descriptionLookups);
+        assertEquals(1, logic.translationLookups);
         assertEquals(0, logic.writes);
+    }
+
+    @Test
+    void fallsBackToTheDefaultLanguageThenTheAttributeName() {
+        var logic = new TestLogic();
+        var french = new Language(new LanguageValue(new LanguagePK(2L), "fr", false, 1), EntityPermission.READ_ONLY);
+        var coreControl = new CoreControl() {
+            {
+                partyControl = new PartyControl() {
+                    @Override
+                    public Language getDefaultLanguage() {
+                        return logic.language;
+                    }
+                };
+            }
+
+            @Override
+            public EntityAttributeTranslation getEntityAttributeTranslation(EntityAttribute entityAttribute, Language language) {
+                return language.equals(logic.language) && logic.duplicate ? logic.entityAttributeTranslation : null;
+            }
+        };
+
+        logic.duplicate = true;
+        assertSame(logic.entityAttributeTranslation, coreControl.getBestEntityAttributeTranslation(logic.entityAttribute, french));
+        assertEquals("Description", coreControl.getBestEntityAttributeDescription(logic.entityAttribute, french));
+
+        logic.duplicate = false;
+        assertNull(coreControl.getBestEntityAttributeTranslation(logic.entityAttribute, french));
+        assertEquals("ATTRIBUTE", coreControl.getBestEntityAttributeDescription(logic.entityAttribute, french));
     }
 
     @ParameterizedTest
@@ -216,12 +247,12 @@ public class EntityAttributeDescriptionLogicTest {
             switch(scenario) {
                 case "owner" -> messages.assertException(UnknownEntityAttributeNameException.class, "UnknownEntityAttributeName", () -> logic.create(null));
                 case "language" -> messages.assertException(UnknownLanguageIsoNameException.class, "UnknownLanguageIsoName", () -> logic.create(null));
-                case "duplicate" -> messages.assertException(DuplicateEntityAttributeDescriptionException.class, "DuplicateEntityAttributeDescription", () -> logic.create(null));
-                default -> assertSame(logic.entityAttributeDescription, logic.create(null));
+                case "duplicate" -> messages.assertException(DuplicateEntityAttributeTranslationException.class, "DuplicateEntityAttributeTranslation", () -> logic.create(null));
+                default -> assertSame(logic.entityAttributeTranslation, logic.create(null));
             }
         }
         assertEquals(scenario.equals("owner") ? 0 : 1, logic.languageLookups);
-        assertEquals(scenario.equals("owner") || scenario.equals("language") ? 0 : 1, logic.descriptionLookups);
+        assertEquals(scenario.equals("owner") || scenario.equals("language") ? 0 : 1, logic.translationLookups);
         assertEquals(scenario.equals("success") ? 1 : 0, logic.writes);
     }
 

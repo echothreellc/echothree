@@ -44,6 +44,8 @@ import com.echothree.control.user.core.server.command.GetEntityAttributeGroupCom
 import com.echothree.control.user.core.server.command.GetEntityAttributeGroupsCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypeCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributeTypesCommand;
+import com.echothree.control.user.core.server.command.GetEntityAttributeTranslationCommand;
+import com.echothree.control.user.core.server.command.GetEntityAttributeTranslationsCommand;
 import com.echothree.control.user.core.server.command.GetEntityAttributesCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstanceCommand;
 import com.echothree.control.user.core.server.command.GetEntityInstanceDescriptionCommand;
@@ -208,6 +210,14 @@ public interface CoreSecurityUtils {
 
     static boolean getHasEntityAttributeEntityAttributeGroupsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityAttributeEntityAttributeGroupsCommand.class);
+    }
+
+    static boolean getHasEntityAttributeTranslationAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityAttributeTranslationCommand.class);
+    }
+
+    static boolean getHasEntityAttributeTranslationsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEntityAttributeTranslationsCommand.class);
     }
 
     static boolean getHasEntityAttributeAccess(final DataFetchingEnvironment env) {

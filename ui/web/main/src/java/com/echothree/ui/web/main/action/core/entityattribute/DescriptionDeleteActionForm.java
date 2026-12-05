@@ -18,7 +18,7 @@ package com.echothree.ui.web.main.action.core.entityattribute;
 
 import com.echothree.view.client.web.struts.sprout.annotation.SproutForm;
 
-@SproutForm(name="EntityAttributeDescriptionDelete")
+@SproutForm(name="EntityAttributeTranslationDelete")
 public class DescriptionDeleteActionForm
         extends DeleteActionForm {
     

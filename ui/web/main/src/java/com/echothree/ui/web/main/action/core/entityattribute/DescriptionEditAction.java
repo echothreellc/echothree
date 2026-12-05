@@ -39,7 +39,7 @@ import org.apache.struts.action.ActionMapping;
 @SproutAction(
     path = "/Core/EntityAttribute/DescriptionEdit",
     mappingClass = SecureActionMapping.class,
-    name = "EntityAttributeDescriptionEdit",
+    name = "EntityAttributeTranslationEdit",
     properties = {
         @SproutProperty(property = "secure", value = "true")
     },
@@ -63,8 +63,8 @@ public class DescriptionEditAction
         try {
             if(forwardKey == null) {
                 var actionForm = (DescriptionEditActionForm)form;
-                var commandForm = CoreUtil.getHome().getEditEntityAttributeDescriptionForm();
-                var spec = CoreUtil.getHome().getEntityAttributeDescriptionSpec();
+                var commandForm = CoreUtil.getHome().getEditEntityAttributeTranslationForm();
+                var spec = CoreUtil.getHome().getEntityAttributeTranslationSpec();
                 
                 if(componentVendorName == null)
                     componentVendorName = actionForm.getComponentVendorName();
@@ -82,13 +82,15 @@ public class DescriptionEditAction
                 spec.setLanguageIsoName(languageIsoName);
                 
                 if(wasPost(request)) {
-                    var edit = CoreUtil.getHome().getEntityAttributeDescriptionEdit();
+                    var edit = CoreUtil.getHome().getEntityAttributeTranslationEdit();
                     
                     commandForm.setEditMode(EditMode.UPDATE);
                     commandForm.setEdit(edit);
                     edit.setDescription(actionForm.getDescription());
+                    edit.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+                    edit.setGuidance(actionForm.getGuidance());
 
-                    var commandResult = CoreUtil.getHome().editEntityAttributeDescription(getUserVisitPK(request), commandForm);
+                    var commandResult = CoreUtil.getHome().editEntityAttributeTranslation(getUserVisitPK(request), commandForm);
                     
                     if(commandResult.hasErrors()) {
                         var executionResult = commandResult.getExecutionResult();
@@ -108,7 +110,7 @@ public class DescriptionEditAction
                 } else {
                     commandForm.setEditMode(EditMode.LOCK);
 
-                    var commandResult = CoreUtil.getHome().editEntityAttributeDescription(getUserVisitPK(request), commandForm);
+                    var commandResult = CoreUtil.getHome().editEntityAttributeTranslation(getUserVisitPK(request), commandForm);
                     var executionResult = commandResult.getExecutionResult();
                     var result = executionResult.getResult();
                     
@@ -121,6 +123,8 @@ public class DescriptionEditAction
                             actionForm.setEntityAttributeName(entityAttributeName);
                             actionForm.setLanguageIsoName(languageIsoName);
                             actionForm.setDescription(edit.getDescription());
+                            actionForm.setGuidanceMimeTypeChoice(edit.getGuidanceMimeTypeName());
+                            actionForm.setGuidance(edit.getGuidance());
                         }
                         
                         request.setAttribute(AttributeConstants.ENTITY_LOCK, result.getEntityLock());

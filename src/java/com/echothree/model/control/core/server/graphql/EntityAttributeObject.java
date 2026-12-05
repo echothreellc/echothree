@@ -33,6 +33,7 @@ import com.echothree.model.control.uom.server.graphql.UomSecurityUtils;
 import com.echothree.model.control.user.server.control.UserControl;
 import com.echothree.model.control.workflow.server.graphql.WorkflowObject;
 import com.echothree.model.control.workflow.server.graphql.WorkflowSecurityUtils;
+import com.echothree.model.data.core.common.EntityAttributeTranslationConstants;
 import com.echothree.model.data.core.common.EntityAttributeEntityAttributeGroupConstants;
 import com.echothree.model.data.core.common.EntityIntegerRangeConstants;
 import com.echothree.model.data.core.common.EntityListItemConstants;
@@ -397,6 +398,44 @@ public class EntityAttributeObject
         var userControl = Session.getModelController(UserControl.class);
 
         return coreControl.getBestEntityAttributeDescription(entityAttribute, userControl.getPreferredLanguageFromUserVisit(BaseGraphQl.getUserVisit(env)));
+    }
+
+    @GraphQLField
+    @GraphQLDescription("entity attribute translation")
+    public EntityAttributeTranslationObject getEntityAttributeTranslation(final DataFetchingEnvironment env) {
+        if(CoreSecurityUtils.getHasEntityAttributeTranslationAccess(env)) {
+            var coreControl = Session.getModelController(CoreControl.class);
+            var userControl = Session.getModelController(UserControl.class);
+            var entityAttributeTranslation = coreControl.getBestEntityAttributeTranslation(entityAttribute,
+                    userControl.getPreferredLanguageFromUserVisit(BaseGraphQl.getUserVisit(env)));
+
+            return entityAttributeTranslation == null ? null : new EntityAttributeTranslationObject(entityAttributeTranslation);
+        } else {
+            return null;
+        }
+    }
+
+    @GraphQLField
+    @GraphQLDescription("entity attribute translations")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<EntityAttributeTranslationObject> getEntityAttributeTranslations(final DataFetchingEnvironment env) {
+        if(CoreSecurityUtils.getHasEntityAttributeTranslationsAccess(env)) {
+            var coreControl = Session.getModelController(CoreControl.class);
+            var totalCount = coreControl.countEntityAttributeTranslationsByEntityAttribute(entityAttribute);
+
+            try(var objectLimiter = new ObjectLimiter(env, EntityAttributeTranslationConstants.COMPONENT_VENDOR_NAME,
+                    EntityAttributeTranslationConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var entities = coreControl.getEntityAttributeTranslationsByEntityAttribute(entityAttribute);
+                var entityAttributeTranslations = entities.stream()
+                        .map(EntityAttributeTranslationObject::new)
+                        .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                return new CountedObjects<>(objectLimiter, entityAttributeTranslations);
+            }
+        } else {
+            return Connections.emptyConnection();
+        }
     }
 
     @GraphQLField

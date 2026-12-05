@@ -14,15 +14,13 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.result;
+package com.echothree.control.user.core.common.form;
 
-import com.echothree.model.control.core.common.transfer.EntityAttributeDescriptionTransfer;
-import com.echothree.util.common.command.BaseResult;
+import com.echothree.control.user.core.common.spec.EntityAttributeTranslationSpec;
 
-public interface GetEntityAttributeDescriptionResult
-        extends BaseResult {
-    
-    EntityAttributeDescriptionTransfer getEntityAttributeDescription();
-    void setEntityAttributeDescription(EntityAttributeDescriptionTransfer entityAttributeDescription);
-    
+public interface GetEntityAttributeTranslationForm
+        extends EntityAttributeTranslationSpec {
+
+    // Nothing additional beyond EntityAttributeTranslationSpec
+
 }

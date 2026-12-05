@@ -20,7 +20,7 @@ import com.echothree.control.user.uom.common.spec.UnitOfMeasureTypeSpec;
 import com.echothree.control.user.workflow.common.spec.WorkflowSpec;
 
 public interface EntityAttributeEdit
-        extends EntityAttributeDescriptionEdit, UnitOfMeasureTypeSpec, WorkflowSpec {
+        extends EntityAttributeTranslationEdit, UnitOfMeasureTypeSpec, WorkflowSpec {
     
     String getEntityAttributeName();
     void setEntityAttributeName(String entityAttributeName);
