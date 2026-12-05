@@ -25,6 +25,7 @@ import com.echothree.model.control.core.common.EntityTypes;
 import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
+import java.util.Map;
 import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
@@ -122,6 +123,118 @@ public class EntityTypeTest
                 deleteEntityType(nameSelector);
             }
         }
+    }
+
+    @Test
+    public void translationsSupportGuidancePaginationAndLanguageFallback()
+            throws Exception {
+        assertMutationSucceeds("employeeLogin", """
+                username: "test e", password: "password", companyName: "TEST_COMPANY"
+                """);
+        var entityTypeName = "TestEntityType" + UUID.randomUUID().toString().substring(0, 8);
+        var selector = """
+                componentVendorName: "ECHO_THREE", entityTypeName: "%s"
+                """.formatted(entityTypeName).strip();
+        var editSelector = """
+                componentVendorName: "ECHO_THREE", originalEntityTypeName: "%s"
+                """.formatted(entityTypeName).strip();
+        var frenchSelector = selector + ", languageIsoName: \"fr\"";
+        assertMutationSucceeds("setUserVisitPreferredLanguage", "languageIsoName: \"en\"");
+        assertMutationSucceeds("createEntityType", selector + """
+                , keepAllHistory: "false", isExtensible: "true", sortOrder: "20", description: "English description",
+                guidanceMimeTypeName: "text/plain", guidance: "Original guidance"
+                """);
+        try {
+            assertThat(getString(getEntityTypeTranslations(selector), "data.entityType.entityTypeTranslation.guidance"))
+                    .isEqualTo("Original guidance");
+            assertMutationSucceeds("editEntityType", editSelector + ", guidance: \"Updated guidance\"");
+            assertMutationSucceeds("editEntityType", editSelector + ", sortOrder: \"21\"");
+            assertMutationSucceeds("setUserVisitPreferredLanguage", "languageIsoName: \"fr\"");
+            var fallback = getEntityTypeTranslations(selector);
+            assertThat(getString(fallback, "data.entityType.description")).isEqualTo("English description");
+            assertThat(getString(fallback, "data.entityType.entityTypeTranslation.guidance")).isEqualTo("Updated guidance");
+            assertThat(getString(fallback, "data.entityType.entityTypeTranslation.guidanceMimeType.mimeTypeName")).isEqualTo("text/plain");
+            assertThat(getString(fallback, "data.entityType.entityTypeTranslation.language.languageIsoName")).isEqualTo("en");
+
+            var invalid = executeUsingPost("""
+                    mutation {
+                        createEntityTypeTranslation(input: { %s, description: "Français", guidance: "Conseils" }) {
+                            commandResult { hasErrors }
+                        }
+                    }
+                    """.formatted(frenchSelector));
+            assertThat(getBoolean(invalid, "data.createEntityTypeTranslation.commandResult.hasErrors")).isTrue();
+
+            assertMutationSucceeds("createEntityTypeTranslation", frenchSelector + """
+                    , description: "Français", guidance: "Conseils", guidanceMimeTypeName: "text/plain"
+                    """);
+            var localized = getEntityTypeTranslations(selector);
+            assertThat(getString(localized, "data.entityType.description")).isEqualTo("Français");
+            assertThat(getString(localized, "data.entityType.entityTypeTranslation.language.languageIsoName")).isEqualTo("fr");
+            assertThat(getLong(localized, "data.entityType.entityTypeTranslations.totalCount")).isEqualTo(2L);
+            assertThat(getList(localized, "data.entityType.entityTypeTranslations.edges")).hasSize(1);
+            assertThat(getLong(localized, "data.entityTypeTranslations.totalCount")).isEqualTo(2L);
+            assertThat(getList(localized, "data.entityTypeTranslations.edges")).hasSize(1);
+
+            assertMutationSucceeds("editEntityTypeTranslation", frenchSelector + ", description: \"Description française\"");
+            var exact = executeUsingPost("""
+                    query {
+                        entityTypeTranslation(%s) {
+                            entityType { entityTypeName }
+                            language { languageIsoName }
+                            description
+                            guidance
+                            guidanceMimeType { mimeTypeName }
+                        }
+                    }
+                    """.formatted(frenchSelector));
+            assertThat(getString(exact, "data.entityTypeTranslation.entityType.entityTypeName")).isEqualTo(entityTypeName);
+            assertThat(getString(exact, "data.entityTypeTranslation.language.languageIsoName")).isEqualTo("fr");
+            assertThat(getString(exact, "data.entityTypeTranslation.description")).isEqualTo("Description française");
+            assertThat(getString(exact, "data.entityTypeTranslation.guidance")).isEqualTo("Conseils");
+            assertThat(getString(exact, "data.entityTypeTranslation.guidanceMimeType.mimeTypeName")).isEqualTo("text/plain");
+
+            assertMutationSucceeds("deleteEntityTypeTranslation", frenchSelector);
+            var deleted = getEntityTypeTranslations(selector);
+            assertThat(getString(deleted, "data.entityType.description")).isEqualTo("English description");
+            assertThat(getString(deleted, "data.entityType.entityTypeTranslation.language.languageIsoName")).isEqualTo("en");
+            assertThat(getLong(deleted, "data.entityTypeTranslations.totalCount")).isEqualTo(1L);
+
+            assertMutationSucceeds("deleteEntityTypeTranslation", selector + ", languageIsoName: \"en\"");
+            var noTranslation = getEntityTypeTranslations(selector);
+            assertThat(getString(noTranslation, "data.entityType.description")).isEqualTo(entityTypeName);
+            assertThat(getObject(noTranslation, "data.entityType.entityTypeTranslation")).isNull();
+        } finally {
+            deleteEntityType(selector);
+        }
+    }
+
+    private Map<String, Object> getEntityTypeTranslations(String selector)
+            throws Exception {
+        return executeUsingPost("""
+                query {
+                    entityType(%s) {
+                        description
+                        entityTypeTranslation {
+                            language { languageIsoName }
+                            guidance
+                            guidanceMimeType { mimeTypeName }
+                        }
+                        entityTypeTranslations(first: 1) { totalCount edges { node { description } } }
+                    }
+                    entityTypeTranslations(%s, first: 1) { totalCount edges { node { description } } }
+                }
+                """.formatted(selector, selector));
+    }
+
+    private void assertMutationSucceeds(String name, String input)
+            throws Exception {
+        var result = executeUsingPost("""
+                mutation {
+                    %s(input: { %s }) { commandResult { hasErrors } }
+                }
+                """.formatted(name, input));
+        assertThat(getBoolean(result, "data." + name + ".commandResult.hasErrors")).isFalse();
     }
 
     private void deleteEntityType(String selector)

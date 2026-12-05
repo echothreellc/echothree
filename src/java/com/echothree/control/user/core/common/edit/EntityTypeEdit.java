@@ -17,7 +17,7 @@
 package com.echothree.control.user.core.common.edit;
 
 public interface EntityTypeEdit
-        extends EntityTypeDescriptionEdit {
+        extends EntityTypeTranslationEdit {
     
     String getEntityTypeName();
     void setEntityTypeName(String entityTypeName);

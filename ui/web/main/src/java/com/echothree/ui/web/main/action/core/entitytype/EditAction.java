@@ -70,6 +70,8 @@ public class EditAction
         edit.setIsExtensible(actionForm.getIsExtensible().toString());
         edit.setSortOrder(actionForm.getSortOrder());
         edit.setDescription(actionForm.getDescription());
+        edit.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+        edit.setGuidance(actionForm.getGuidance());
 
         return edit;
     }
@@ -92,6 +94,8 @@ public class EditAction
         actionForm.setIsExtensible(Boolean.valueOf(edit.getIsExtensible()));
         actionForm.setSortOrder(edit.getSortOrder());
         actionForm.setDescription(edit.getDescription());
+        actionForm.setGuidanceMimeTypeChoice(edit.getGuidanceMimeTypeName());
+        actionForm.setGuidance(edit.getGuidance());
     }
     
     @Override

@@ -16,7 +16,10 @@
 
 package com.echothree.ui.web.main.action.core.entitytype;
 
+import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.uom.common.UomUtil;
+import com.echothree.model.control.core.common.MimeTypeUsageTypes;
+import com.echothree.model.control.core.common.choice.MimeTypeChoicesBean;
 import com.echothree.model.control.uom.common.UomConstants;
 import com.echothree.model.control.uom.common.choice.UnitOfMeasureTypeChoicesBean;
 import com.echothree.view.client.web.struts.BaseActionForm;
@@ -31,6 +34,7 @@ import org.apache.struts.util.LabelValueBean;
 public class AddActionForm
         extends BaseActionForm {
     
+    private MimeTypeChoicesBean guidanceMimeTypeChoices;
     private UnitOfMeasureTypeChoicesBean lockTimeoutUnitOfMeasureTypeChoices;
 
     private String componentVendorName;
@@ -41,6 +45,8 @@ public class AddActionForm
     private Boolean isExtensible;
     private String sortOrder;
     private String description;
+    private String guidanceMimeTypeChoice;
+    private String guidance;
     
     private void setupLockTimeoutUnitOfMeasureTypeChoices()
             throws NamingException {
@@ -140,6 +146,40 @@ public class AddActionForm
         return description;
     }
     
+    public List<LabelValueBean> getGuidanceMimeTypeChoices() throws NamingException {
+        if(guidanceMimeTypeChoices == null) {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getGetMimeTypeChoicesForm();
+
+            commandForm.setDefaultMimeTypeChoice(guidanceMimeTypeChoice);
+            commandForm.setAllowNullChoice("true");
+            commandForm.setMimeTypeUsageTypeName(MimeTypeUsageTypes.TEXT.name());
+
+            var commandResult = coreService.getMimeTypeChoices(userVisitPK, commandForm);
+            if(!commandResult.hasErrors()) {
+                guidanceMimeTypeChoices = commandResult.getResult().getMimeTypeChoices();
+            }
+        }
+
+        return convertChoicesOrEmptyChoice(guidanceMimeTypeChoices);
+    }
+
+    public String getGuidanceMimeTypeChoice() {
+        return guidanceMimeTypeChoice;
+    }
+
+    public void setGuidanceMimeTypeChoice(String guidanceMimeTypeChoice) {
+        this.guidanceMimeTypeChoice = guidanceMimeTypeChoice;
+    }
+
+    public String getGuidance() {
+        return guidance;
+    }
+
+    public void setGuidance(String guidance) {
+        this.guidance = guidance;
+    }
+
     @Override
     public void reset(ActionMapping mapping, HttpServletRequest request) {
         super.reset(mapping, request);

@@ -31,12 +31,12 @@
                 <a href="<c:url value="/action/Core/Main" />">Core</a> &gt;&gt;
                 <a href="<c:url value="/action/Core/ComponentVendor/Main" />">Component Vendors</a> &gt;&gt;
                 <c:url var="entityTypesUrl" value="/action/Core/EntityType/Main">
-                    <c:param name="ComponentVendorName" value="${entityTypeDescription.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="ComponentVendorName" value="${entityTypeTranslation.entityType.componentVendor.componentVendorName}" />
                 </c:url>
                 <a href="${entityTypesUrl}">Entity Types</a> &gt;&gt;
                 <c:url var="descriptionsUrl" value="/action/Core/EntityType/Description">
-                    <c:param name="ComponentVendorName" value="${entityTypeDescription.entityType.componentVendor.componentVendorName}" />
-                    <c:param name="EntityTypeName" value="${entityTypeDescription.entityType.entityTypeName}" />
+                    <c:param name="ComponentVendorName" value="${entityTypeTranslation.entityType.componentVendor.componentVendorName}" />
+                    <c:param name="EntityTypeName" value="${entityTypeTranslation.entityType.entityTypeName}" />
                 </c:url>
                 <a href="${descriptionsUrl}">Descriptions</a> &gt;&gt;
                 Edit
@@ -60,6 +60,21 @@
                                         <p><c:out value="${errorMessage}" /></p>
                                     </et:validationErrors>
                                 </td>
+                            </tr>
+                            <tr>
+                                <td align="right"><fmt:message key="label.guidanceMimeTypeChoice" />:</td>
+                                <td>
+                                    <html:select property="guidanceMimeTypeChoice">
+                                        <html:optionsCollection property="guidanceMimeTypeChoices" />
+                                    </html:select>
+                                    <et:validationErrors id="errorMessage" property="GuidanceMimeTypeName">
+                                        <p><c:out value="${errorMessage}" /></p>
+                                    </et:validationErrors>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="right"><fmt:message key="label.guidance" />:</td>
+                                <td><html:textarea property="guidance" cols="60" rows="5" /></td>
                             </tr>
                             <tr>
                                 <td>

@@ -48,19 +48,19 @@ public class DescriptionAction
     public ActionForward executeAction(ActionMapping mapping, ActionForm form, HttpServletRequest request, HttpServletResponse response)
             throws Exception {
         String forwardKey;
-        var commandForm = CoreUtil.getHome().getGetEntityTypeDescriptionsForm();
+        var commandForm = CoreUtil.getHome().getGetEntityTypeTranslationsForm();
 
         commandForm.setComponentVendorName(request.getParameter(ParameterConstants.COMPONENT_VENDOR_NAME));
         commandForm.setEntityTypeName(request.getParameter(ParameterConstants.ENTITY_TYPE_NAME));
 
-        var commandResult = CoreUtil.getHome().getEntityTypeDescriptions(getUserVisitPK(request), commandForm);
+        var commandResult = CoreUtil.getHome().getEntityTypeTranslations(getUserVisitPK(request), commandForm);
         if(!commandResult.hasErrors()) {
             var executionResult = commandResult.getExecutionResult();
             var result = executionResult.getResult();
             var entityTypeTransfer = result.getEntityType();
 
             request.setAttribute(AttributeConstants.ENTITY_TYPE, entityTypeTransfer);
-            request.setAttribute(AttributeConstants.ENTITY_TYPE_DESCRIPTIONS, result.getEntityTypeDescriptions());
+            request.setAttribute(AttributeConstants.ENTITY_TYPE_TRANSLATIONS, result.getEntityTypeTranslations());
             forwardKey = ForwardConstants.DISPLAY;
         } else {
             forwardKey = ForwardConstants.ERROR_404;

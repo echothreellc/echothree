@@ -36,6 +36,7 @@ import com.echothree.model.control.tag.server.graphql.TagSecurityUtils;
 import com.echothree.model.control.user.server.control.UserControl;
 import com.echothree.model.data.core.common.EntityAttributeConstants;
 import com.echothree.model.data.core.common.EntityInstanceConstants;
+import com.echothree.model.data.core.common.EntityTypeTranslationConstants;
 import com.echothree.model.data.core.common.LinkTypeConstants;
 import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.EntityTypeDetail;
@@ -123,6 +124,44 @@ public class EntityTypeObject
         var userControl = Session.getModelController(UserControl.class);
 
         return entityTypeControl.getBestEntityTypeDescription(entityType, userControl.getPreferredLanguageFromUserVisit(BaseGraphQl.getUserVisit(env)));
+    }
+
+    @GraphQLField
+    @GraphQLDescription("entity type translation")
+    public EntityTypeTranslationObject getEntityTypeTranslation(final DataFetchingEnvironment env) {
+        if(CoreSecurityUtils.getHasEntityTypeTranslationAccess(env)) {
+            var entityTypeControl = Session.getModelController(EntityTypeControl.class);
+            var userControl = Session.getModelController(UserControl.class);
+            var entityTypeTranslation = entityTypeControl.getBestEntityTypeTranslation(entityType,
+                    userControl.getPreferredLanguageFromUserVisit(BaseGraphQl.getUserVisit(env)));
+
+            return entityTypeTranslation == null ? null : new EntityTypeTranslationObject(entityTypeTranslation);
+        } else {
+            return null;
+        }
+    }
+
+    @GraphQLField
+    @GraphQLDescription("entity type translations")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<EntityTypeTranslationObject> getEntityTypeTranslations(final DataFetchingEnvironment env) {
+        if(CoreSecurityUtils.getHasEntityTypeTranslationsAccess(env)) {
+            var entityTypeControl = Session.getModelController(EntityTypeControl.class);
+            var totalCount = entityTypeControl.countEntityTypeTranslationsByEntityType(entityType);
+
+            try(var objectLimiter = new ObjectLimiter(env, EntityTypeTranslationConstants.COMPONENT_VENDOR_NAME,
+                    EntityTypeTranslationConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var entities = entityTypeControl.getEntityTypeTranslationsByEntityType(entityType);
+                var entityTypeTranslations = entities.stream()
+                        .map(EntityTypeTranslationObject::new)
+                        .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                return new CountedObjects<>(objectLimiter, entityTypeTranslations);
+            }
+        } else {
+            return Connections.emptyConnection();
+        }
     }
 
     @GraphQLField

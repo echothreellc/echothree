@@ -18,9 +18,9 @@ package com.echothree.control.user.core.common.spec;
 
 import com.echothree.control.user.party.common.spec.LanguageSpec;
 
-public interface EntityTypeDescriptionSpec
+public interface EntityTypeTranslationSpec
         extends EntityTypeSpec, LanguageSpec {
-    
+
     // Nothing additional beyond EntityTypeSpec, LanguageSpec
-    
+
 }
