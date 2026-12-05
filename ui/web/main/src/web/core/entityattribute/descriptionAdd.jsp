@@ -23,6 +23,7 @@
         <title>Entity Attribute Descriptions</title>
         <html:base/>
         <%@ include file="../../include/environment.jsp" %>
+        <%@ include file="tinyMce.jsp" %>
     </head>
     <body>
         <div id="Header">
@@ -77,7 +78,7 @@
                     <tr>
                         <td align="right"><fmt:message key="label.guidanceMimeTypeChoice" />:</td>
                         <td>
-                            <html:select property="guidanceMimeTypeChoice">
+                            <html:select property="guidanceMimeTypeChoice" styleId="guidanceMimeTypeChoices">
                                 <html:optionsCollection property="guidanceMimeTypeChoices" />
                             </html:select>
                             <et:validationErrors id="errorMessage" property="GuidanceMimeTypeName">
@@ -87,7 +88,7 @@
                     </tr>
                     <tr>
                         <td align="right"><fmt:message key="label.guidance" />:</td>
-                        <td><html:textarea property="guidance" cols="60" rows="5" /></td>
+                        <td><html:textarea property="guidance" cols="60" rows="5" styleId="guidanceTA" /></td>
                     </tr>
                     <tr>
                         <td>

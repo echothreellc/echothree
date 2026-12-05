@@ -59,6 +59,8 @@ public class AddAction
                     
                     commandForm.setComponentVendorName(actionForm.getComponentVendorName());
                     commandForm.setDescription(actionForm.getDescription());
+                    commandForm.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+                    commandForm.setGuidance(actionForm.getGuidance());
 
                     var commandResult = CoreUtil.getHome().createComponentVendor(getUserVisitPK(request), commandForm);
                     
