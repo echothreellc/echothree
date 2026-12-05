@@ -112,13 +112,13 @@
                             <a href="${editUrl}">Edit</a>
                         </et:hasSecurityRole>
                         <et:hasSecurityRole securityRole="EntityListItem.Translation">
-                            <c:url var="descriptionsUrl" value="/action/Core/EntityListItem/Description">
+                            <c:url var="translationsUrl" value="/action/Core/EntityListItem/Translation">
                                 <c:param name="ComponentVendorName" value="${entityListItem.entityAttribute.entityType.componentVendor.componentVendorName}" />
                                 <c:param name="EntityTypeName" value="${entityListItem.entityAttribute.entityType.entityTypeName}" />
                                 <c:param name="EntityAttributeName" value="${entityListItem.entityAttribute.entityAttributeName}" />
                                 <c:param name="EntityListItemName" value="${entityListItem.entityListItemName}" />
                             </c:url>
-                            <a href="${descriptionsUrl}"><fmt:message key="navigation.entityListItemTranslations" /></a>
+                            <a href="${translationsUrl}"><fmt:message key="navigation.entityListItemTranslations" /></a>
                         </et:hasSecurityRole>
                         <et:hasSecurityRole securityRole="EntityListItem.Delete">
                             <c:url var="deleteUrl" value="/action/Core/EntityListItem/Delete">
