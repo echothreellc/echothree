@@ -6323,8 +6323,9 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteEntityType(final DataFetchingEnvironment env,
-            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
-            @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName) {
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("entityTypeName") final String entityTypeName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
@@ -6332,6 +6333,7 @@ public interface GraphQlMutations {
 
             commandForm.setComponentVendorName(componentVendorName);
             commandForm.setEntityTypeName(entityTypeName);
+            commandForm.setUuid(id);
 
             var commandResult = CoreUtil.getHome().deleteEntityType(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
@@ -6345,8 +6347,9 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject editEntityType(final DataFetchingEnvironment env,
-            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
-            @GraphQLName("originalEntityTypeName") @GraphQLNonNull final String originalEntityTypeName,
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("originalEntityTypeName") final String originalEntityTypeName,
+            @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("entityTypeName") final String entityTypeName,
             @GraphQLName("keepAllHistory") final String keepAllHistory,
             @GraphQLName("lockTimeout") final String lockTimeout,
@@ -6357,10 +6360,11 @@ public interface GraphQlMutations {
         var mutationResultObject = new MutationResultWithIdObject();
 
         try {
-            var spec = CoreUtil.getHome().getEntityTypeSpec();
+            var spec = CoreUtil.getHome().getEntityTypeUniversalSpec();
 
             spec.setComponentVendorName(componentVendorName);
             spec.setEntityTypeName(originalEntityTypeName);
+            spec.setUuid(id);
 
             var commandForm = CoreUtil.getHome().getEditEntityTypeForm();
 
