@@ -101,7 +101,7 @@ import com.echothree.control.user.core.common.spec.EntityAttributeEntityAttribut
 import com.echothree.control.user.core.common.spec.EntityAttributeGroupUniversalSpec;
 import com.echothree.control.user.core.common.spec.EntityAttributeUniversalSpec;
 import com.echothree.control.user.core.common.spec.EntityListItemUniversalSpec;
-import com.echothree.control.user.core.common.spec.EntityTypeSpec;
+import com.echothree.control.user.core.common.spec.EntityTypeUniversalSpec;
 import com.echothree.control.user.core.common.spec.LinkCardinalityUniversalSpec;
 import com.echothree.control.user.core.common.spec.LinkDirectionalityUniversalSpec;
 import com.echothree.control.user.core.common.spec.LinkTypeUniversalSpec;
@@ -464,7 +464,7 @@ public class BasePersona {
 
     public CreateEntityTypeForm createEntityTypeForm;
     public DeleteEntityTypeForm deleteEntityTypeForm;
-    public EntityTypeSpec entityTypeSpec;
+    public EntityTypeUniversalSpec entityTypeSpec;
     public EntityTypeEdit entityTypeEdit;
 
     public CreateEntityAliasTypeForm createEntityAliasTypeForm;

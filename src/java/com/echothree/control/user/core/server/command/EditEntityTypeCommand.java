@@ -21,16 +21,14 @@ import com.echothree.control.user.core.common.edit.EntityTypeEdit;
 import com.echothree.control.user.core.common.form.EditEntityTypeForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditEntityTypeResult;
-import com.echothree.control.user.core.common.spec.EntityTypeSpec;
+import com.echothree.control.user.core.common.spec.EntityTypeUniversalSpec;
+import com.echothree.model.control.core.server.logic.EntityTypeLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.control.uom.common.UomConstants;
 import com.echothree.model.control.uom.server.logic.UnitOfMeasureTypeLogic;
-import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.EntityType;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -44,7 +42,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditEntityTypeCommand
-        extends BaseEditCommand<EntityTypeSpec, EntityTypeEdit, EditEntityTypeResult, EntityType, EntityType> {
+        extends BaseEditCommand<EntityTypeUniversalSpec, EntityTypeEdit, EditEntityTypeResult, EntityType, EntityType> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -59,8 +57,10 @@ public class EditEntityTypeCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, true, null, null)
+                new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityTypeName", FieldType.ENTITY_TYPE_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
                 
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -75,9 +75,11 @@ public class EditEntityTypeCommand
     }
 
     @Inject
+    EntityTypeLogic entityTypeLogic;
+
+    @Inject
     UnitOfMeasureTypeLogic unitOfMeasureTypeLogic;
 
-    
     /** Creates a new instance of EditEntityTypeCommand */
     public EditEntityTypeCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -93,32 +95,9 @@ public class EditEntityTypeCommand
         return CoreEditFactory.getEntityTypeEdit();
     }
 
-    ComponentVendor componentVendor = null;
-    
     @Override
     public EntityType getEntity(EditEntityTypeResult result) {
-        EntityType entityType = null;
-        var componentVendorName = spec.getComponentVendorName();
-        
-        componentVendor = componentControl.getComponentVendorByName(componentVendorName);
-
-        if(componentVendor != null) {
-            var entityTypeName = spec.getEntityTypeName();
-
-            if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                entityType = entityTypeControl.getEntityTypeByName(componentVendor, entityTypeName);
-            } else { // EditMode.UPDATE
-                entityType = entityTypeControl.getEntityTypeByNameForUpdate(componentVendor, entityTypeName);
-            }
-
-            if(entityType == null) {
-                addExecutionError(ExecutionErrors.UnknownEntityTypeName.name(), componentVendorName, entityTypeName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
-        }
-
-        return entityType;
+        return entityTypeLogic.getEntityTypeByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override
@@ -154,11 +133,12 @@ public class EditEntityTypeCommand
 
     @Override
     public void canUpdate(EntityType entityType) {
+        var componentVendor = entityType.getLastDetail().getComponentVendor();
         var entityTypeName = edit.getEntityTypeName();
         var duplicateEntityType = entityTypeControl.getEntityTypeByName(componentVendor, entityTypeName);
 
         if(duplicateEntityType != null && !entityType.equals(duplicateEntityType)) {
-            addExecutionError(ExecutionErrors.DuplicateEntityTypeName.name(), entityTypeName);
+            addExecutionError(ExecutionErrors.DuplicateEntityTypeName.name(), componentVendor.getLastDetail().getComponentVendorName(), entityTypeName);
         } else {
             lockTimeout = unitOfMeasureTypeLogic.checkUnitOfMeasure(this, UomConstants.UnitOfMeasureKindUseType_TIME,
                     edit.getLockTimeout(), edit.getLockTimeoutUnitOfMeasureTypeName(),
