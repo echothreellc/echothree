@@ -6283,7 +6283,8 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject createEntityType(final DataFetchingEnvironment env,
-            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("componentVendorName") final String componentVendorName,
             @GraphQLName("entityTypeName") @GraphQLNonNull final String entityTypeName,
             @GraphQLName("keepAllHistory") @GraphQLNonNull final String keepAllHistory,
             @GraphQLName("lockTimeout") final String lockTimeout,
@@ -6296,6 +6297,7 @@ public interface GraphQlMutations {
         try {
             var commandForm = CoreUtil.getHome().getCreateEntityTypeForm();
 
+            commandForm.setUuid(id);
             commandForm.setComponentVendorName(componentVendorName);
             commandForm.setEntityTypeName(entityTypeName);
             commandForm.setKeepAllHistory(keepAllHistory);

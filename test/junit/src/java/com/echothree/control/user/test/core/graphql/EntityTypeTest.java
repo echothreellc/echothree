@@ -17,10 +17,12 @@
 package com.echothree.control.user.test.core.graphql;
 
 import com.echothree.control.user.authentication.common.AuthenticationUtil;
+import com.echothree.control.user.core.common.CoreService;
 import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import java.util.UUID;
@@ -34,7 +36,7 @@ public class EntityTypeTest
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    public void entityTypeMutationsEditAndDeleteByNameOrId(boolean identifyById)
+    public void entityTypeMutationsCreateEditAndDeleteByNameOrId(boolean identifyById)
             throws Exception {
         var loginBody = executeUsingPost("""
                 mutation {
@@ -47,15 +49,25 @@ public class EntityTypeTest
 
         var componentVendorName = ComponentVendors.ECHO_THREE.name();
         var entityTypeName = "TestEntityType" + UUID.randomUUID().toString().substring(0, 8);
+        var componentVendorSelector = "componentVendorName: \"%s\"".formatted(componentVendorName);
+        if(identifyById) {
+            var vendorQuery = executeUsingPost("""
+                    query { componentVendor(%s) { id } }
+                    """.formatted(componentVendorSelector));
+            var componentVendorId = getString(vendorQuery, "data.componentVendor.id");
+            assertThat(componentVendorId).isNotBlank();
+            componentVendorSelector = "id: \"%s\"".formatted(componentVendorId);
+        }
+
         var created = executeUsingPost("""
                 mutation {
-                    createEntityType(input: { componentVendorName: "%s", entityTypeName: "%s",
+                    createEntityType(input: { %s, entityTypeName: "%s",
                             keepAllHistory: "false", isExtensible: "true", sortOrder: "20" }) {
                         id
                         commandResult { hasErrors }
                     }
                 }
-                """.formatted(componentVendorName, entityTypeName));
+                """.formatted(componentVendorSelector, entityTypeName));
         assertThat(getBoolean(created, "data.createEntityType.commandResult.hasErrors")).isFalse();
 
         var nameSelector = """
@@ -124,7 +136,7 @@ public class EntityTypeTest
 
     @ParameterizedTest
     @ValueSource(strings = {"EntityRef", "Uuid"})
-    public void entityTypeCommandsEditAndDeleteByUniversalIdentifier(String identifier)
+    public void entityTypeCommandsCreateEditAndDeleteByUniversalIdentifier(String identifier)
             throws Exception {
         var coreService = CoreUtil.getHome();
         var authenticationService = AuthenticationUtil.getHome();
@@ -134,8 +146,18 @@ public class EntityTypeTest
         var created = false;
 
         try {
+            var getVendorForm = coreService.getGetComponentVendorForm();
+            getVendorForm.setComponentVendorName(componentVendorName);
+            var vendorLookup = coreService.getComponentVendor(userVisitPK, getVendorForm);
+            assertThat(vendorLookup.hasErrors()).isFalse();
+            var componentVendor = vendorLookup.getExecutionResult().getResult().getComponentVendor();
+            var componentVendorRef = componentVendor.getEntityInstance().getEntityRef();
+            var selectByUuid = identifier.equals("Uuid");
+            var componentVendorIdentifier = selectByUuid ? generateUuid(coreService, userVisitPK, componentVendorRef) : componentVendorRef;
+            assertThat(componentVendorIdentifier).isNotBlank();
+
             var createForm = coreService.getCreateEntityTypeForm();
-            createForm.setComponentVendorName(componentVendorName);
+            createForm.set(identifier, componentVendorIdentifier);
             createForm.setEntityTypeName(entityTypeName);
             createForm.setKeepAllHistory("false");
             createForm.setIsExtensible("true");
@@ -144,15 +166,17 @@ public class EntityTypeTest
             assertThat(creation.hasErrors()).isFalse();
             created = true;
 
-            var entityRef = creation.getExecutionResult().getResult().getEntityRef();
-            var identifierValue = entityRef;
-            if(identifier.equals("Uuid")) {
-                var uuidForm = coreService.getGenerateUuidForm();
-                uuidForm.setEntityRef(entityRef);
-                var generated = coreService.generateUuid(userVisitPK, uuidForm);
-                assertThat(generated.hasErrors()).isFalse();
-                identifierValue = generated.getExecutionResult().getResult().getUuid();
-            }
+            var creationResult = creation.getExecutionResult().getResult();
+            assertThat(creationResult.getComponentVendorName()).isEqualTo(componentVendorName);
+            assertThat(creationResult.getEntityTypeName()).isEqualTo(entityTypeName);
+            var duplicate = coreService.createEntityType(userVisitPK, createForm);
+            assertThat(duplicate.containsExecutionError(ExecutionErrors.DuplicateEntityTypeName.name())).isTrue();
+            createForm.setComponentVendorName(componentVendorName);
+            var mixedIdentifiers = coreService.createEntityType(userVisitPK, createForm);
+            assertThat(mixedIdentifiers.containsExecutionError(ExecutionErrors.InvalidParameterCount.name())).isTrue();
+
+            var entityRef = creationResult.getEntityRef();
+            var identifierValue = selectByUuid ? generateUuid(coreService, userVisitPK, entityRef) : entityRef;
             assertThat(identifierValue).isNotBlank();
 
             var getForm = coreService.getGetEntityTypeForm();
@@ -196,6 +220,14 @@ public class EntityTypeTest
                 authenticationService.invalidateUserVisit(userVisitPK);
             }
         }
+    }
+
+    private String generateUuid(CoreService coreService, UserVisitPK userVisitPK, String entityRef) {
+        var uuidForm = coreService.getGenerateUuidForm();
+        uuidForm.setEntityRef(entityRef);
+        var generated = coreService.generateUuid(userVisitPK, uuidForm);
+        assertThat(generated.hasErrors()).isFalse();
+        return generated.getExecutionResult().getResult().getUuid();
     }
 
     @Test
