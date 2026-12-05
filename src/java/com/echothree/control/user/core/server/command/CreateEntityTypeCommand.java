@@ -19,6 +19,7 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.CreateEntityTypeForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
+import com.echothree.model.control.core.server.logic.EntityTypeLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
@@ -62,12 +63,17 @@ public class CreateEntityTypeCommand
                 new FieldDefinition("LockTimeoutUnitOfMeasureTypeName", FieldType.ENTITY_NAME, false, null, null),
                 new FieldDefinition("IsExtensible", FieldType.BOOLEAN, true, null, null),
                 new FieldDefinition("SortOrder", FieldType.SIGNED_INTEGER, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
 
     @Inject
     ComponentVendorLogic componentVendorLogic;
+
+    @Inject
+    EntityTypeLogic entityTypeLogic;
 
     @Inject
     UnitOfMeasureTypeLogic unitOfMeasureTypeLogic;
@@ -94,18 +100,24 @@ public class CreateEntityTypeCommand
                         null, ExecutionErrors.MissingRequiredLockTimeout.name(), null, ExecutionErrors.MissingRequiredLockTimeoutUnitOfMeasureTypeName.name(),
                         null, ExecutionErrors.UnknownLockTimeoutUnitOfMeasureTypeName.name());
 
+                var guidanceMimeType = entityTypeLogic.checkGuidance(this, form);
+                var guidance = form.getGuidance();
+                var description = form.getDescription();
+                if(description == null && guidance != null) {
+                    addExecutionError(ExecutionErrors.MissingRequiredEntityTypeDescription.name());
+                }
+
                 if(!hasExecutionErrors()) {
                     var partyPK = getPartyPK();
                     var keepAllHistory = Boolean.valueOf(form.getKeepAllHistory());
                     var isExtensible = Boolean.valueOf(form.getIsExtensible());
                     var sortOrder = Integer.valueOf(form.getSortOrder());
-                    var description = form.getDescription();
 
                     entityType = entityTypeControl.createEntityType(componentVendor, entityTypeName, keepAllHistory, lockTimeout,
                             isExtensible, sortOrder, partyPK);
 
                     if(description != null) {
-                        entityTypeControl.createEntityTypeDescription(entityType, getPreferredLanguage(), description, partyPK);
+                        entityTypeControl.createEntityTypeTranslation(entityType, getPreferredLanguage(), description, guidanceMimeType, guidance, partyPK);
                     }
                 }
             } else {

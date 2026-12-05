@@ -17,10 +17,10 @@
 package com.echothree.ui.web.main.action.core.entitytype;
 
 import com.echothree.control.user.core.common.CoreUtil;
-import com.echothree.control.user.core.common.edit.EntityTypeDescriptionEdit;
-import com.echothree.control.user.core.common.form.EditEntityTypeDescriptionForm;
-import com.echothree.control.user.core.common.result.EditEntityTypeDescriptionResult;
-import com.echothree.control.user.core.common.spec.EntityTypeDescriptionSpec;
+import com.echothree.control.user.core.common.edit.EntityTypeTranslationEdit;
+import com.echothree.control.user.core.common.form.EditEntityTypeTranslationForm;
+import com.echothree.control.user.core.common.result.EditEntityTypeTranslationResult;
+import com.echothree.control.user.core.common.spec.EntityTypeTranslationSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -36,7 +36,7 @@ import javax.servlet.http.HttpServletRequest;
 @SproutAction(
     path = "/Core/EntityType/DescriptionEdit",
     mappingClass = SecureActionMapping.class,
-    name = "EntityTypeDescriptionEdit",
+    name = "EntityTypeTranslationEdit",
     properties = {
         @SproutProperty(property = "secure", value = "true")
     },
@@ -46,12 +46,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class DescriptionEditAction
-        extends MainBaseEditAction<DescriptionEditActionForm, EntityTypeDescriptionSpec, EntityTypeDescriptionEdit, EditEntityTypeDescriptionForm, EditEntityTypeDescriptionResult> {
+        extends MainBaseEditAction<DescriptionEditActionForm, EntityTypeTranslationSpec, EntityTypeTranslationEdit, EditEntityTypeTranslationForm, EditEntityTypeTranslationResult> {
     
     @Override
-    protected EntityTypeDescriptionSpec getSpec(HttpServletRequest request, DescriptionEditActionForm actionForm)
+    protected EntityTypeTranslationSpec getSpec(HttpServletRequest request, DescriptionEditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getEntityTypeDescriptionSpec();
+        var spec = CoreUtil.getHome().getEntityTypeTranslationSpec();
         
         spec.setComponentVendorName(findParameter(request, ParameterConstants.COMPONENT_VENDOR_NAME, actionForm.getComponentVendorName()));
         spec.setEntityTypeName(findParameter(request, ParameterConstants.ENTITY_TYPE_NAME, actionForm.getEntityTypeName()));
@@ -61,33 +61,37 @@ public class DescriptionEditAction
     }
     
     @Override
-    protected EntityTypeDescriptionEdit getEdit(HttpServletRequest request, DescriptionEditActionForm actionForm)
+    protected EntityTypeTranslationEdit getEdit(HttpServletRequest request, DescriptionEditActionForm actionForm)
             throws NamingException {
-        var edit = CoreUtil.getHome().getEntityTypeDescriptionEdit();
+        var edit = CoreUtil.getHome().getEntityTypeTranslationEdit();
 
         edit.setDescription(actionForm.getDescription());
+        edit.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+        edit.setGuidance(actionForm.getGuidance());
 
         return edit;
     }
     
     @Override
-    protected EditEntityTypeDescriptionForm getForm()
+    protected EditEntityTypeTranslationForm getForm()
             throws NamingException {
-        return CoreUtil.getHome().getEditEntityTypeDescriptionForm();
+        return CoreUtil.getHome().getEditEntityTypeTranslationForm();
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, DescriptionEditActionForm actionForm, EditEntityTypeDescriptionResult result, EntityTypeDescriptionSpec spec, EntityTypeDescriptionEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, DescriptionEditActionForm actionForm, EditEntityTypeTranslationResult result, EntityTypeTranslationSpec spec, EntityTypeTranslationEdit edit) {
         actionForm.setComponentVendorName(spec.getComponentVendorName());
         actionForm.setEntityTypeName(spec.getEntityTypeName());
         actionForm.setLanguageIsoName(spec.getLanguageIsoName());
         actionForm.setDescription(edit.getDescription());
+        actionForm.setGuidanceMimeTypeChoice(edit.getGuidanceMimeTypeName());
+        actionForm.setGuidance(edit.getGuidance());
     }
     
     @Override
-    protected CommandResult doEdit(HttpServletRequest request, EditEntityTypeDescriptionForm commandForm)
+    protected CommandResult doEdit(HttpServletRequest request, EditEntityTypeTranslationForm commandForm)
             throws Exception {
-        return CoreUtil.getHome().editEntityTypeDescription(getUserVisitPK(request), commandForm);
+        return CoreUtil.getHome().editEntityTypeTranslation(getUserVisitPK(request), commandForm);
     }
     
     @Override
@@ -97,8 +101,8 @@ public class DescriptionEditAction
     }
     
     @Override
-    protected void setupTransferForForm(HttpServletRequest request, DescriptionEditActionForm actionForm, EditEntityTypeDescriptionResult result) {
-        request.setAttribute(AttributeConstants.ENTITY_TYPE_DESCRIPTION, result.getEntityTypeDescription());
+    protected void setupTransferForForm(HttpServletRequest request, DescriptionEditActionForm actionForm, EditEntityTypeTranslationResult result) {
+        request.setAttribute(AttributeConstants.ENTITY_TYPE_TRANSLATION, result.getEntityTypeTranslation());
     }
 
 }

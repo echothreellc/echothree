@@ -71,16 +71,16 @@ public class EntityTypeHandler
     public void startElement(String namespaceURI, String localName, String qName, Attributes attrs)
     throws SAXException {
         switch(localName) {
-            case "entityTypeDescription" -> {
+            case "entityTypeTranslation" -> {
                 var attrsMap = getAttrsMap(attrs);
                 attrsMap.putIfAbsent("ComponentVendorName", componentVendorName);
                 attrsMap.putIfAbsent("EntityTypeName", entityTypeName);
 
                 if(shouldEdit(attrsMap)) {
-                    editOrCreate(attrsMap, CoreSpecFactory.getEntityTypeDescriptionSpec(),
-                            CoreFormFactory.getEditEntityTypeDescriptionForm(), coreService::editEntityTypeDescription,
-                            CoreFormFactory.getCreateEntityTypeDescriptionForm(), coreService::createEntityTypeDescription,
-                            ExecutionErrors.UnknownEntityTypeDescription);
+                    editOrCreate(attrsMap, CoreSpecFactory.getEntityTypeTranslationSpec(),
+                            CoreFormFactory.getEditEntityTypeTranslationForm(), coreService::editEntityTypeTranslation,
+                            CoreFormFactory.getCreateEntityTypeTranslationForm(), coreService::createEntityTypeTranslation,
+                            ExecutionErrors.UnknownEntityTypeTranslation);
                 }
             }
             case "entityAliasType" -> {

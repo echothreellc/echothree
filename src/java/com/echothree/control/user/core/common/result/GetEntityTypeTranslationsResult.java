@@ -14,13 +14,23 @@
 // limitations under the License.
 // --------------------------------------------------------------------------------
 
-package com.echothree.control.user.core.common.form;
+package com.echothree.control.user.core.common.result;
 
-import com.echothree.control.user.core.common.spec.EntityTypeDescriptionSpec;
+import com.echothree.model.control.core.common.transfer.EntityTypeTransfer;
+import com.echothree.model.control.core.common.transfer.EntityTypeTranslationTransfer;
+import com.echothree.util.common.command.BaseResult;
+import java.util.List;
 
-public interface DeleteEntityTypeDescriptionForm
-        extends EntityTypeDescriptionSpec {
-    
-    // Nothing additional beyond EntityTypeDescriptionSpec
-    
+public interface GetEntityTypeTranslationsResult
+        extends BaseResult {
+
+    EntityTypeTransfer getEntityType();
+    void setEntityType(EntityTypeTransfer entityType);
+
+    Long getEntityTypeTranslationCount();
+    void setEntityTypeTranslationCount(Long entityTypeTranslationCount);
+
+    List<EntityTypeTranslationTransfer> getEntityTypeTranslations();
+    void setEntityTypeTranslations(List<EntityTypeTranslationTransfer> entityTypeTranslations);
+
 }

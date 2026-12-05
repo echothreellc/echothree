@@ -16,14 +16,17 @@
 
 package com.echothree.model.control.core.server.logic;
 
+import com.echothree.control.user.core.common.edit.EntityTypeTranslationEdit;
 import com.echothree.control.user.core.common.spec.EntityTypeUniversalSpec;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.control.core.common.MimeTypeUsageTypes;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.UnknownEntityTypeNameException;
 import com.echothree.model.control.core.server.control.EntityTypeControl;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.EntityType;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
@@ -44,6 +47,9 @@ public class EntityTypeLogic
 
     @Inject
     EntityInstanceLogic entityInstanceLogic;
+
+    @Inject
+    MimeTypeLogic mimeTypeLogic;
 
     protected EntityTypeLogic() {
         super();
@@ -137,5 +143,11 @@ public class EntityTypeLogic
             final EntityTypeUniversalSpec universalSpec) {
         return getEntityTypeByUniversalSpec(eea, universalSpec, EntityPermission.READ_WRITE);
     }
-    
+
+    public MimeType checkGuidance(ExecutionErrorAccumulator eea, EntityTypeTranslationEdit edit) {
+        return mimeTypeLogic.checkMimeType(eea, edit.getGuidanceMimeTypeName(), edit.getGuidance(), MimeTypeUsageTypes.TEXT.name(),
+                ExecutionErrors.MissingRequiredGuidanceMimeTypeName.name(), ExecutionErrors.MissingRequiredGuidance.name(),
+                ExecutionErrors.UnknownGuidanceMimeTypeName.name(), ExecutionErrors.UnknownGuidanceMimeTypeUsage.name());
+    }
+
 }

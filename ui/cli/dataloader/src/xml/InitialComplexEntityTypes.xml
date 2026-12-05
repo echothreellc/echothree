@@ -18,13 +18,13 @@
     <componentVendors>
         <componentVendor componentVendorName="ECHO_THREE" commandAction="none">
             <entityType entityTypeName="ContactMechanism" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Contact Mechanism" />
+                <entityTypeTranslation languageIsoName="en" description="Contact Mechanism" />
                 <commentType commentTypeName="CONTACT_MECHANISM" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Contact Mechanism" />
                 </commentType>
             </entityType>
             <entityType entityTypeName="Order" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Order" />
+                <entityTypeTranslation languageIsoName="en" description="Order" />
                 <messageType messageTypeName="EXAMPLE_SALES_ORDER" mimeTypeUsageTypeName="TEXT" sortOrder="0">
                     <messageTypeDescription languageIsoName="en" description="Example Sales Order Message Type" />
                     <message messageName="SALES_ORDER_1" mimeTypeName="text/plain" includeByDefault="false" isDefault="true" sortOrder="0">
@@ -43,7 +43,7 @@
                 </messageType>
             </entityType>
             <entityType entityTypeName="Party" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Party" />
+                <entityTypeTranslation languageIsoName="en" description="Party" />
                 <commentType commentTypeName="CUSTOMER_ORDER_ENTRY" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Order Entry" />
                 </commentType>
@@ -55,37 +55,37 @@
                 </commentType>
             </entityType>
             <entityType entityTypeName="PartyPaymentMethod" keepAllHistory="true" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Party Payment Method" />
+                <entityTypeTranslation languageIsoName="en" description="Party Payment Method" />
                 <commentType commentTypeName="PARTY_PAYMENT_METHOD" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Party Payment Method" />
                 </commentType>
             </entityType>
             <entityType entityTypeName="PartyContactList" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Party Contact List" />
+                <entityTypeTranslation languageIsoName="en" description="Party Contact List" />
                 <commentType commentTypeName="PARTY_CONTACT_LIST" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Party Contact List" />
                 </commentType>
             </entityType>
             <entityType entityTypeName="PaymentMethod" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Payment Method" />
+                <entityTypeTranslation languageIsoName="en" description="Payment Method" />
                 <commentType commentTypeName="PAYMENT_METHOD" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Payment Method" />
                 </commentType>
             </entityType>
             <entityType entityTypeName="PaymentProcessor" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Payment Processor" />
+                <entityTypeTranslation languageIsoName="en" description="Payment Processor" />
                 <commentType commentTypeName="PAYMENT_PROCESSOR" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Payment Processor" />
                 </commentType>
             </entityType>
             <entityType entityTypeName="ShippingMethod" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Shipping Method" />
+                <entityTypeTranslation languageIsoName="en" description="Shipping Method" />
                 <commentType commentTypeName="SHIPPING_METHOD" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Shipping Method" />
                 </commentType>
             </entityType>
             <entityType entityTypeName="VendorItem" keepAllHistory="false" isExtensible="true" sortOrder="1">
-                <entityTypeDescription languageIsoName="en" description="Vendor Item" />
+                <entityTypeTranslation languageIsoName="en" description="Vendor Item" />
                 <commentType commentTypeName="VENDOR_ITEM_PURCHASING" mimeTypeUsageTypeName="TEXT" sortOrder="1">
                     <commentTypeDescription languageIsoName="en" description="Purchasing" />
                 </commentType>

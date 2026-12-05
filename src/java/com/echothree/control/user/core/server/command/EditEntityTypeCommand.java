@@ -29,6 +29,7 @@ import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.control.uom.common.UomConstants;
 import com.echothree.model.control.uom.server.logic.UnitOfMeasureTypeLogic;
 import com.echothree.model.data.core.server.entity.EntityType;
+import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -70,7 +71,9 @@ public class EditEntityTypeCommand
                 new FieldDefinition("LockTimeoutUnitOfMeasureTypeName", FieldType.ENTITY_NAME, false, null, null),
                 new FieldDefinition("IsExtensible", FieldType.BOOLEAN, true, null, null),
                 new FieldDefinition("SortOrder", FieldType.SIGNED_INTEGER, true, null, null),
-                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L)
+                new FieldDefinition("Description", FieldType.STRING, false, 1L, 132L),
+                new FieldDefinition("GuidanceMimeTypeName", FieldType.MIME_TYPE, false, null, null),
+                new FieldDefinition("Guidance", FieldType.STRING, false, null, null)
         );
     }
 
@@ -112,7 +115,7 @@ public class EditEntityTypeCommand
 
     @Override
     public void doLock(EntityTypeEdit edit, EntityType entityType) {
-        var entityTypeDescription = entityTypeControl.getEntityTypeDescription(entityType, getPreferredLanguage());
+        var entityTypeTranslation = entityTypeControl.getEntityTypeTranslation(entityType, getPreferredLanguage());
         var entityTypeDetail = entityType.getLastDetail();
         UnitOfMeasureTypeLogic.StringUnitOfMeasure stringUnitOfMeasure;
 
@@ -124,12 +127,17 @@ public class EditEntityTypeCommand
         edit.setIsExtensible(entityTypeDetail.getIsExtensible().toString());
         edit.setSortOrder(entityTypeDetail.getSortOrder().toString());
 
-        if(entityTypeDescription != null) {
-            edit.setDescription(entityTypeDescription.getDescription());
+        if(entityTypeTranslation != null) {
+            var guidanceMimeType = entityTypeTranslation.getGuidanceMimeType();
+
+            edit.setDescription(entityTypeTranslation.getDescription());
+            edit.setGuidanceMimeTypeName(guidanceMimeType == null ? null : guidanceMimeType.getLastDetail().getMimeTypeName());
+            edit.setGuidance(entityTypeTranslation.getGuidance());
         }
     }
 
-    Long lockTimeout;
+    private Long lockTimeout;
+    private MimeType guidanceMimeType;
 
     @Override
     public void canUpdate(EntityType entityType) {
@@ -144,7 +152,10 @@ public class EditEntityTypeCommand
                     edit.getLockTimeout(), edit.getLockTimeoutUnitOfMeasureTypeName(),
                     null, ExecutionErrors.MissingRequiredLockTimeout.name(), null, ExecutionErrors.MissingRequiredLockTimeoutUnitOfMeasureTypeName.name(),
                     null, ExecutionErrors.UnknownLockTimeoutUnitOfMeasureTypeName.name());
-
+            guidanceMimeType = entityTypeLogic.checkGuidance(this, edit);
+            if(edit.getDescription() == null && edit.getGuidance() != null) {
+                addExecutionError(ExecutionErrors.MissingRequiredEntityTypeDescription.name());
+            }
         }
     }
 
@@ -152,7 +163,7 @@ public class EditEntityTypeCommand
     public void doUpdate(EntityType entityType) {
         var partyPK = getPartyPK();
         var entityTypeDetailValue = entityTypeControl.getEntityTypeDetailValueForUpdate(entityType);
-        var entityTypeDescription = entityTypeControl.getEntityTypeDescriptionForUpdate(entityType, getPreferredLanguage());
+        var entityTypeTranslation = entityTypeControl.getEntityTypeTranslationForUpdate(entityType, getPreferredLanguage());
         var description = edit.getDescription();
 
         entityTypeDetailValue.setEntityTypeName(edit.getEntityTypeName());
@@ -163,19 +174,19 @@ public class EditEntityTypeCommand
 
         entityTypeControl.updateEntityTypeFromValue(entityTypeDetailValue, partyPK);
 
-        if(entityTypeDescription == null && description != null) {
-            entityTypeControl.createEntityTypeDescription(entityType, getPreferredLanguage(), description, partyPK);
-        } else {
-            if(entityTypeDescription != null && description == null) {
-                entityTypeControl.deleteEntityTypeDescription(entityTypeDescription, partyPK);
-            } else {
-                if(entityTypeDescription != null && description != null) {
-                    var entityTypeDescriptionValue = entityTypeControl.getEntityTypeDescriptionValue(entityTypeDescription);
-
-                    entityTypeDescriptionValue.setDescription(description);
-                    entityTypeControl.updateEntityTypeDescriptionFromValue(entityTypeDescriptionValue, partyPK);
-                }
+        if(description == null) {
+            if(entityTypeTranslation != null) {
+                entityTypeControl.deleteEntityTypeTranslation(entityTypeTranslation, partyPK);
             }
+        } else if(entityTypeTranslation == null) {
+            entityTypeControl.createEntityTypeTranslation(entityType, getPreferredLanguage(), description, guidanceMimeType, edit.getGuidance(), partyPK);
+        } else {
+            var entityTypeTranslationValue = entityTypeControl.getEntityTypeTranslationValue(entityTypeTranslation);
+
+            entityTypeTranslationValue.setDescription(description);
+            entityTypeTranslationValue.setGuidanceMimeTypePK(guidanceMimeType == null ? null : guidanceMimeType.getPrimaryKey());
+            entityTypeTranslationValue.setGuidance(edit.getGuidance());
+            entityTypeControl.updateEntityTypeTranslationFromValue(entityTypeTranslationValue, partyPK);
         }
     }
     

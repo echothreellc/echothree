@@ -32,7 +32,7 @@ import javax.servlet.http.HttpServletRequest;
 @SproutAction(
     path = "/Core/EntityType/DescriptionAdd",
     mappingClass = SecureActionMapping.class,
-    name = "EntityTypeDescriptionAdd",
+    name = "EntityTypeTranslationAdd",
     properties = {
         @SproutProperty(property = "secure", value = "true")
     },
@@ -70,14 +70,16 @@ public class DescriptionAddAction
     @Override
     public CommandResult doAdd(DescriptionAddActionForm actionForm, HttpServletRequest request)
             throws NamingException {
-        var commandForm = CoreUtil.getHome().getCreateEntityTypeDescriptionForm();
+        var commandForm = CoreUtil.getHome().getCreateEntityTypeTranslationForm();
 
         commandForm.setComponentVendorName(actionForm.getComponentVendorName());
         commandForm.setEntityTypeName(actionForm.getEntityTypeName());
         commandForm.setLanguageIsoName(actionForm.getLanguageChoice());
         commandForm.setDescription(actionForm.getDescription());
+        commandForm.setGuidanceMimeTypeName(actionForm.getGuidanceMimeTypeChoice());
+        commandForm.setGuidance(actionForm.getGuidance());
 
-        return CoreUtil.getHome().createEntityTypeDescription(getUserVisitPK(request), commandForm);
+        return CoreUtil.getHome().createEntityTypeTranslation(getUserVisitPK(request), commandForm);
     }
     
     @Override

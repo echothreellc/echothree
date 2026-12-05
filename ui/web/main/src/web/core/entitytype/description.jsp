@@ -43,24 +43,24 @@
                 <c:param name="EntityTypeName" value="${entityType.entityTypeName}" />
             </c:url>
             <p><a href="${addUrl}">Add Description.</a></p>
-            <display:table name="entityTypeDescriptions" id="entityTypeDescription" class="displaytag">
+            <display:table name="entityTypeTranslations" id="entityTypeTranslation" class="displaytag">
                 <display:column titleKey="columnTitle.language">
-                    <c:out value="${entityTypeDescription.language.description}" />
+                    <c:out value="${entityTypeTranslation.language.description}" />
                 </display:column>
                 <display:column titleKey="columnTitle.description">
-                    <c:out value="${entityTypeDescription.description}" />
+                    <c:out value="${entityTypeTranslation.description}" />
                 </display:column>
                 <display:column>
                     <c:url var="editUrl" value="/action/Core/EntityType/DescriptionEdit">
-                        <c:param name="ComponentVendorName" value="${entityTypeDescription.entityType.componentVendor.componentVendorName}" />
-                        <c:param name="EntityTypeName" value="${entityTypeDescription.entityType.entityTypeName}" />
-                        <c:param name="LanguageIsoName" value="${entityTypeDescription.language.languageIsoName}" />
+                        <c:param name="ComponentVendorName" value="${entityTypeTranslation.entityType.componentVendor.componentVendorName}" />
+                        <c:param name="EntityTypeName" value="${entityTypeTranslation.entityType.entityTypeName}" />
+                        <c:param name="LanguageIsoName" value="${entityTypeTranslation.language.languageIsoName}" />
                     </c:url>
                     <a href="${editUrl}">Edit</a>
                     <c:url var="deleteUrl" value="/action/Core/EntityType/DescriptionDelete">
-                        <c:param name="ComponentVendorName" value="${entityTypeDescription.entityType.componentVendor.componentVendorName}" />
-                        <c:param name="EntityTypeName" value="${entityTypeDescription.entityType.entityTypeName}" />
-                        <c:param name="LanguageIsoName" value="${entityTypeDescription.language.languageIsoName}" />
+                        <c:param name="ComponentVendorName" value="${entityTypeTranslation.entityType.componentVendor.componentVendorName}" />
+                        <c:param name="EntityTypeName" value="${entityTypeTranslation.entityType.entityTypeName}" />
+                        <c:param name="LanguageIsoName" value="${entityTypeTranslation.language.languageIsoName}" />
                     </c:url>
                     <a href="${deleteUrl}">Delete</a>
                 </display:column>
