@@ -18,20 +18,18 @@ package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.edit.ContactListEditFactory;
 import com.echothree.control.user.contactlist.common.edit.ContactListFrequencyEdit;
-import com.echothree.control.user.contactlist.common.form.EditContactListFrequencyForm;
 import com.echothree.control.user.contactlist.common.result.ContactListResultFactory;
 import com.echothree.control.user.contactlist.common.result.EditContactListFrequencyResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListFrequencySpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListFrequencyUniversalSpec;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
+import com.echothree.model.control.contactlist.server.logic.ContactListFrequencyLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.contactlist.server.entity.ContactListFrequency;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.server.control.BaseEditCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
@@ -42,7 +40,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditContactListFrequencyCommand
-        extends BaseEditCommand<ContactListFrequencySpec, ContactListFrequencyEdit, EditContactListFrequencyResult, ContactListFrequency, ContactListFrequency> {
+        extends BaseEditCommand<ContactListFrequencyUniversalSpec, ContactListFrequencyEdit, EditContactListFrequencyResult, ContactListFrequency, ContactListFrequency> {
 
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -57,7 +55,9 @@ public class EditContactListFrequencyCommand
         ));
 
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ContactListFrequencyName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ContactListFrequencyName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
 
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -70,6 +70,9 @@ public class EditContactListFrequencyCommand
 
     @Inject
     ContactListControl contactListControl;
+
+    @Inject
+    ContactListFrequencyLogic contactListFrequencyLogic;
 
     /** Creates a new instance of EditContactListFrequencyCommand */
     public EditContactListFrequencyCommand() {
@@ -88,20 +91,7 @@ public class EditContactListFrequencyCommand
 
     @Override
     public ContactListFrequency getEntity(EditContactListFrequencyResult result) {
-        ContactListFrequency contactListFrequency;
-        var contactListFrequencyName = spec.getContactListFrequencyName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            contactListFrequency = contactListControl.getContactListFrequencyByName(contactListFrequencyName);
-        } else { // EditMode.UPDATE
-            contactListFrequency = contactListControl.getContactListFrequencyByNameForUpdate(contactListFrequencyName);
-        }
-
-        if(contactListFrequency == null) {
-            addExecutionError(ExecutionErrors.UnknownContactListFrequencyName.name(), contactListFrequencyName);
-        }
-
-        return contactListFrequency;
+        return contactListFrequencyLogic.getContactListFrequencyByUniversalSpec(this, spec, false, editModeToEntityPermission(editMode));
     }
 
     @Override

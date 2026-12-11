@@ -131,6 +131,7 @@ public interface GraphQlMutations {
         try {
             var contactListService = ContactListUtil.getHome();
             var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+
             var spec = contactListService.getContactListGroupSpec();
             spec.setContactListGroupName(originalContactListGroupName);
 
@@ -230,7 +231,8 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject editContactListFrequency(final DataFetchingEnvironment env,
-            @GraphQLName("originalContactListFrequencyName") @GraphQLNonNull final String originalContactListFrequencyName,
+            @GraphQLName("originalContactListFrequencyName") final String originalContactListFrequencyName,
+            @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("contactListFrequencyName") final String contactListFrequencyName,
             @GraphQLName("isDefault") final String isDefault,
             @GraphQLName("sortOrder") final String sortOrder,
@@ -240,8 +242,10 @@ public interface GraphQlMutations {
         try {
             var contactListService = ContactListUtil.getHome();
             var userVisitPK = BaseGraphQl.getUserVisitPK(env);
-            var spec = contactListService.getContactListFrequencySpec();
+
+            var spec = contactListService.getContactListFrequencyUniversalSpec();
             spec.setContactListFrequencyName(originalContactListFrequencyName);
+            spec.setUuid(id);
 
             var commandForm = contactListService.getEditContactListFrequencyForm();
             commandForm.setSpec(spec);
@@ -286,13 +290,15 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteContactListFrequency(final DataFetchingEnvironment env,
-            @GraphQLName("contactListFrequencyName") @GraphQLNonNull final String contactListFrequencyName) {
+            @GraphQLName("contactListFrequencyName") final String contactListFrequencyName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
             var contactListService = ContactListUtil.getHome();
             var commandForm = contactListService.getDeleteContactListFrequencyForm();
             commandForm.setContactListFrequencyName(contactListFrequencyName);
+            commandForm.setUuid(id);
 
             var commandResult = contactListService.deleteContactListFrequency(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);

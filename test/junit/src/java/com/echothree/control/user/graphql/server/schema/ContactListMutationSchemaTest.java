@@ -22,6 +22,7 @@ import graphql.schema.GraphQLNonNull;
 import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLTypeUtil;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,7 +48,8 @@ public class ContactListMutationSchemaTest {
 
         var edit = mutation.getFieldDefinition("edit" + entityName);
         var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
-        assertInstanceOf(GraphQLNonNull.class, editInput.getFieldDefinition(originalNameField).getType());
+        assertEquals("Group".equals(contactListEntitySuffix),
+                editInput.getFieldDefinition(originalNameField).getType() instanceof GraphQLNonNull);
         for(var optionalField : List.of(nameField, "isDefault", "sortOrder", "description")) {
             assertFalse(editInput.getFieldDefinition(optionalField).getType() instanceof GraphQLNonNull);
         }
@@ -56,7 +58,20 @@ public class ContactListMutationSchemaTest {
 
         var delete = mutation.getFieldDefinition("delete" + entityName);
         var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
-        assertInstanceOf(GraphQLNonNull.class, deleteInput.getFieldDefinition(nameField).getType());
+        assertEquals("Group".equals(contactListEntitySuffix),
+                deleteInput.getFieldDefinition(nameField).getType() instanceof GraphQLNonNull);
+    }
+
+    @Test
+    public void frequencyEditAndDeleteExposeAnOptionalId() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+
+        for(var mutationName : List.of("editContactListFrequency", "deleteContactListFrequency")) {
+            var field = mutation.getFieldDefinition(mutationName);
+            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+
+            assertEquals("ID", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("id").getType()));
+        }
     }
 
 }
