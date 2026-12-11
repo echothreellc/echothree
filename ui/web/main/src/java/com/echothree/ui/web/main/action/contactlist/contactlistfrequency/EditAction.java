@@ -20,7 +20,7 @@ import com.echothree.control.user.contactlist.common.ContactListUtil;
 import com.echothree.control.user.contactlist.common.edit.ContactListFrequencyEdit;
 import com.echothree.control.user.contactlist.common.form.EditContactListFrequencyForm;
 import com.echothree.control.user.contactlist.common.result.EditContactListFrequencyResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListFrequencySpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListFrequencyUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ContactListFrequencySpec, ContactListFrequencyEdit, EditContactListFrequencyForm, EditContactListFrequencyResult> {
+        extends MainBaseEditAction<EditActionForm, ContactListFrequencyUniversalSpec, ContactListFrequencyEdit, EditContactListFrequencyForm, EditContactListFrequencyResult> {
     
     @Override
-    protected ContactListFrequencySpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ContactListFrequencyUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = ContactListUtil.getHome().getContactListFrequencySpec();
+        var spec = ContactListUtil.getHome().getContactListFrequencyUniversalSpec();
         
         spec.setContactListFrequencyName(findParameter(request, ParameterConstants.ORIGINAL_CONTACT_LIST_FREQUENCY_NAME, actionForm.getOriginalContactListFrequencyName()));
         
@@ -77,7 +77,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListFrequencyResult result, ContactListFrequencySpec spec, ContactListFrequencyEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListFrequencyResult result, ContactListFrequencyUniversalSpec spec, ContactListFrequencyEdit edit) {
         actionForm.setOriginalContactListFrequencyName(spec.getContactListFrequencyName());
         actionForm.setContactListFrequencyName(edit.getContactListFrequencyName());
         actionForm.setIsDefault(Boolean.valueOf(edit.getIsDefault()));

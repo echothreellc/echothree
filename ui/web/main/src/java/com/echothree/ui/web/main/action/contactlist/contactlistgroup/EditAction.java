@@ -20,7 +20,7 @@ import com.echothree.control.user.contactlist.common.ContactListUtil;
 import com.echothree.control.user.contactlist.common.edit.ContactListGroupEdit;
 import com.echothree.control.user.contactlist.common.form.EditContactListGroupForm;
 import com.echothree.control.user.contactlist.common.result.EditContactListGroupResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListGroupSpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListGroupUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ContactListGroupSpec, ContactListGroupEdit, EditContactListGroupForm, EditContactListGroupResult> {
+        extends MainBaseEditAction<EditActionForm, ContactListGroupUniversalSpec, ContactListGroupEdit, EditContactListGroupForm, EditContactListGroupResult> {
     
     @Override
-    protected ContactListGroupSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ContactListGroupUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = ContactListUtil.getHome().getContactListGroupSpec();
+        var spec = ContactListUtil.getHome().getContactListGroupUniversalSpec();
         
         spec.setContactListGroupName(findParameter(request, ParameterConstants.ORIGINAL_CONTACT_LIST_GROUP_NAME, actionForm.getOriginalContactListGroupName()));
         
@@ -77,7 +77,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListGroupResult result, ContactListGroupSpec spec, ContactListGroupEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListGroupResult result, ContactListGroupUniversalSpec spec, ContactListGroupEdit edit) {
         actionForm.setOriginalContactListGroupName(spec.getContactListGroupName());
         actionForm.setContactListGroupName(edit.getContactListGroupName());
         actionForm.setIsDefault(Boolean.valueOf(edit.getIsDefault()));

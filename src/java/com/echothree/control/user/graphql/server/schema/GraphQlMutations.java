@@ -121,7 +121,8 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultWithIdObject editContactListGroup(final DataFetchingEnvironment env,
-            @GraphQLName("originalContactListGroupName") @GraphQLNonNull final String originalContactListGroupName,
+            @GraphQLName("originalContactListGroupName") final String originalContactListGroupName,
+            @GraphQLName("id") @GraphQLID final String id,
             @GraphQLName("contactListGroupName") final String contactListGroupName,
             @GraphQLName("isDefault") final String isDefault,
             @GraphQLName("sortOrder") final String sortOrder,
@@ -131,8 +132,10 @@ public interface GraphQlMutations {
         try {
             var contactListService = ContactListUtil.getHome();
             var userVisitPK = BaseGraphQl.getUserVisitPK(env);
-            var spec = contactListService.getContactListGroupSpec();
+
+            var spec = contactListService.getContactListGroupUniversalSpec();
             spec.setContactListGroupName(originalContactListGroupName);
+            spec.setUuid(id);
 
             var commandForm = contactListService.getEditContactListGroupForm();
             commandForm.setSpec(spec);
@@ -177,15 +180,133 @@ public interface GraphQlMutations {
     @GraphQLField
     @GraphQLRelayMutation
     static MutationResultObject deleteContactListGroup(final DataFetchingEnvironment env,
-            @GraphQLName("contactListGroupName") @GraphQLNonNull final String contactListGroupName) {
+            @GraphQLName("contactListGroupName") final String contactListGroupName,
+            @GraphQLName("id") @GraphQLID final String id) {
         var mutationResultObject = new MutationResultObject();
 
         try {
             var contactListService = ContactListUtil.getHome();
+
             var commandForm = contactListService.getDeleteContactListGroupForm();
             commandForm.setContactListGroupName(contactListGroupName);
+            commandForm.setUuid(id);
 
             var commandResult = contactListService.deleteContactListGroup(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject createContactListFrequency(final DataFetchingEnvironment env,
+            @GraphQLName("contactListFrequencyName") @GraphQLNonNull final String contactListFrequencyName,
+            @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
+            @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var commandForm = contactListService.getCreateContactListFrequencyForm();
+
+            commandForm.setContactListFrequencyName(contactListFrequencyName);
+            commandForm.setIsDefault(isDefault);
+            commandForm.setSortOrder(sortOrder);
+            commandForm.setDescription(description);
+
+            var commandResult = contactListService.createContactListFrequency(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editContactListFrequency(final DataFetchingEnvironment env,
+            @GraphQLName("originalContactListFrequencyName") final String originalContactListFrequencyName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("contactListFrequencyName") final String contactListFrequencyName,
+            @GraphQLName("isDefault") final String isDefault,
+            @GraphQLName("sortOrder") final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+
+            var spec = contactListService.getContactListFrequencyUniversalSpec();
+            spec.setContactListFrequencyName(originalContactListFrequencyName);
+            spec.setUuid(id);
+
+            var commandForm = contactListService.getEditContactListFrequencyForm();
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = contactListService.editContactListFrequency(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getContactListFrequency().getEntityInstance());
+
+                if(arguments.containsKey("contactListFrequencyName")) {
+                    edit.setContactListFrequencyName(contactListFrequencyName);
+                }
+                if(arguments.containsKey("isDefault")) {
+                    edit.setIsDefault(isDefault);
+                }
+                if(arguments.containsKey("sortOrder")) {
+                    edit.setSortOrder(sortOrder);
+                }
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = contactListService.editContactListFrequency(userVisitPK, commandForm);
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteContactListFrequency(final DataFetchingEnvironment env,
+            @GraphQLName("contactListFrequencyName") final String contactListFrequencyName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getDeleteContactListFrequencyForm();
+            commandForm.setContactListFrequencyName(contactListFrequencyName);
+            commandForm.setUuid(id);
+
+            var commandResult = contactListService.deleteContactListFrequency(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
         } catch (NamingException ex) {
             throw new RuntimeException(ex);
