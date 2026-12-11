@@ -20,7 +20,7 @@ import com.echothree.control.user.contactlist.common.ContactListUtil;
 import com.echothree.control.user.contactlist.common.edit.ContactListEdit;
 import com.echothree.control.user.contactlist.common.form.EditContactListForm;
 import com.echothree.control.user.contactlist.common.result.EditContactListResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListSpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ContactListSpec, ContactListEdit, EditContactListForm, EditContactListResult> {
+        extends MainBaseEditAction<EditActionForm, ContactListUniversalSpec, ContactListEdit, EditContactListForm, EditContactListResult> {
     
     @Override
-    protected ContactListSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ContactListUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = ContactListUtil.getHome().getContactListSpec();
+        var spec = ContactListUtil.getHome().getContactListUniversalSpec();
         
         spec.setContactListName(findParameter(request, ParameterConstants.ORIGINAL_CONTACT_LIST_NAME, actionForm.getOriginalContactListName()));
         
@@ -81,7 +81,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListResult result, ContactListSpec spec, ContactListEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListResult result, ContactListUniversalSpec spec, ContactListEdit edit) {
         actionForm.setOriginalContactListName(spec.getContactListName());
         actionForm.setContactListName(edit.getContactListName());
         actionForm.setContactListGroupChoice(edit.getContactListGroupName());

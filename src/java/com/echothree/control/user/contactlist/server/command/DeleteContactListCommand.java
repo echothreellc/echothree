@@ -18,11 +18,10 @@ package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.form.DeleteContactListForm;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
+import com.echothree.model.control.contactlist.server.logic.ContactListLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.common.command.BaseResult;
@@ -50,13 +49,17 @@ public class DeleteContactListCommand
         ));
 
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ContactListControl contactListControl;
 
+    @Inject
+    ContactListLogic contactListLogic;
     
     /** Creates a new instance of DeleteContactListCommand */
     public DeleteContactListCommand() {
@@ -65,13 +68,10 @@ public class DeleteContactListCommand
     
     @Override
     protected BaseResult execute() {
-        var contactListName = form.getContactListName();
-        var contactList = contactListControl.getContactListByNameForUpdate(contactListName);
+        var contactList = contactListLogic.getContactListByUniversalSpecForUpdate(this, form, false);
         
         if(contactList != null) {
             contactListControl.deleteContactList(contactList, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownContactListName.name(), contactListName);
         }
         
         return null;
