@@ -18,20 +18,18 @@ package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.edit.ContactListEditFactory;
 import com.echothree.control.user.contactlist.common.edit.ContactListGroupEdit;
-import com.echothree.control.user.contactlist.common.form.EditContactListGroupForm;
 import com.echothree.control.user.contactlist.common.result.ContactListResultFactory;
 import com.echothree.control.user.contactlist.common.result.EditContactListGroupResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListGroupSpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListGroupUniversalSpec;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
+import com.echothree.model.control.contactlist.server.logic.ContactListGroupLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.contactlist.server.entity.ContactListGroup;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.server.control.BaseEditCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
@@ -42,7 +40,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditContactListGroupCommand
-        extends BaseEditCommand<ContactListGroupSpec, ContactListGroupEdit, EditContactListGroupResult, ContactListGroup, ContactListGroup> {
+        extends BaseEditCommand<ContactListGroupUniversalSpec, ContactListGroupEdit, EditContactListGroupResult, ContactListGroup, ContactListGroup> {
 
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -57,7 +55,9 @@ public class EditContactListGroupCommand
         ));
 
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ContactListGroupName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ContactListGroupName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
 
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -70,6 +70,9 @@ public class EditContactListGroupCommand
 
     @Inject
     ContactListControl contactListControl;
+
+    @Inject
+    ContactListGroupLogic contactListGroupLogic;
 
     /** Creates a new instance of EditContactListGroupCommand */
     public EditContactListGroupCommand() {
@@ -88,20 +91,7 @@ public class EditContactListGroupCommand
 
     @Override
     public ContactListGroup getEntity(EditContactListGroupResult result) {
-        ContactListGroup contactListGroup;
-        var contactListGroupName = spec.getContactListGroupName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            contactListGroup = contactListControl.getContactListGroupByName(contactListGroupName);
-        } else { // EditMode.UPDATE
-            contactListGroup = contactListControl.getContactListGroupByNameForUpdate(contactListGroupName);
-        }
-
-        if(contactListGroup == null) {
-            addExecutionError(ExecutionErrors.UnknownContactListGroupName.name(), contactListGroupName);
-        }
-
-        return contactListGroup;
+        return contactListGroupLogic.getContactListGroupByUniversalSpec(this, spec, false, editModeToEntityPermission(editMode));
     }
 
     @Override

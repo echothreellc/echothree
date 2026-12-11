@@ -16,6 +16,8 @@
 
 package com.echothree.control.user.graphql.server.schema;
 
+import com.echothree.control.user.contactlist.common.form.ContactListFormFactory;
+import com.echothree.control.user.contactlist.common.spec.ContactListSpecFactory;
 import com.echothree.control.user.graphql.server.schema.util.GraphQlSchemaUtils;
 import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLNonNull;
@@ -48,9 +50,8 @@ public class ContactListMutationSchemaTest {
 
         var edit = mutation.getFieldDefinition("edit" + entityName);
         var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
-        assertEquals("Group".equals(contactListEntitySuffix),
-                editInput.getFieldDefinition(originalNameField).getType() instanceof GraphQLNonNull);
-        for(var optionalField : List.of(nameField, "isDefault", "sortOrder", "description")) {
+        assertEquals("ID", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition("id").getType()));
+        for(var optionalField : List.of(originalNameField, nameField, "isDefault", "sortOrder", "description")) {
             assertFalse(editInput.getFieldDefinition(optionalField).getType() instanceof GraphQLNonNull);
         }
         var editPayload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(edit.getType());
@@ -58,20 +59,30 @@ public class ContactListMutationSchemaTest {
 
         var delete = mutation.getFieldDefinition("delete" + entityName);
         var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
-        assertEquals("Group".equals(contactListEntitySuffix),
-                deleteInput.getFieldDefinition(nameField).getType() instanceof GraphQLNonNull);
+        assertEquals("ID", GraphQLTypeUtil.simplePrint(deleteInput.getFieldDefinition("id").getType()));
+        assertFalse(deleteInput.getFieldDefinition(nameField).getType() instanceof GraphQLNonNull);
     }
 
     @Test
-    public void frequencyEditAndDeleteExposeAnOptionalId() {
-        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+    public void groupCommandFormsCarryTheTargetSelector() {
+        var groupName = "NEWSLETTERS";
+        var uuid = "c20fef36-8c15-49cc-8d5b-97b9d851e86a";
+        var spec = ContactListSpecFactory.getContactListGroupUniversalSpec();
+        var editForm = ContactListFormFactory.getEditContactListGroupForm();
+        var deleteForm = ContactListFormFactory.getDeleteContactListGroupForm();
 
-        for(var mutationName : List.of("editContactListFrequency", "deleteContactListFrequency")) {
-            var field = mutation.getFieldDefinition(mutationName);
-            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+        spec.setContactListGroupName(groupName);
+        editForm.setSpec(spec);
+        deleteForm.setContactListGroupName(groupName);
+        assertEquals(groupName, editForm.getSpec().getContactListGroupName());
+        assertEquals(groupName, deleteForm.getContactListGroupName());
 
-            assertEquals("ID", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("id").getType()));
-        }
+        spec.setContactListGroupName(null);
+        spec.setUuid(uuid);
+        deleteForm.setContactListGroupName(null);
+        deleteForm.setUuid(uuid);
+        assertEquals(uuid, editForm.getSpec().getUuid());
+        assertEquals(uuid, deleteForm.getUuid());
     }
 
 }
