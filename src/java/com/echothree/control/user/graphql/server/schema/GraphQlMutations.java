@@ -20,6 +20,7 @@ package com.echothree.control.user.graphql.server.schema;
 import com.echothree.control.user.accounting.common.AccountingUtil;
 import com.echothree.control.user.authentication.common.AuthenticationUtil;
 import com.echothree.control.user.campaign.common.CampaignUtil;
+import com.echothree.control.user.contactlist.common.ContactListUtil;
 import com.echothree.control.user.content.common.ContentUtil;
 import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.customer.common.CustomerUtil;
@@ -83,6 +84,115 @@ import javax.naming.NamingException;
 
 @GraphQLName("mutation")
 public interface GraphQlMutations {
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject createContactListGroup(final DataFetchingEnvironment env,
+            @GraphQLName("contactListGroupName") @GraphQLNonNull final String contactListGroupName,
+            @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
+            @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var commandForm = contactListService.getCreateContactListGroupForm();
+
+            commandForm.setContactListGroupName(contactListGroupName);
+            commandForm.setIsDefault(isDefault);
+            commandForm.setSortOrder(sortOrder);
+            commandForm.setDescription(description);
+
+            var commandResult = contactListService.createContactListGroup(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editContactListGroup(final DataFetchingEnvironment env,
+            @GraphQLName("originalContactListGroupName") @GraphQLNonNull final String originalContactListGroupName,
+            @GraphQLName("contactListGroupName") final String contactListGroupName,
+            @GraphQLName("isDefault") final String isDefault,
+            @GraphQLName("sortOrder") final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = contactListService.getContactListGroupSpec();
+            spec.setContactListGroupName(originalContactListGroupName);
+
+            var commandForm = contactListService.getEditContactListGroupForm();
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = contactListService.editContactListGroup(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getContactListGroup().getEntityInstance());
+
+                if(arguments.containsKey("contactListGroupName")) {
+                    edit.setContactListGroupName(contactListGroupName);
+                }
+                if(arguments.containsKey("isDefault")) {
+                    edit.setIsDefault(isDefault);
+                }
+                if(arguments.containsKey("sortOrder")) {
+                    edit.setSortOrder(sortOrder);
+                }
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = contactListService.editContactListGroup(userVisitPK, commandForm);
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteContactListGroup(final DataFetchingEnvironment env,
+            @GraphQLName("contactListGroupName") @GraphQLNonNull final String contactListGroupName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var commandForm = contactListService.getDeleteContactListGroupForm();
+            commandForm.setContactListGroupName(contactListGroupName);
+
+            var commandResult = contactListService.deleteContactListGroup(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
 
     @GraphQLField
     @GraphQLRelayMutation
