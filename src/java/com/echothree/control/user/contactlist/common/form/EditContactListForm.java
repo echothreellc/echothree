@@ -17,11 +17,11 @@
 package com.echothree.control.user.contactlist.common.form;
 
 import com.echothree.control.user.contactlist.common.edit.ContactListEdit;
-import com.echothree.control.user.contactlist.common.spec.ContactListSpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListUniversalSpec;
 import com.echothree.util.common.form.BaseEditForm;
 
 public interface EditContactListForm
-        extends BaseEditForm<ContactListSpec, ContactListEdit> {
+        extends BaseEditForm<ContactListUniversalSpec, ContactListEdit> {
     
     // Nothing additional beyond BaseEditForm
     

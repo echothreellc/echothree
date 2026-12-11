@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ContactListMutationSchemaTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"Group", "Frequency", "Type"})
+    @ValueSource(strings = {"", "Group", "Frequency", "Type"})
     public void mutationsExposeRequiredNamesOptionalEditFieldsAndIds(String contactListEntitySuffix) {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
         var entityName = "ContactList" + contactListEntitySuffix;
@@ -61,6 +61,22 @@ public class ContactListMutationSchemaTest {
         var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
         assertEquals("ID", GraphQLTypeUtil.simplePrint(deleteInput.getFieldDefinition("id").getType()));
         assertFalse(deleteInput.getFieldDefinition(nameField).getType() instanceof GraphQLNonNull);
+    }
+
+    @Test
+    public void contactListMutationsExposeRelationshipsAndDefaultStatus() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+        var create = mutation.getFieldDefinition("createContactList");
+        var createInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
+        var edit = mutation.getFieldDefinition("editContactList");
+        var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
+
+        for(var field : List.of("contactListGroupName", "contactListTypeName", "defaultPartyContactListStatusChoice")) {
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(createInput.getFieldDefinition(field).getType()));
+            assertEquals("String", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition(field).getType()));
+        }
+        assertEquals("String", GraphQLTypeUtil.simplePrint(createInput.getFieldDefinition("contactListFrequencyName").getType()));
+        assertEquals("String", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition("contactListFrequencyName").getType()));
     }
 
     @Test
