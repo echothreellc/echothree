@@ -20,7 +20,7 @@ import com.echothree.control.user.contactlist.common.ContactListUtil;
 import com.echothree.control.user.contactlist.common.edit.ContactListTypeEdit;
 import com.echothree.control.user.contactlist.common.form.EditContactListTypeForm;
 import com.echothree.control.user.contactlist.common.result.EditContactListTypeResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListTypeSpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListTypeUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ContactListTypeSpec, ContactListTypeEdit, EditContactListTypeForm, EditContactListTypeResult> {
+        extends MainBaseEditAction<EditActionForm, ContactListTypeUniversalSpec, ContactListTypeEdit, EditContactListTypeForm, EditContactListTypeResult> {
     
     @Override
-    protected ContactListTypeSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ContactListTypeUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = ContactListUtil.getHome().getContactListTypeSpec();
+        var spec = ContactListUtil.getHome().getContactListTypeUniversalSpec();
         
         spec.setContactListTypeName(findParameter(request, ParameterConstants.ORIGINAL_CONTACT_LIST_TYPE_NAME, actionForm.getOriginalContactListTypeName()));
         
@@ -81,7 +81,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListTypeResult result, ContactListTypeSpec spec, ContactListTypeEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditContactListTypeResult result, ContactListTypeUniversalSpec spec, ContactListTypeEdit edit) {
         actionForm.setOriginalContactListTypeName(spec.getContactListTypeName());
         actionForm.setContactListTypeName(edit.getContactListTypeName());
         actionForm.setConfirmationRequestChainChoice(edit.getConfirmationRequestChainName());

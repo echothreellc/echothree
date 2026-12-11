@@ -96,8 +96,8 @@ public interface GraphQlMutations {
 
         try {
             var contactListService = ContactListUtil.getHome();
-            var commandForm = contactListService.getCreateContactListGroupForm();
 
+            var commandForm = contactListService.getCreateContactListGroupForm();
             commandForm.setContactListGroupName(contactListGroupName);
             commandForm.setIsDefault(isDefault);
             commandForm.setSortOrder(sortOrder);
@@ -211,8 +211,8 @@ public interface GraphQlMutations {
 
         try {
             var contactListService = ContactListUtil.getHome();
-            var commandForm = contactListService.getCreateContactListFrequencyForm();
 
+            var commandForm = contactListService.getCreateContactListFrequencyForm();
             commandForm.setContactListFrequencyName(contactListFrequencyName);
             commandForm.setIsDefault(isDefault);
             commandForm.setSortOrder(sortOrder);
@@ -307,6 +307,145 @@ public interface GraphQlMutations {
             commandForm.setUuid(id);
 
             var commandResult = contactListService.deleteContactListFrequency(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject createContactListType(final DataFetchingEnvironment env,
+            @GraphQLName("contactListTypeName") @GraphQLNonNull final String contactListTypeName,
+            @GraphQLName("confirmationRequestChainName") final String confirmationRequestChainName,
+            @GraphQLName("subscribeChainName") final String subscribeChainName,
+            @GraphQLName("unsubscribeChainName") final String unsubscribeChainName,
+            @GraphQLName("usedForSolicitation") @GraphQLNonNull final String usedForSolicitation,
+            @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
+            @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getCreateContactListTypeForm();
+            commandForm.setContactListTypeName(contactListTypeName);
+            commandForm.setConfirmationRequestChainName(confirmationRequestChainName);
+            commandForm.setSubscribeChainName(subscribeChainName);
+            commandForm.setUnsubscribeChainName(unsubscribeChainName);
+            commandForm.setUsedForSolicitation(usedForSolicitation);
+            commandForm.setIsDefault(isDefault);
+            commandForm.setSortOrder(sortOrder);
+            commandForm.setDescription(description);
+
+            var commandResult = contactListService.createContactListType(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editContactListType(final DataFetchingEnvironment env,
+            @GraphQLName("originalContactListTypeName") final String originalContactListTypeName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("contactListTypeName") final String contactListTypeName,
+            @GraphQLName("confirmationRequestChainName") final String confirmationRequestChainName,
+            @GraphQLName("subscribeChainName") final String subscribeChainName,
+            @GraphQLName("unsubscribeChainName") final String unsubscribeChainName,
+            @GraphQLName("usedForSolicitation") final String usedForSolicitation,
+            @GraphQLName("isDefault") final String isDefault,
+            @GraphQLName("sortOrder") final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+
+            var spec = contactListService.getContactListTypeUniversalSpec();
+            spec.setContactListTypeName(originalContactListTypeName);
+            spec.setUuid(id);
+
+            var commandForm = contactListService.getEditContactListTypeForm();
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = contactListService.editContactListType(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getContactListType().getEntityInstance());
+
+                if(arguments.containsKey("contactListTypeName")) {
+                    edit.setContactListTypeName(contactListTypeName);
+                }
+                if(arguments.containsKey("confirmationRequestChainName")) {
+                    edit.setConfirmationRequestChainName(confirmationRequestChainName);
+                }
+                if(arguments.containsKey("subscribeChainName")) {
+                    edit.setSubscribeChainName(subscribeChainName);
+                }
+                if(arguments.containsKey("unsubscribeChainName")) {
+                    edit.setUnsubscribeChainName(unsubscribeChainName);
+                }
+                if(arguments.containsKey("usedForSolicitation")) {
+                    edit.setUsedForSolicitation(usedForSolicitation);
+                }
+                if(arguments.containsKey("isDefault")) {
+                    edit.setIsDefault(isDefault);
+                }
+                if(arguments.containsKey("sortOrder")) {
+                    edit.setSortOrder(sortOrder);
+                }
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = contactListService.editContactListType(userVisitPK, commandForm);
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteContactListType(final DataFetchingEnvironment env,
+            @GraphQLName("contactListTypeName") final String contactListTypeName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getDeleteContactListTypeForm();
+            commandForm.setContactListTypeName(contactListTypeName);
+            commandForm.setUuid(id);
+
+            var commandResult = contactListService.deleteContactListType(BaseGraphQl.getUserVisitPK(env), commandForm);
             mutationResultObject.setCommandResult(commandResult);
         } catch (NamingException ex) {
             throw new RuntimeException(ex);

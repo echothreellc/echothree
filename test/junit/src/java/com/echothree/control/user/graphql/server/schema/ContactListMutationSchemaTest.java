@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ContactListMutationSchemaTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"Group", "Frequency"})
+    @ValueSource(strings = {"Group", "Frequency", "Type"})
     public void mutationsExposeRequiredNamesOptionalEditFieldsAndIds(String contactListEntitySuffix) {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
         var entityName = "ContactList" + contactListEntitySuffix;
@@ -61,6 +61,22 @@ public class ContactListMutationSchemaTest {
         var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
         assertEquals("ID", GraphQLTypeUtil.simplePrint(deleteInput.getFieldDefinition("id").getType()));
         assertFalse(deleteInput.getFieldDefinition(nameField).getType() instanceof GraphQLNonNull);
+    }
+
+    @Test
+    public void contactListTypeMutationsExposeChainNamesAndSolicitationFlag() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+        var create = mutation.getFieldDefinition("createContactListType");
+        var createInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
+        var edit = mutation.getFieldDefinition("editContactListType");
+        var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
+
+        assertEquals("String!", GraphQLTypeUtil.simplePrint(createInput.getFieldDefinition("usedForSolicitation").getType()));
+        assertEquals("String", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition("usedForSolicitation").getType()));
+        for(var chainNameField : List.of("confirmationRequestChainName", "subscribeChainName", "unsubscribeChainName")) {
+            assertEquals("String", GraphQLTypeUtil.simplePrint(createInput.getFieldDefinition(chainNameField).getType()));
+            assertEquals("String", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition(chainNameField).getType()));
+        }
     }
 
     @Test

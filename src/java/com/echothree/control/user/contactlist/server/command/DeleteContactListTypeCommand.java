@@ -18,11 +18,10 @@ package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.form.DeleteContactListTypeForm;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
+import com.echothree.model.control.contactlist.server.logic.ContactListTypeLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.common.command.BaseResult;
@@ -50,13 +49,17 @@ public class DeleteContactListTypeCommand
         ));
 
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ContactListTypeName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ContactListTypeName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ContactListControl contactListControl;
 
+    @Inject
+    ContactListTypeLogic contactListTypeLogic;
     
     /** Creates a new instance of DeleteContactListTypeCommand */
     public DeleteContactListTypeCommand() {
@@ -65,13 +68,10 @@ public class DeleteContactListTypeCommand
     
     @Override
     protected BaseResult execute() {
-        var contactListTypeName = form.getContactListTypeName();
-        var contactListType = contactListControl.getContactListTypeByNameForUpdate(contactListTypeName);
+        var contactListType = contactListTypeLogic.getContactListTypeByUniversalSpecForUpdate(this, form, false);
         
         if(contactListType != null) {
             contactListControl.deleteContactListType(contactListType, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownContactListTypeName.name(), contactListTypeName);
         }
         
         return null;
