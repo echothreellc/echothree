@@ -16,6 +16,8 @@
 
 package com.echothree.control.user.graphql.server.schema;
 
+import com.echothree.control.user.contactlist.common.form.ContactListFormFactory;
+import com.echothree.control.user.contactlist.common.spec.ContactListSpecFactory;
 import com.echothree.control.user.graphql.server.schema.util.GraphQlSchemaUtils;
 import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLNonNull;
@@ -23,35 +25,64 @@ import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLTypeUtil;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ContactListGroupSchemaTest {
+public class ContactListMutationSchemaTest {
 
-    @Test
-    public void mutationsExposeRequiredNamesOptionalEditFieldsAndIds() {
+    @ParameterizedTest
+    @ValueSource(strings = {"Group", "Frequency"})
+    public void mutationsExposeRequiredNamesOptionalEditFieldsAndIds(String contactListEntitySuffix) {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+        var entityName = "ContactList" + contactListEntitySuffix;
+        var nameField = "contactList" + contactListEntitySuffix + "Name";
+        var originalNameField = "original" + entityName + "Name";
 
-        var create = mutation.getFieldDefinition("createContactListGroup");
+        var create = mutation.getFieldDefinition("create" + entityName);
         var createInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
-        for(var requiredField : List.of("contactListGroupName", "isDefault", "sortOrder")) {
+        for(var requiredField : List.of(nameField, "isDefault", "sortOrder")) {
             assertInstanceOf(GraphQLNonNull.class, createInput.getFieldDefinition(requiredField).getType());
         }
         assertFalse(createInput.getFieldDefinition("description").getType() instanceof GraphQLNonNull);
         var createPayload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(create.getType());
         assertEquals("String", GraphQLTypeUtil.unwrapAll(createPayload.getFieldDefinition("id").getType()).getName());
 
-        var edit = mutation.getFieldDefinition("editContactListGroup");
+        var edit = mutation.getFieldDefinition("edit" + entityName);
         var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
-        assertInstanceOf(GraphQLNonNull.class, editInput.getFieldDefinition("originalContactListGroupName").getType());
-        for(var optionalField : List.of("contactListGroupName", "isDefault", "sortOrder", "description")) {
+        assertEquals("ID", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition("id").getType()));
+        for(var optionalField : List.of(originalNameField, nameField, "isDefault", "sortOrder", "description")) {
             assertFalse(editInput.getFieldDefinition(optionalField).getType() instanceof GraphQLNonNull);
         }
         var editPayload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(edit.getType());
         assertEquals("String", GraphQLTypeUtil.unwrapAll(editPayload.getFieldDefinition("id").getType()).getName());
 
-        var delete = mutation.getFieldDefinition("deleteContactListGroup");
+        var delete = mutation.getFieldDefinition("delete" + entityName);
         var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
-        assertInstanceOf(GraphQLNonNull.class, deleteInput.getFieldDefinition("contactListGroupName").getType());
+        assertEquals("ID", GraphQLTypeUtil.simplePrint(deleteInput.getFieldDefinition("id").getType()));
+        assertFalse(deleteInput.getFieldDefinition(nameField).getType() instanceof GraphQLNonNull);
+    }
+
+    @Test
+    public void groupCommandFormsCarryTheTargetSelector() {
+        var groupName = "NEWSLETTERS";
+        var uuid = "c20fef36-8c15-49cc-8d5b-97b9d851e86a";
+        var spec = ContactListSpecFactory.getContactListGroupUniversalSpec();
+        var editForm = ContactListFormFactory.getEditContactListGroupForm();
+        var deleteForm = ContactListFormFactory.getDeleteContactListGroupForm();
+
+        spec.setContactListGroupName(groupName);
+        editForm.setSpec(spec);
+        deleteForm.setContactListGroupName(groupName);
+        assertEquals(groupName, editForm.getSpec().getContactListGroupName());
+        assertEquals(groupName, deleteForm.getContactListGroupName());
+
+        spec.setContactListGroupName(null);
+        spec.setUuid(uuid);
+        deleteForm.setContactListGroupName(null);
+        deleteForm.setUuid(uuid);
+        assertEquals(uuid, editForm.getSpec().getUuid());
+        assertEquals(uuid, deleteForm.getUuid());
     }
 
 }

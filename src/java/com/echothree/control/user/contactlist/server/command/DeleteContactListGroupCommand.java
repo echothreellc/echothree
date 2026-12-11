@@ -18,11 +18,10 @@ package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.form.DeleteContactListGroupForm;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
+import com.echothree.model.control.contactlist.server.logic.ContactListGroupLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.common.command.BaseResult;
@@ -50,13 +49,17 @@ public class DeleteContactListGroupCommand
         ));
 
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ContactListGroupName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ContactListGroupName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ContactListControl contactListControl;
 
+    @Inject
+    ContactListGroupLogic contactListGroupLogic;
     
     /** Creates a new instance of DeleteContactListGroupCommand */
     public DeleteContactListGroupCommand() {
@@ -65,13 +68,10 @@ public class DeleteContactListGroupCommand
     
     @Override
     protected BaseResult execute() {
-        var contactListGroupName = form.getContactListGroupName();
-        var contactListGroup = contactListControl.getContactListGroupByNameForUpdate(contactListGroupName);
+        var contactListGroup = contactListGroupLogic.getContactListGroupByUniversalSpecForUpdate(this, form, false);
         
         if(contactListGroup != null) {
             contactListControl.deleteContactListGroup(contactListGroup, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownContactListGroupName.name(), contactListGroupName);
         }
         
         return null;
