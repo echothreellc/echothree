@@ -17,14 +17,12 @@
 package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.form.DeletePartyContactListForm;
-import com.echothree.model.control.contactlist.server.control.ContactListControl;
 import com.echothree.model.control.contactlist.server.logic.ContactListLogic;
+import com.echothree.model.control.contactlist.server.logic.PartyContactListLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.common.command.BaseResult;
@@ -52,21 +50,19 @@ public class DeletePartyContactListCommand
         ));
 
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
-    ContactListControl contactListControl;
-
-    @Inject
-    PartyControl partyControl;
-
-    @Inject
     ContactListLogic contactListLogic;
 
-    
+    @Inject
+    PartyContactListLogic partyContactListLogic;
+
     /** Creates a new instance of DeletePartyContactListCommand */
     public DeletePartyContactListCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -74,29 +70,13 @@ public class DeletePartyContactListCommand
     
     @Override
     protected BaseResult execute() {
-        var partyName = form.getPartyName();
-        var party = partyControl.getPartyByName(partyName);
-        
-        if(party != null) {
-            var contactListName = form.getContactListName();
-            var contactList = contactListControl.getContactListByName(contactListName);
-            
-            if(contactList != null) {
-                var partyContactList = contactListControl.getPartyContactListForUpdate(party, contactList);
-                
-                if(partyContactList != null) {
-                    // ExecutionErrorAccumulator is passed in as null so that an Exception will be thrown if there is an error.
-                    contactListLogic.removeContactListFromParty(null, partyContactList, getPartyPK());
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownPartyContactList.name(), partyName, contactListName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownContactListName.name(), contactListName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownPartyName.name(), partyName);
+        var partyContactList = partyContactListLogic.getPartyContactListByUniversalSpecForUpdate(this, form);
+
+        if(partyContactList != null) {
+            // ExecutionErrorAccumulator is passed in as null so that an Exception will be thrown if there is an error.
+            contactListLogic.removeContactListFromParty(null, partyContactList, getPartyPK());
         }
-        
+
         return null;
     }
     
