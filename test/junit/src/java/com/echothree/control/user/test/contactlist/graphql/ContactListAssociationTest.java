@@ -24,15 +24,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class PartyTypeContactListTest extends GraphQlTestCase {
+public class ContactListAssociationTest extends GraphQlTestCase {
 
     @ParameterizedTest
     @CsvSource({
-        "'', UnknownContactListName, DuplicatePartyTypeContactList, UnknownPartyTypeContactList",
-        "Group, UnknownContactListGroupName, DuplicatePartyTypeContactListGroup, UnknownPartyTypeContactListGroup"
+        "PartyType, '', UnknownContactListName, DuplicatePartyTypeContactList, UnknownPartyTypeContactList",
+        "PartyType, Group, UnknownContactListGroupName, DuplicatePartyTypeContactListGroup, UnknownPartyTypeContactListGroup",
+        "CustomerType, '', UnknownContactListName, DuplicateCustomerTypeContactList, UnknownCustomerTypeContactList"
     })
-    public void mutationsCreateEditAndDeleteTheAssociation(String contactListSuffix, ExecutionErrors unknownContactListError,
-            ExecutionErrors duplicateAssociationError, ExecutionErrors unknownAssociationError) throws Exception {
+    public void mutationsCreateEditAndDeleteTheAssociation(String ownerEntityName, String contactListSuffix,
+            ExecutionErrors unknownContactListError, ExecutionErrors duplicateAssociationError, ExecutionErrors unknownAssociationError) throws Exception {
         assertMutationSucceeds("employeeLogin", """
                 username: "test e", password: "password", companyName: "TEST_COMPANY"
                 """);
@@ -50,12 +51,16 @@ public class PartyTypeContactListTest extends GraphQlTestCase {
         assertMutationSucceeds("create" + contactListEntityName, createContactListFields);
 
         try {
-            var associationTypeName = "PartyType" + contactListEntityName;
-            var associationQueryName = "partyType" + contactListEntityName;
-            var associationSelector = "partyTypeName: \"CUSTOMER\", " + contactListSelector;
+            var customerTypeAssociation = ownerEntityName.equals("CustomerType");
+            var ownerQueryPrefix = customerTypeAssociation ? "customerType" : "partyType";
+            var ownerName = customerTypeAssociation ? "TEST" : "CUSTOMER";
+            var unknownOwnerError = customerTypeAssociation ? ExecutionErrors.UnknownCustomerTypeName : ExecutionErrors.UnknownPartyTypeName;
+            var associationTypeName = ownerEntityName + contactListEntityName;
+            var associationQueryName = ownerQueryPrefix + contactListEntityName;
+            var associationSelector = "%sName: \"%s\", %s".formatted(ownerQueryPrefix, ownerName, contactListSelector);
             var createFields = associationSelector + ", addWhenCreated: \"false\"";
-            assertExecutionError("create" + associationTypeName, createFields.replace("CUSTOMER", "UNKNOWN_PARTY_TYPE"),
-                    ExecutionErrors.UnknownPartyTypeName);
+            assertExecutionError("create" + associationTypeName, createFields.replace("\"" + ownerName + "\"", "\"UNKNOWN_TYPE\""),
+                    unknownOwnerError);
             assertExecutionError("create" + associationTypeName, createFields.replace(contactListName, "UNKNOWN_CONTACT_LIST"),
                     unknownContactListError);
 
