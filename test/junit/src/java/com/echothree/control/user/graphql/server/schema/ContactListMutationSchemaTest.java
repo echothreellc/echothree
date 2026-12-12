@@ -63,16 +63,17 @@ public class ContactListMutationSchemaTest {
         assertFalse(deleteInput.getFieldDefinition(nameField).getType() instanceof GraphQLNonNull);
     }
 
-    @Test
-    public void partyTypeContactListMutationsIdentifyTheAssociationByBothNames() {
+    @ParameterizedTest
+    @ValueSource(strings = {"", "Group"})
+    public void partyTypeContactListMutationsIdentifyTheAssociationByBothNames(String contactListSuffix) {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
 
         for(var operation : List.of("create", "edit", "delete")) {
-            var field = mutation.getFieldDefinition(operation + "PartyTypeContactList");
+            var field = mutation.getFieldDefinition(operation + "PartyTypeContactList" + contactListSuffix);
             var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
 
             assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("partyTypeName").getType()));
-            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("contactListName").getType()));
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("contactList" + contactListSuffix + "Name").getType()));
             if(!operation.equals("delete")) {
                 assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("addWhenCreated").getType()));
             }
