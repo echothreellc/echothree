@@ -26,6 +26,7 @@ import graphql.schema.GraphQLTypeUtil;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,15 +65,16 @@ public class ContactListMutationSchemaTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "Group"})
-    public void partyTypeContactListMutationsIdentifyTheAssociationByBothNames(String contactListSuffix) {
+    @CsvSource({"PartyType, partyTypeName, ''", "PartyType, partyTypeName, Group", "CustomerType, customerTypeName, ''"})
+    public void contactListAssociationMutationsIdentifyTheAssociationByBothNames(String ownerEntityName, String ownerNameField,
+            String contactListSuffix) {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
 
         for(var operation : List.of("create", "edit", "delete")) {
-            var field = mutation.getFieldDefinition(operation + "PartyTypeContactList" + contactListSuffix);
+            var field = mutation.getFieldDefinition(operation + ownerEntityName + "ContactList" + contactListSuffix);
             var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
 
-            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("partyTypeName").getType()));
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition(ownerNameField).getType()));
             assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("contactList" + contactListSuffix + "Name").getType()));
             if(!operation.equals("delete")) {
                 assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("addWhenCreated").getType()));
