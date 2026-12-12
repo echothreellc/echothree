@@ -18,7 +18,7 @@ package com.echothree.model.control.contactlist.server.graphql;
 
 import com.echothree.model.control.contact.server.graphql.ContactMechanismPurposeObject;
 import com.echothree.model.control.contact.server.graphql.ContactSecurityUtils;
-import com.echothree.model.control.graphql.server.graphql.BaseObject;
+import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
 import com.echothree.model.data.contactlist.server.entity.ContactListContactMechanismPurpose;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
@@ -29,11 +29,13 @@ import graphql.schema.DataFetchingEnvironment;
 @GraphQLDescription("contact list contact mechanism purpose object")
 @GraphQLName("ContactListContactMechanismPurpose")
 public class ContactListContactMechanismPurposeObject
-        extends BaseObject {
+        extends BaseEntityInstanceObject {
 
     private final ContactListContactMechanismPurpose contactListContactMechanismPurpose; // Always Present
 
     public ContactListContactMechanismPurposeObject(ContactListContactMechanismPurpose contactListContactMechanismPurpose) {
+        super(contactListContactMechanismPurpose.getPrimaryKey());
+
         this.contactListContactMechanismPurpose = contactListContactMechanismPurpose;
     }
 

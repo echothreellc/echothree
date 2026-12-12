@@ -16,7 +16,9 @@
 
 package com.echothree.model.control.contactlist.server.logic;
 
+import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeUniversalSpec;
 import com.echothree.control.user.contactlist.common.spec.ContactListUniversalSpec;
+import com.echothree.model.control.contact.server.logic.ContactMechanismPurposeLogic;
 import com.echothree.model.control.contactlist.common.exception.UnknownContactListContactMechanismPurposeException;
 import com.echothree.model.control.contactlist.common.exception.UnknownContactListNameException;
 import com.echothree.model.control.contactlist.common.exception.UnknownDefaultContactListException;
@@ -71,6 +73,9 @@ public class ContactListLogic
 
     @Inject
     EntityInstanceLogic entityInstanceLogic;
+
+    @Inject
+    ContactMechanismPurposeLogic contactMechanismPurposeLogic;
 
     @Inject
     PartyLogic partyLogic;
@@ -147,7 +152,15 @@ public class ContactListLogic
 
     public ContactListContactMechanismPurpose getContactListContactMechanismPurpose(final ExecutionErrorAccumulator eea, final ContactList contactList,
             final ContactMechanismPurpose contactMechanismPurpose) {
-        var contactListContactMechanismPurpose = contactListControl.getContactListContactMechanismPurpose(contactList, contactMechanismPurpose);
+        return getContactListContactMechanismPurpose(eea, contactList, contactMechanismPurpose, EntityPermission.READ_ONLY);
+    }
+
+    private ContactListContactMechanismPurpose getContactListContactMechanismPurpose(final ExecutionErrorAccumulator eea, final ContactList contactList,
+            final ContactMechanismPurpose contactMechanismPurpose, final EntityPermission entityPermission) {
+        var contactListContactMechanismPurpose = switch(entityPermission) {
+            case READ_ONLY -> contactListControl.getContactListContactMechanismPurpose(contactList, contactMechanismPurpose);
+            case READ_WRITE -> contactListControl.getContactListContactMechanismPurposeForUpdate(contactList, contactMechanismPurpose);
+        };
         
         if(contactListContactMechanismPurpose == null) {
             handleExecutionError(UnknownContactListContactMechanismPurposeException.class, eea, ExecutionErrors.UnknownContactListContactMechanismPurpose.name(),
@@ -155,6 +168,47 @@ public class ContactListLogic
         }
         
         return contactListContactMechanismPurpose;
+    }
+
+    public ContactListContactMechanismPurpose getContactListContactMechanismPurposeByUniversalSpec(final ExecutionErrorAccumulator eea,
+            final ContactListContactMechanismPurposeUniversalSpec universalSpec, final EntityPermission entityPermission) {
+        ContactListContactMechanismPurpose contactListContactMechanismPurpose = null;
+        var contactListName = universalSpec.getContactListName();
+        var contactMechanismPurposeName = universalSpec.getContactMechanismPurposeName();
+        var entitySpecCount = entityInstanceLogic.countPossibleEntitySpecs(universalSpec);
+
+        if(entitySpecCount == 0 && contactListName != null && contactMechanismPurposeName != null) {
+            var contactList = getContactListByName(eea, contactListName);
+
+            if(eea == null || !eea.hasExecutionErrors()) {
+                var contactMechanismPurpose = contactMechanismPurposeLogic.getContactMechanismPurposeByName(eea, contactMechanismPurposeName);
+
+                if(eea == null || !eea.hasExecutionErrors()) {
+                    contactListContactMechanismPurpose = getContactListContactMechanismPurpose(eea, contactList, contactMechanismPurpose, entityPermission);
+                }
+            }
+        } else if(entitySpecCount == 1 && contactListName == null && contactMechanismPurposeName == null) {
+            var entityInstance = entityInstanceLogic.getEntityInstance(eea, universalSpec,
+                    ComponentVendors.ECHO_THREE.name(), EntityTypes.ContactListContactMechanismPurpose.name());
+
+            if(eea == null || !eea.hasExecutionErrors()) {
+                contactListContactMechanismPurpose = contactListControl.getContactListContactMechanismPurposeByEntityInstance(entityInstance, entityPermission);
+            }
+        } else {
+            handleExecutionError(InvalidParameterCountException.class, eea, ExecutionErrors.InvalidParameterCount.name());
+        }
+
+        return contactListContactMechanismPurpose;
+    }
+
+    public ContactListContactMechanismPurpose getContactListContactMechanismPurposeByUniversalSpec(final ExecutionErrorAccumulator eea,
+            final ContactListContactMechanismPurposeUniversalSpec universalSpec) {
+        return getContactListContactMechanismPurposeByUniversalSpec(eea, universalSpec, EntityPermission.READ_ONLY);
+    }
+
+    public ContactListContactMechanismPurpose getContactListContactMechanismPurposeByUniversalSpecForUpdate(final ExecutionErrorAccumulator eea,
+            final ContactListContactMechanismPurposeUniversalSpec universalSpec) {
+        return getContactListContactMechanismPurposeByUniversalSpec(eea, universalSpec, EntityPermission.READ_WRITE);
     }
     
     public boolean isPartyOnContactList(final Party party, final ContactList contactList) {

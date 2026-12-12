@@ -17,14 +17,11 @@
 package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.form.DeleteContactListContactMechanismPurposeForm;
-import com.echothree.model.control.contact.server.logic.ContactMechanismPurposeLogic;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
 import com.echothree.model.control.contactlist.server.logic.ContactListLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.common.command.BaseResult;
@@ -52,8 +49,10 @@ public class DeleteContactListContactMechanismPurposeCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ContactMechanismPurposeName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ContactMechanismPurposeName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
@@ -63,10 +62,6 @@ public class DeleteContactListContactMechanismPurposeCommand
     @Inject
     ContactListLogic contactListLogic;
 
-    @Inject
-    ContactMechanismPurposeLogic contactMechanismPurposeLogic;
-
-    
     /** Creates a new instance of DeleteContactListContactMechanismPurposeCommand */
     public DeleteContactListContactMechanismPurposeCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -74,24 +69,12 @@ public class DeleteContactListContactMechanismPurposeCommand
     
     @Override
     protected BaseResult execute() {
-        var contactListName = form.getContactListName();
-        var contactList = contactListLogic.getContactListByName(this, contactListName);
-        
-        if(!hasExecutionErrors()) {
-            var contactMechanismPurposeName = form.getContactMechanismPurposeName();
-            var contactMechanismPurpose = contactMechanismPurposeLogic.getContactMechanismPurposeByName(this, contactMechanismPurposeName);
-            
-            if(!hasExecutionErrors()) {
-                var contactListContactMechanismPurpose = contactListControl.getContactListContactMechanismPurposeForUpdate(contactList, contactMechanismPurpose);
-                
-                if(contactListContactMechanismPurpose != null) {
-                    contactListControl.deleteContactListContactMechanismPurpose(contactListContactMechanismPurpose, getPartyPK());
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownContactListContactMechanismPurpose.name(), contactListName, contactMechanismPurposeName);
-                }
-            }
+        var contactListContactMechanismPurpose = contactListLogic.getContactListContactMechanismPurposeByUniversalSpecForUpdate(this, form);
+
+        if(contactListContactMechanismPurpose != null) {
+            contactListControl.deleteContactListContactMechanismPurpose(contactListContactMechanismPurpose, getPartyPK());
         }
-        
+
         return null;
     }
     
