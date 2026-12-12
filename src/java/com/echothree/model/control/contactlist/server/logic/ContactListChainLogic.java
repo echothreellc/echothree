@@ -25,11 +25,13 @@ import com.echothree.model.control.chain.server.logic.ChainLogic;
 import com.echothree.model.control.chain.server.logic.ChainTypeLogic;
 import com.echothree.model.data.chain.server.entity.Chain;
 import com.echothree.model.data.chain.server.entity.ChainInstance;
+import com.echothree.model.data.contactlist.server.entity.ContactList;
 import com.echothree.model.data.contactlist.server.entity.PartyContactList;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
+import java.util.function.Supplier;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 
@@ -58,27 +60,22 @@ public class ContactListChainLogic
      * 2) Check for PartyTypeContactListGroup, if exists, use it; skip 3.
      * 3) Check for default for the particular type of chain needed.
      */
-    protected ChainInstance createChainInstance(final ExecutionErrorAccumulator eea, final String chainKindName, final String chainTypeName,
-            final PartyContactList partyContactList, final BasePK createdBy) {
-        var partyContactListDetail = partyContactList.getLastDetail();
-        var party = partyContactListDetail.getParty();
-        var contactListTypeDetail = partyContactListDetail.getContactList().getLastDetail().getContactListType().getLastDetail();
-        Chain chain = null;
+    ChainInstance createContactListChainInstance(final ExecutionErrorAccumulator eea, final ChainTypes chainType,
+            final Party party, final ContactList contactList, final BasePK createdBy) {
+        var contactListTypeDetail = contactList.getLastDetail().getContactListType().getLastDetail();
+        Chain chain = switch(chainType) {
+            case CONFIRMATION_REQUEST -> contactListTypeDetail.getConfirmationRequestChain();
+            case SUBSCRIBE -> contactListTypeDetail.getSubscribeChain();
+            case UNSUBSCRIBE -> contactListTypeDetail.getUnsubscribeChain();
+            default -> null;
+        };
         ChainInstance chainInstance = null;
-        
-        if(chainTypeName.equals(ChainTypes.CONFIRMATION_REQUEST.name())) {
-            chain = contactListTypeDetail.getConfirmationRequestChain();
-        } else if(chainTypeName.equals(ChainTypes.SUBSCRIBE.name())) {
-            chain = contactListTypeDetail.getSubscribeChain();
-        } else if(chainTypeName.equals(ChainTypes.UNSUBSCRIBE.name())) {
-            chain = contactListTypeDetail.getUnsubscribeChain();
-        }
-        
-        if(chain == null) {
-            var chainType = chainTypeLogic.getChainTypeByName(eea, chainKindName, chainTypeName);
 
-            if(chainType != null) {
-                chain = chainLogic.getChain(eea, chainType, party);
+        if(chain == null) {
+            var contactListChainType = chainTypeLogic.getChainTypeByName(eea, ChainKinds.CONTACT_LIST.name(), chainType.name());
+
+            if(contactListChainType != null) {
+                chain = chainLogic.getChain(eea, contactListChainType, party);
             }
         }
         
@@ -89,33 +86,38 @@ public class ContactListChainLogic
         return chainInstance;
     }
     
-    protected ChainInstance createContactListChainInstance(final ExecutionErrorAccumulator eea, final String chainTypeName,
-            final PartyContactList partyContactList, final BasePK createdBy) {
-        var chainInstance = createChainInstance(eea, ChainKinds.CONTACT_LIST.name(), chainTypeName, partyContactList, createdBy);
-        
+    public PartyContactList createPartyContactListWithChain(final ExecutionErrorAccumulator eea, final ChainTypes chainType,
+            final Party party, final ContactList contactList, final BasePK createdBy, final Supplier<PartyContactList> createPartyContactList) {
+        PartyContactList partyContactList = null;
+
+        if(!hasExecutionErrors(eea)) {
+            var chainInstance = chainType == null ? null : createContactListChainInstance(eea, chainType, party, contactList, createdBy);
+
+            if(!hasExecutionErrors(eea)) {
+                partyContactList = createPartyContactList.get();
+                linkPartyContactList(chainInstance, partyContactList, createdBy);
+            }
+        }
+
+        return partyContactList;
+    }
+
+    public ChainInstance createContactListUnsubscribeChainInstance(final ExecutionErrorAccumulator eea, final Party party, final PartyContactList partyContactList,
+            final BasePK createdBy) {
+        var chainInstance = createContactListChainInstance(eea, ChainTypes.UNSUBSCRIBE, party, partyContactList.getLastDetail().getContactList(), createdBy);
+
+        linkPartyContactList(chainInstance, partyContactList, createdBy);
+
+        return chainInstance;
+    }
+
+    private void linkPartyContactList(final ChainInstance chainInstance, final PartyContactList partyContactList, final BasePK createdBy) {
         if(chainInstance != null) {
             var chainType = chainInstance.getLastDetail().getChain().getLastDetail().getChainType();
-            
+
             chainControl.createChainInstanceEntityRole(chainInstance, chainControl.getChainEntityRoleTypeByName(chainType,
                     ChainEntityRoleTypes.PARTY_CONTACT_LIST.name()), partyContactList.getPrimaryKey(), createdBy);
         }
-        
-        return chainInstance;
-    }
-    
-    public ChainInstance createContactListConfirmationChainInstance(final ExecutionErrorAccumulator eea, final Party party, final PartyContactList partyContactList,
-            final BasePK createdBy) {
-        return createContactListChainInstance(eea, ChainTypes.CONFIRMATION_REQUEST.name(), partyContactList, createdBy);
-    }
-    
-    public ChainInstance createContactListSubscribeChainInstance(final ExecutionErrorAccumulator eea, final Party party, final PartyContactList partyContactList,
-            final BasePK createdBy) {
-        return createContactListChainInstance(eea, ChainTypes.SUBSCRIBE.name(), partyContactList, createdBy);
-    }
-    
-    public ChainInstance createContactListUnsubscribeChainInstance(final ExecutionErrorAccumulator eea, final Party party, final PartyContactList partyContactList,
-            final BasePK createdBy) {
-        return createContactListChainInstance(eea, ChainTypes.UNSUBSCRIBE.name(), partyContactList, createdBy);
     }
     
 }

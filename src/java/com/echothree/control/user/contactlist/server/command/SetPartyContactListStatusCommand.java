@@ -18,12 +18,11 @@ package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.form.SetPartyContactListStatusForm;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
+import com.echothree.model.control.contactlist.server.logic.PartyContactListLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.common.command.BaseResult;
@@ -50,8 +49,10 @@ public class SetPartyContactListStatusCommand
         ));
 
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null),
                 new FieldDefinition("PartyContactListStatusChoice", FieldType.ENTITY_NAME, true, null, null)
         );
     }
@@ -60,9 +61,8 @@ public class SetPartyContactListStatusCommand
     ContactListControl contactListControl;
 
     @Inject
-    PartyControl partyControl;
+    PartyContactListLogic partyContactListLogic;
 
-    
     /** Creates a new instance of SetPartyContactListStatusCommand */
     public SetPartyContactListStatusCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -70,29 +70,10 @@ public class SetPartyContactListStatusCommand
     
     @Override
     protected BaseResult execute() {
-        var partyName = form.getPartyName();
-        var party = partyControl.getPartyByName(partyName);
+        var partyContactList = partyContactListLogic.getPartyContactListByUniversalSpec(this, form);
 
-        if(party != null) {
-            var contactListName = form.getContactListName();
-            var contactList = contactListControl.getContactListByName(contactListName);
-
-            if(contactList != null) {
-                var partyContactList = contactListControl.getPartyContactList(party, contactList);
-
-                if(partyContactList != null) {
-                    var partyContactListStatusChoice = form.getPartyContactListStatusChoice();
-                    var updatedBy = getPartyPK();
-
-                    contactListControl.setPartyContactListStatus(this, partyContactList, partyContactListStatusChoice, updatedBy);
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownPartyContactList.name(), partyName, contactListName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownContactListName.name(), contactListName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownPartyName.name(), partyName);
+        if(partyContactList != null) {
+            contactListControl.setPartyContactListStatus(this, partyContactList, form.getPartyContactListStatusChoice(), getPartyPK());
         }
 
         return null;

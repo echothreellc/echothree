@@ -21,21 +21,18 @@ import com.echothree.control.user.contactlist.common.edit.PartyContactListEdit;
 import com.echothree.control.user.contactlist.common.form.EditPartyContactListForm;
 import com.echothree.control.user.contactlist.common.result.ContactListResultFactory;
 import com.echothree.control.user.contactlist.common.result.EditPartyContactListResult;
-import com.echothree.control.user.contactlist.common.spec.PartyContactListSpec;
+import com.echothree.control.user.contactlist.common.spec.PartyContactListUniversalSpec;
 import com.echothree.model.control.contact.server.control.ContactControl;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
+import com.echothree.model.control.contactlist.server.logic.PartyContactListLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.contactlist.server.entity.ContactList;
 import com.echothree.model.data.contactlist.server.entity.ContactListContactMechanismPurpose;
 import com.echothree.model.data.contactlist.server.entity.PartyContactList;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.server.control.BaseEditCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
@@ -46,7 +43,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditPartyContactListCommand
-        extends BaseEditCommand<PartyContactListSpec, PartyContactListEdit, EditPartyContactListResult, PartyContactList, PartyContactList> {
+        extends BaseEditCommand<PartyContactListUniversalSpec, PartyContactListEdit, EditPartyContactListResult, PartyContactList, PartyContactList> {
 
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -61,8 +58,10 @@ public class EditPartyContactListCommand
         ));
 
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("PartyName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
 
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -77,9 +76,9 @@ public class EditPartyContactListCommand
     ContactListControl contactListControl;
 
     @Inject
-    PartyControl partyControl;
+    PartyContactListLogic partyContactListLogic;
 
-    /** Creates a new instance of EditContactListCommand */
+    /** Creates a new instance of EditPartyContactListCommand */
     public EditPartyContactListCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
     }
@@ -94,37 +93,9 @@ public class EditPartyContactListCommand
         return ContactListEditFactory.getPartyContactListEdit();
     }
 
-    ContactList contactList;
-    
     @Override
     public PartyContactList getEntity(EditPartyContactListResult result) {
-        PartyContactList partyContactList = null;
-        var partyName = spec.getPartyName();
-        var party = partyControl.getPartyByName(partyName);
-        
-        if(party != null) {
-            var contactListName = spec.getContactListName();
-            
-            contactList = contactListControl.getContactListByName(contactListName);
-            
-            if(contactList != null) {
-                if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                    partyContactList = contactListControl.getPartyContactList(party, contactList);
-                } else { // EditMode.UPDATE
-                    partyContactList = contactListControl.getPartyContactListForUpdate(party, contactList);
-                }
-
-                if(partyContactList == null) {
-                    addExecutionError(ExecutionErrors.UnknownPartyContactList.name(), partyName, contactListName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownContactListName.name(), contactListName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownPartyName.name(), partyName);
-        }
-
-        return partyContactList;
+        return partyContactListLogic.getPartyContactListByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override
@@ -150,6 +121,7 @@ public class EditPartyContactListCommand
 
     @Override
     public void canUpdate(PartyContactList partyContactList) {
+        var contactList = partyContactList.getLastDetail().getContactList();
         var preferredContactMechanismPurposeName = edit.getPreferredContactMechanismPurposeName();
         var preferredContactMechanismPurpose = preferredContactMechanismPurposeName == null ? null : contactControl.getContactMechanismPurposeByName(preferredContactMechanismPurposeName);
 

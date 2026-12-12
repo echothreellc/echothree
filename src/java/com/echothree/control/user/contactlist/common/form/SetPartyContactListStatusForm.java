@@ -16,10 +16,10 @@
 
 package com.echothree.control.user.contactlist.common.form;
 
-import com.echothree.control.user.contactlist.common.spec.PartyContactListSpec;
+import com.echothree.control.user.contactlist.common.spec.PartyContactListUniversalSpec;
 
 public interface SetPartyContactListStatusForm
-        extends PartyContactListSpec {
+        extends PartyContactListUniversalSpec {
     
     String getPartyContactListStatusChoice();
     void setPartyContactListStatusChoice(String customerCreditStatusChoice);

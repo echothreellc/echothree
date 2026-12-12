@@ -20,7 +20,7 @@ import com.echothree.control.user.contactlist.common.ContactListUtil;
 import com.echothree.control.user.contactlist.common.edit.PartyContactListEdit;
 import com.echothree.control.user.contactlist.common.form.EditPartyContactListForm;
 import com.echothree.control.user.contactlist.common.result.EditPartyContactListResult;
-import com.echothree.control.user.contactlist.common.spec.PartyContactListSpec;
+import com.echothree.control.user.contactlist.common.spec.PartyContactListUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -46,12 +46,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, PartyContactListSpec, PartyContactListEdit, EditPartyContactListForm, EditPartyContactListResult> {
+        extends MainBaseEditAction<EditActionForm, PartyContactListUniversalSpec, PartyContactListEdit, EditPartyContactListForm, EditPartyContactListResult> {
     
     @Override
-    protected PartyContactListSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected PartyContactListUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = ContactListUtil.getHome().getPartyContactListSpec();
+        var spec = ContactListUtil.getHome().getPartyContactListUniversalSpec();
 
         spec.setPartyName(findParameter(request, ParameterConstants.PARTY_NAME, actionForm.getPartyName()));
         spec.setContactListName(findParameter(request, ParameterConstants.CONTACT_LIST_NAME, actionForm.getContactListName()));
@@ -76,7 +76,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditPartyContactListResult result, PartyContactListSpec spec, PartyContactListEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditPartyContactListResult result, PartyContactListUniversalSpec spec, PartyContactListEdit edit) {
         actionForm.setPartyName(request.getParameter(ParameterConstants.PARTY_NAME));
         actionForm.setContactListName(spec.getContactListName());
         actionForm.setPreferredContactMechanismPurposeChoice(edit.getPreferredContactMechanismPurposeName());

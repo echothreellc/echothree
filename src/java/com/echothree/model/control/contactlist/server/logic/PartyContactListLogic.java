@@ -72,10 +72,10 @@ public class PartyContactListLogic
                     if(partyName != null && contactListName != null) {
                         var party = partyLogic.getPartyByName(eea, partyName);
 
-                        if(!eea.hasExecutionErrors()) {
+                        if(eea == null || !eea.hasExecutionErrors()) {
                             var contactList = contactListLogic.getContactListByName(eea, contactListName);
 
-                            if(!eea.hasExecutionErrors()) {
+                            if(eea == null || !eea.hasExecutionErrors()) {
                                 partyContactList = contactListControl.getPartyContactList(party, contactList, entityPermission);
 
                                 if(partyContactList == null) {
