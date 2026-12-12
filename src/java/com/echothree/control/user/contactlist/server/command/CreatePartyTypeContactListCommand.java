@@ -63,7 +63,6 @@ public class CreatePartyTypeContactListCommand
     @Inject
     PartyControl partyControl;
 
-    
     /** Creates a new instance of CreatePartyTypeContactListCommand */
     public CreatePartyTypeContactListCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
