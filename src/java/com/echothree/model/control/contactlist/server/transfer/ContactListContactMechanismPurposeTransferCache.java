@@ -37,6 +37,8 @@ public class ContactListContactMechanismPurposeTransferCache
     /** Creates a new instance of ContactListContactMechanismPurposeTransferCache */
     protected ContactListContactMechanismPurposeTransferCache() {
         super();
+
+        setIncludeEntityInstance(true);
     }
     
     public ContactListContactMechanismPurposeTransfer getContactListContactMechanismPurposeTransfer(final UserVisit userVisit,

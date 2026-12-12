@@ -20,7 +20,7 @@ import com.echothree.control.user.contactlist.common.ContactListUtil;
 import com.echothree.control.user.contactlist.common.edit.ContactListContactMechanismPurposeEdit;
 import com.echothree.control.user.contactlist.common.form.EditContactListContactMechanismPurposeForm;
 import com.echothree.control.user.contactlist.common.result.EditContactListContactMechanismPurposeResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeSpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -46,12 +46,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class ContactListContactMechanismPurposeEditAction
-        extends MainBaseEditAction<ContactListContactMechanismPurposeEditActionForm, ContactListContactMechanismPurposeSpec, ContactListContactMechanismPurposeEdit, EditContactListContactMechanismPurposeForm, EditContactListContactMechanismPurposeResult> {
+        extends MainBaseEditAction<ContactListContactMechanismPurposeEditActionForm, ContactListContactMechanismPurposeUniversalSpec, ContactListContactMechanismPurposeEdit, EditContactListContactMechanismPurposeForm, EditContactListContactMechanismPurposeResult> {
     
     @Override
-    protected ContactListContactMechanismPurposeSpec getSpec(HttpServletRequest request, ContactListContactMechanismPurposeEditActionForm actionForm)
+    protected ContactListContactMechanismPurposeUniversalSpec getSpec(HttpServletRequest request, ContactListContactMechanismPurposeEditActionForm actionForm)
             throws NamingException {
-        var spec = ContactListUtil.getHome().getContactListContactMechanismPurposeSpec();
+        var spec = ContactListUtil.getHome().getContactListContactMechanismPurposeUniversalSpec();
         
         spec.setContactListName(findParameter(request, ParameterConstants.CONTACT_LIST_NAME, actionForm.getContactListName()));
         spec.setContactMechanismPurposeName(findParameter(request, ParameterConstants.CONTACT_MECHANISM_PURPOSE_NAME, actionForm.getContactMechanismPurposeName()));
@@ -77,7 +77,7 @@ public class ContactListContactMechanismPurposeEditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, ContactListContactMechanismPurposeEditActionForm actionForm, EditContactListContactMechanismPurposeResult result, ContactListContactMechanismPurposeSpec spec, ContactListContactMechanismPurposeEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, ContactListContactMechanismPurposeEditActionForm actionForm, EditContactListContactMechanismPurposeResult result, ContactListContactMechanismPurposeUniversalSpec spec, ContactListContactMechanismPurposeEdit edit) {
         actionForm.setContactListName(spec.getContactListName());
         actionForm.setContactMechanismPurposeName(spec.getContactMechanismPurposeName());
         actionForm.setIsDefault(Boolean.valueOf(edit.getIsDefault()));

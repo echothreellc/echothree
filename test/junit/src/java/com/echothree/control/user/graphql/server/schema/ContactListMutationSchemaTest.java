@@ -108,6 +108,39 @@ public class ContactListMutationSchemaTest {
     }
 
     @Test
+    public void contactListContactMechanismPurposeMutationsExposeNamesAndStableIds() {
+        var schema = GraphQlSchemaUtils.getInstance().getSchema();
+        var mutation = schema.getMutationType();
+        var create = mutation.getFieldDefinition("createContactListContactMechanismPurpose");
+        var createInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(create.getArgument("input").getType());
+        for(var field : List.of("contactListName", "contactMechanismPurposeName", "isDefault", "sortOrder")) {
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(createInput.getFieldDefinition(field).getType()));
+        }
+
+        var edit = mutation.getFieldDefinition("editContactListContactMechanismPurpose");
+        var editInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(edit.getArgument("input").getType());
+        for(var field : List.of("contactListName", "contactMechanismPurposeName", "isDefault", "sortOrder")) {
+            assertEquals("String", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition(field).getType()));
+        }
+        assertEquals("ID", GraphQLTypeUtil.simplePrint(editInput.getFieldDefinition("id").getType()));
+
+        var delete = mutation.getFieldDefinition("deleteContactListContactMechanismPurpose");
+        var deleteInput = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(delete.getArgument("input").getType());
+        for(var field : List.of("contactListName", "contactMechanismPurposeName")) {
+            assertEquals("String", GraphQLTypeUtil.simplePrint(deleteInput.getFieldDefinition(field).getType()));
+        }
+        assertEquals("ID", GraphQLTypeUtil.simplePrint(deleteInput.getFieldDefinition("id").getType()));
+
+        for(var field : List.of(create, edit)) {
+            var payload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(field.getType());
+            assertEquals("String", GraphQLTypeUtil.simplePrint(payload.getFieldDefinition("id").getType()));
+        }
+        var deletePayload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(delete.getType());
+        assertEquals("CommandResult!", GraphQLTypeUtil.simplePrint(deletePayload.getFieldDefinition("commandResult").getType()));
+        assertNotNull(schema.getObjectType("ContactListContactMechanismPurpose").getFieldDefinition("id"));
+    }
+
+    @Test
     public void contactListTypeMutationsExposeChainNamesAndSolicitationFlag() {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
         var create = mutation.getFieldDefinition("createContactListType");

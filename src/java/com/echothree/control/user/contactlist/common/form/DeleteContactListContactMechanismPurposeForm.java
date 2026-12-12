@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.contactlist.common.form;
 
-import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeSpec;
+import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeUniversalSpec;
 
 public interface DeleteContactListContactMechanismPurposeForm
-        extends ContactListContactMechanismPurposeSpec {
+        extends ContactListContactMechanismPurposeUniversalSpec {
     
-    // Nothing additional beyond ContactListContactMechanismPurposeSpec
+    // Nothing additional beyond ContactListContactMechanismPurposeUniversalSpec
     
 }

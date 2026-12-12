@@ -947,6 +947,117 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject createContactListContactMechanismPurpose(final DataFetchingEnvironment env,
+            @GraphQLName("contactListName") @GraphQLNonNull final String contactListName,
+            @GraphQLName("contactMechanismPurposeName") @GraphQLNonNull final String contactMechanismPurposeName,
+            @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
+            @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getCreateContactListContactMechanismPurposeForm();
+            commandForm.setContactListName(contactListName);
+            commandForm.setContactMechanismPurposeName(contactMechanismPurposeName);
+            commandForm.setIsDefault(isDefault);
+            commandForm.setSortOrder(sortOrder);
+
+            var commandResult = contactListService.createContactListContactMechanismPurpose(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editContactListContactMechanismPurpose(final DataFetchingEnvironment env,
+            @GraphQLName("contactListName") final String contactListName,
+            @GraphQLName("contactMechanismPurposeName") final String contactMechanismPurposeName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("isDefault") final String isDefault,
+            @GraphQLName("sortOrder") final String sortOrder) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+
+            var spec = contactListService.getContactListContactMechanismPurposeUniversalSpec();
+            spec.setContactListName(contactListName);
+            spec.setContactMechanismPurposeName(contactMechanismPurposeName);
+            spec.setUuid(id);
+
+            var commandForm = contactListService.getEditContactListContactMechanismPurposeForm();
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = contactListService.editContactListContactMechanismPurpose(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getContactListContactMechanismPurpose().getEntityInstance());
+
+                if(arguments.containsKey("isDefault")) {
+                    edit.setIsDefault(isDefault);
+                }
+                if(arguments.containsKey("sortOrder")) {
+                    edit.setSortOrder(sortOrder);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = contactListService.editContactListContactMechanismPurpose(userVisitPK, commandForm);
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteContactListContactMechanismPurpose(final DataFetchingEnvironment env,
+            @GraphQLName("contactListName") final String contactListName,
+            @GraphQLName("contactMechanismPurposeName") final String contactMechanismPurposeName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getDeleteContactListContactMechanismPurposeForm();
+            commandForm.setContactListName(contactListName);
+            commandForm.setContactMechanismPurposeName(contactMechanismPurposeName);
+            commandForm.setUuid(id);
+
+            var commandResult = contactListService.deleteContactListContactMechanismPurpose(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createContentCollection(final DataFetchingEnvironment env,
             @GraphQLName("contentCollectionName") @GraphQLNonNull final String contentCollectionName,
             @GraphQLName("defaultOfferName") final String defaultOfferName,
