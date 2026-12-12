@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class PartyContactListTest extends BaseGraphQlTestCase {
 
     @Test
-    public void mutationsManageMembershipPreferredPurposeAndStatusByNamesAndId() throws Exception {
+    public void mutationsManagePartyContactListByNamesAndId() throws Exception {
         assertMutationSucceeds("employeeLogin", """
                 username: "test e", password: "password", companyName: "TEST_COMPANY"
                 """);
@@ -57,7 +57,7 @@ public class PartyContactListTest extends BaseGraphQlTestCase {
             var id = getString(assertMutationSucceeds("createPartyContactList", relationshipSelector + purpose), "id");
             assertThat(id).isNotBlank();
             var idSelector = "id: \"%s\"".formatted(id);
-            assertMembership(relationshipSelector, id, purposeId, "ACTIVE");
+            assertPartyContactList(relationshipSelector, id, purposeId, "ACTIVE");
             assertExecutionError("createPartyContactList", relationshipSelector, ExecutionErrors.DuplicatePartyContactList);
 
             var suspendChoice = "partyContactListStatusChoice: \"SUSPEND_ACTIVE\"";
@@ -72,28 +72,28 @@ public class PartyContactListTest extends BaseGraphQlTestCase {
             assertExecutionError("deletePartyContactList", "id: \"%s\"".formatted(purposeId), ExecutionErrors.InvalidEntityType);
 
             assertThat(getString(assertMutationSucceeds("editPartyContactList", relationshipSelector), "id")).isEqualTo(id);
-            assertMembership(idSelector, id, purposeId, "ACTIVE");
+            assertPartyContactList(idSelector, id, purposeId, "ACTIVE");
             assertExecutionError("editPartyContactList", idSelector + ", preferredContactMechanismPurposeName: \"OTHER_EMAIL\"",
                     ExecutionErrors.UnknownContactListContactMechanismPurpose);
             assertThat(getString(assertMutationSucceeds("editPartyContactList",
                     idSelector + ", preferredContactMechanismPurposeName: null"), "id")).isEqualTo(id);
-            assertMembership(relationshipSelector, id, null, "ACTIVE");
+            assertPartyContactList(relationshipSelector, id, null, "ACTIVE");
 
             assertExecutionError("setPartyContactListStatus", idSelector + ", partyContactListStatusChoice: \"RESUME_ACTIVE\"",
                     ExecutionErrors.UnknownPartyContactListStatusChoice);
             assertMutationSucceeds("setPartyContactListStatus", idSelector + ", " + suspendChoice);
-            assertMembership(relationshipSelector, id, null, "SUSPENDED");
+            assertPartyContactList(relationshipSelector, id, null, "SUSPENDED");
             assertMutationSucceeds("setPartyContactListStatus", relationshipSelector + ", partyContactListStatusChoice: \"RESUME_ACTIVE\"");
-            assertMembership(idSelector, id, null, "ACTIVE");
+            assertPartyContactList(idSelector, id, null, "ACTIVE");
 
             assertMutationSucceeds("deletePartyContactList", relationshipSelector);
-            assertThat(getMembership(relationshipSelector)).isNull();
+            assertThat(getPartyContactList(relationshipSelector)).isNull();
             assertExecutionError("setPartyContactListStatus", idSelector + ", " + suspendChoice, ExecutionErrors.DeletedUuid);
 
             var recreatedId = getString(assertMutationSucceeds("createPartyContactList", relationshipSelector), "id");
             assertThat(recreatedId).isNotBlank().isNotEqualTo(id);
             assertMutationSucceeds("deletePartyContactList", "id: \"%s\"".formatted(recreatedId));
-            assertThat(getMembership(relationshipSelector)).isNull();
+            assertThat(getPartyContactList(relationshipSelector)).isNull();
         } finally {
             assertMutationSucceeds("deleteContactList", contactListSelector);
         }
@@ -108,7 +108,7 @@ public class PartyContactListTest extends BaseGraphQlTestCase {
         assertThat(getBoolean(payload, "commandResult.hasSecurityMessages")).isTrue();
     }
 
-    private Map<String, Object> getMembership(String selector) throws Exception {
+    private Map<String, Object> getPartyContactList(String selector) throws Exception {
         var result = executeUsingPost("""
                 query { partyContactList(%s) {
                     id
@@ -120,16 +120,16 @@ public class PartyContactListTest extends BaseGraphQlTestCase {
         return getMap(result, "data.partyContactList");
     }
 
-    private void assertMembership(String selector, String id, String purposeId, String workflowStep) throws Exception {
-        var membership = getMembership(selector);
-        assertThat(getString(membership, "id")).isEqualTo(id);
-        var purpose = getMap(membership, "preferredContactListContactMechanismPurpose");
+    private void assertPartyContactList(String selector, String id, String purposeId, String workflowStep) throws Exception {
+        var partyContactList = getPartyContactList(selector);
+        assertThat(getString(partyContactList, "id")).isEqualTo(id);
+        var purpose = getMap(partyContactList, "preferredContactListContactMechanismPurpose");
         if(purposeId == null) {
             assertThat(purpose).isNull();
         } else {
             assertThat(getString(purpose, "id")).isEqualTo(purposeId);
         }
-        assertThat(getString(membership, "partyContactListStatus.workflowStep.workflowStepName")).isEqualTo(workflowStep);
+        assertThat(getString(partyContactList, "partyContactListStatus.workflowStep.workflowStepName")).isEqualTo(workflowStep);
     }
 
     private Map<String, Object> executeMutation(String mutationName, String input) throws Exception {

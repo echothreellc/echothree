@@ -76,7 +76,7 @@ class ContactListLogicTest {
     @ParameterizedTest
     @CsvSource({"NEW_ACTIVE, SUBSCRIBE", "NEW_AWAITING_VERIFICATION, CONFIRMATION_REQUEST"})
     @SuppressWarnings("UnnecessaryAssignment") // Supply test doubles without CDI.
-    void chainErrorPreventsMembershipCreation(String workflowEntranceName, ChainTypes expectedChainType) {
+    void chainErrorPreventsPartyContactListCreation(String workflowEntranceName, ChainTypes expectedChainType) {
         var logic = new ContactListLogic();
         var errors = new DummyExecutionErrorAccumulator();
         var workflowEntrance = new WorkflowEntrance(new WorkflowEntranceValue(new WorkflowEntrancePK(1L), null, null), EntityPermission.READ_ONLY) {
@@ -168,7 +168,7 @@ class ContactListLogicTest {
         logic.contactListControl = new ContactListControl() {
             @Override
             public void deletePartyContactList(PartyContactList partyContactList, BasePK deletedBy) {
-                fail("The membership must survive a failed unsubscribe chain");
+                fail("The party contact list must survive a failed unsubscribe chain");
             }
         };
         logic.contactListChainLogic = new ContactListChainLogic() {

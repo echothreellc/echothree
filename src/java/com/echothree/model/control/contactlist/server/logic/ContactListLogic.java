@@ -224,21 +224,15 @@ public class ContactListLogic
             case PartyContactListStatusConstants.WorkflowEntrance_NEW_ACTIVE -> ChainTypes.SUBSCRIBE;
             default -> null;
         };
-        PartyContactList partyContactList = null;
 
-        if(!hasExecutionErrors(eea)) {
-            var chainInstance = chainType == null ? null : contactListChainLogic.createContactListChainInstance(eea, chainType, party, contactList, createdBy);
+        return contactListChainLogic.createPartyContactListWithChain(eea, chainType, party, contactList, createdBy, () -> {
+            var partyContactList = contactListControl.createPartyContactList(party, contactList, preferredContactListContactMechanismPurpose, createdBy);
+            var entityInstance = entityInstanceControl.getEntityInstanceByBasePK(partyContactList.getPrimaryKey());
 
-            if(!hasExecutionErrors(eea)) {
-                partyContactList = contactListControl.createPartyContactList(party, contactList, preferredContactListContactMechanismPurpose, createdBy);
-                var entityInstance = entityInstanceControl.getEntityInstanceByBasePK(partyContactList.getPrimaryKey());
+            workflowControl.addEntityToWorkflow(workflowEntrance, entityInstance, null, null, createdBy);
 
-                workflowControl.addEntityToWorkflow(workflowEntrance, entityInstance, null, null, createdBy);
-                contactListChainLogic.linkPartyContactList(chainInstance, partyContactList, createdBy);
-            }
-        }
-
-        return partyContactList;
+            return partyContactList;
+        });
     }
     
     public void removeContactListFromParty(final ExecutionErrorAccumulator eea, final PartyContactList partyContactList, final BasePK deletedBy) {
