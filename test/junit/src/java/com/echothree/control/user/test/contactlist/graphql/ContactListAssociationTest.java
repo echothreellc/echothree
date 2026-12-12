@@ -30,7 +30,8 @@ public class ContactListAssociationTest extends GraphQlTestCase {
     @CsvSource({
         "PartyType, '', UnknownContactListName, DuplicatePartyTypeContactList, UnknownPartyTypeContactList",
         "PartyType, Group, UnknownContactListGroupName, DuplicatePartyTypeContactListGroup, UnknownPartyTypeContactListGroup",
-        "CustomerType, '', UnknownContactListName, DuplicateCustomerTypeContactList, UnknownCustomerTypeContactList"
+        "CustomerType, '', UnknownContactListName, DuplicateCustomerTypeContactList, UnknownCustomerTypeContactList",
+        "CustomerType, Group, UnknownContactListGroupName, DuplicateCustomerTypeContactListGroup, UnknownCustomerTypeContactListGroup"
     })
     public void mutationsCreateEditAndDeleteTheAssociation(String ownerEntityName, String contactListSuffix,
             ExecutionErrors unknownContactListError, ExecutionErrors duplicateAssociationError, ExecutionErrors unknownAssociationError) throws Exception {

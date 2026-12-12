@@ -65,7 +65,12 @@ public class ContactListMutationSchemaTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"PartyType, partyTypeName, ''", "PartyType, partyTypeName, Group", "CustomerType, customerTypeName, ''"})
+    @CsvSource({
+        "PartyType, partyTypeName, ''",
+        "PartyType, partyTypeName, Group",
+        "CustomerType, customerTypeName, ''",
+        "CustomerType, customerTypeName, Group"
+    })
     public void contactListAssociationMutationsIdentifyTheAssociationByBothNames(String ownerEntityName, String ownerNameField,
             String contactListSuffix) {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
