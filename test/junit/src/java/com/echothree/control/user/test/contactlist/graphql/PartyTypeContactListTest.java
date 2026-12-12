@@ -20,55 +20,68 @@ import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
 import com.echothree.util.common.message.ExecutionErrors;
 import java.util.Map;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class PartyTypeContactListTest extends GraphQlTestCase {
 
-    @Test
-    public void mutationsCreateEditAndDeleteTheAssociation() throws Exception {
+    @ParameterizedTest
+    @CsvSource({
+        "'', UnknownContactListName, DuplicatePartyTypeContactList, UnknownPartyTypeContactList",
+        "Group, UnknownContactListGroupName, DuplicatePartyTypeContactListGroup, UnknownPartyTypeContactListGroup"
+    })
+    public void mutationsCreateEditAndDeleteTheAssociation(String contactListSuffix, ExecutionErrors unknownContactListError,
+            ExecutionErrors duplicateAssociationError, ExecutionErrors unknownAssociationError) throws Exception {
         assertMutationSucceeds("employeeLogin", """
                 username: "test e", password: "password", companyName: "TEST_COMPANY"
                 """);
 
         var contactListName = "TEST_ASSOCIATION_" + UUID.randomUUID().toString().substring(0, 8);
-        var contactListSelector = "contactListName: \"%s\"".formatted(contactListName);
-        assertMutationSucceeds("createContactList", contactListSelector + """
-                , contactListGroupName: "TEST_CONTACT_LIST_GROUP", contactListTypeName: "TEST_CONTACT_LIST_TYPE",
-                defaultPartyContactListStatusChoice: "NEW_ACTIVE", isDefault: "false", sortOrder: "80"
-                """);
+        var contactListEntityName = "ContactList" + contactListSuffix;
+        var contactListSelector = "contactList%sName: \"%s\"".formatted(contactListSuffix, contactListName);
+        var createContactListFields = contactListSelector + ", isDefault: \"false\", sortOrder: \"80\"";
+        if(contactListSuffix.isEmpty()) {
+            createContactListFields += """
+                    , contactListGroupName: "TEST_CONTACT_LIST_GROUP", contactListTypeName: "TEST_CONTACT_LIST_TYPE",
+                    defaultPartyContactListStatusChoice: "NEW_ACTIVE"
+                    """;
+        }
+        assertMutationSucceeds("create" + contactListEntityName, createContactListFields);
 
         try {
+            var associationTypeName = "PartyType" + contactListEntityName;
+            var associationQueryName = "partyType" + contactListEntityName;
             var associationSelector = "partyTypeName: \"CUSTOMER\", " + contactListSelector;
             var createFields = associationSelector + ", addWhenCreated: \"false\"";
-            assertExecutionError("createPartyTypeContactList", createFields.replace("CUSTOMER", "UNKNOWN_PARTY_TYPE"),
+            assertExecutionError("create" + associationTypeName, createFields.replace("CUSTOMER", "UNKNOWN_PARTY_TYPE"),
                     ExecutionErrors.UnknownPartyTypeName);
-            assertExecutionError("createPartyTypeContactList", createFields.replace(contactListName, "UNKNOWN_CONTACT_LIST"),
-                    ExecutionErrors.UnknownContactListName);
+            assertExecutionError("create" + associationTypeName, createFields.replace(contactListName, "UNKNOWN_CONTACT_LIST"),
+                    unknownContactListError);
 
-            assertMutationSucceeds("createPartyTypeContactList", createFields);
-            assertThat(getBoolean(getAssociation(associationSelector), "addWhenCreated")).isFalse();
-            assertExecutionError("createPartyTypeContactList", createFields, ExecutionErrors.DuplicatePartyTypeContactList);
+            assertMutationSucceeds("create" + associationTypeName, createFields);
+            assertThat(getBoolean(getAssociation(associationQueryName, associationSelector), "addWhenCreated")).isFalse();
+            assertExecutionError("create" + associationTypeName, createFields, duplicateAssociationError);
 
             var editFields = associationSelector + ", addWhenCreated: \"true\"";
-            assertMutationSucceeds("editPartyTypeContactList", editFields);
-            assertThat(getBoolean(getAssociation(associationSelector), "addWhenCreated")).isTrue();
+            assertMutationSucceeds("edit" + associationTypeName, editFields);
+            assertThat(getBoolean(getAssociation(associationQueryName, associationSelector), "addWhenCreated")).isTrue();
 
-            assertMutationSucceeds("deletePartyTypeContactList", associationSelector);
-            assertThat(getAssociation(associationSelector)).isNull();
-            assertExecutionError("editPartyTypeContactList", editFields, ExecutionErrors.UnknownPartyTypeContactList);
-            assertExecutionError("deletePartyTypeContactList", associationSelector, ExecutionErrors.UnknownPartyTypeContactList);
+            assertMutationSucceeds("delete" + associationTypeName, associationSelector);
+            assertThat(getAssociation(associationQueryName, associationSelector)).isNull();
+            assertExecutionError("edit" + associationTypeName, editFields, unknownAssociationError);
+            assertExecutionError("delete" + associationTypeName, associationSelector, unknownAssociationError);
         } finally {
-            assertMutationSucceeds("deleteContactList", contactListSelector);
+            assertMutationSucceeds("delete" + contactListEntityName, contactListSelector);
         }
     }
 
-    private Map<String, Object> getAssociation(String selector) throws Exception {
+    private Map<String, Object> getAssociation(String queryName, String selector) throws Exception {
         var result = executeUsingPost("""
-                query { partyTypeContactList(%s) { addWhenCreated } }
-                """.formatted(selector));
+                query { %s(%s) { addWhenCreated } }
+                """.formatted(queryName, selector));
         assertThat(result).doesNotContainKey("errors");
-        return getMap(result, "data.partyTypeContactList");
+        return getMap(result, "data." + queryName);
     }
 
     private Map<String, Object> executeMutation(String mutationName, String input) throws Exception {
