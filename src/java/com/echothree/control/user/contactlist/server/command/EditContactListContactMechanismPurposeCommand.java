@@ -18,22 +18,17 @@ package com.echothree.control.user.contactlist.server.command;
 
 import com.echothree.control.user.contactlist.common.edit.ContactListContactMechanismPurposeEdit;
 import com.echothree.control.user.contactlist.common.edit.ContactListEditFactory;
-import com.echothree.control.user.contactlist.common.form.EditContactListContactMechanismPurposeForm;
 import com.echothree.control.user.contactlist.common.result.ContactListResultFactory;
 import com.echothree.control.user.contactlist.common.result.EditContactListContactMechanismPurposeResult;
-import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeSpec;
-import com.echothree.model.control.contact.server.logic.ContactMechanismPurposeLogic;
+import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeUniversalSpec;
 import com.echothree.model.control.contactlist.server.control.ContactListControl;
 import com.echothree.model.control.contactlist.server.logic.ContactListLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.contactlist.server.entity.ContactListContactMechanismPurpose;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.server.control.BaseEditCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
@@ -44,7 +39,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditContactListContactMechanismPurposeCommand
-        extends BaseEditCommand<ContactListContactMechanismPurposeSpec, ContactListContactMechanismPurposeEdit, EditContactListContactMechanismPurposeResult, ContactListContactMechanismPurpose, ContactListContactMechanismPurpose> {
+        extends BaseEditCommand<ContactListContactMechanismPurposeUniversalSpec, ContactListContactMechanismPurposeEdit, EditContactListContactMechanismPurposeResult, ContactListContactMechanismPurpose, ContactListContactMechanismPurpose> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -59,8 +54,10 @@ public class EditContactListContactMechanismPurposeCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, true, null, null),
-                new FieldDefinition("ContactMechanismPurposeName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ContactListName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("ContactMechanismPurposeName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -75,10 +72,6 @@ public class EditContactListContactMechanismPurposeCommand
     @Inject
     ContactListLogic contactListLogic;
 
-    @Inject
-    ContactMechanismPurposeLogic contactMechanismPurposeLogic;
-
-    
     /** Creates a new instance of EditContactListContactMechanismPurposeCommand */
     public EditContactListContactMechanismPurposeCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -96,28 +89,7 @@ public class EditContactListContactMechanismPurposeCommand
 
     @Override
     public ContactListContactMechanismPurpose getEntity(EditContactListContactMechanismPurposeResult result) {
-        ContactListContactMechanismPurpose contactListContactMechanismPurpose = null;
-        var contactListName = spec.getContactListName();
-        var contactList = contactListLogic.getContactListByName(this, contactListName);
-        
-        if(!hasExecutionErrors()) {
-            var contactMechanismPurposeName = spec.getContactMechanismPurposeName();
-            var contactMechanismPurpose = contactMechanismPurposeLogic.getContactMechanismPurposeByName(this, contactMechanismPurposeName);
-            
-            if(!hasExecutionErrors()) {
-                if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-                    contactListContactMechanismPurpose = contactListControl.getContactListContactMechanismPurpose(contactList, contactMechanismPurpose);
-                } else { // EditMode.UPDATE
-                    contactListContactMechanismPurpose = contactListControl.getContactListContactMechanismPurposeForUpdate(contactList, contactMechanismPurpose);
-                }
-
-                if(contactListContactMechanismPurpose == null) {
-                    addExecutionError(ExecutionErrors.UnknownContactListContactMechanismPurpose.name(), contactListName, contactMechanismPurposeName);
-                }
-            }
-        }
-
-        return contactListContactMechanismPurpose;
+        return contactListLogic.getContactListContactMechanismPurposeByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
     }
 
     @Override
