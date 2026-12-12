@@ -64,6 +64,26 @@ public class ContactListMutationSchemaTest {
     }
 
     @Test
+    public void partyTypeContactListMutationsIdentifyTheAssociationByBothNames() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+
+        for(var operation : List.of("create", "edit", "delete")) {
+            var field = mutation.getFieldDefinition(operation + "PartyTypeContactList");
+            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("partyTypeName").getType()));
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("contactListName").getType()));
+            if(!operation.equals("delete")) {
+                assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("addWhenCreated").getType()));
+            }
+
+            var payload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(field.getType());
+            assertEquals("CommandResult!", GraphQLTypeUtil.simplePrint(payload.getFieldDefinition("commandResult").getType()));
+            assertNull(payload.getFieldDefinition("id"));
+        }
+    }
+
+    @Test
     public void contactListMutationsExposeRelationshipsAndDefaultStatus() {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
         var create = mutation.getFieldDefinition("createContactList");
