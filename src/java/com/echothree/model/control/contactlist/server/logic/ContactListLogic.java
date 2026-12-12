@@ -18,6 +18,7 @@ package com.echothree.model.control.contactlist.server.logic;
 
 import com.echothree.control.user.contactlist.common.spec.ContactListContactMechanismPurposeUniversalSpec;
 import com.echothree.control.user.contactlist.common.spec.ContactListUniversalSpec;
+import com.echothree.model.control.chain.common.ChainTypes;
 import com.echothree.model.control.contact.server.logic.ContactMechanismPurposeLogic;
 import com.echothree.model.control.contactlist.common.exception.UnknownContactListContactMechanismPurposeException;
 import com.echothree.model.control.contactlist.common.exception.UnknownContactListNameException;
@@ -217,17 +218,24 @@ public class ContactListLogic
     
     public PartyContactList addContactListToParty(final ExecutionErrorAccumulator eea, final Party party, final ContactList contactList,
             final ContactListContactMechanismPurpose preferredContactListContactMechanismPurpose, final BasePK createdBy) {
-        var partyContactList = contactListControl.createPartyContactList(party, contactList, preferredContactListContactMechanismPurpose, createdBy);
-        var entityInstance = entityInstanceControl.getEntityInstanceByBasePK(partyContactList.getPrimaryKey());
         var workflowEntrance = contactList.getLastDetail().getDefaultPartyContactListStatus();
-        var workflowEntranceName = workflowEntrance.getLastDetail().getWorkflowEntranceName();
-        
-        workflowControl.addEntityToWorkflow(workflowEntrance, entityInstance, null, null, createdBy);
-        
-        if(workflowEntranceName.equals(PartyContactListStatusConstants.WorkflowEntrance_NEW_AWAITING_VERIFICATION)) {
-            contactListChainLogic.createContactListConfirmationChainInstance(eea, party, partyContactList, createdBy);
-        } else if(workflowEntranceName.equals(PartyContactListStatusConstants.WorkflowEntrance_NEW_ACTIVE)) {
-            contactListChainLogic.createContactListSubscribeChainInstance(eea, party, partyContactList, createdBy);
+        var chainType = switch(workflowEntrance.getLastDetail().getWorkflowEntranceName()) {
+            case PartyContactListStatusConstants.WorkflowEntrance_NEW_AWAITING_VERIFICATION -> ChainTypes.CONFIRMATION_REQUEST;
+            case PartyContactListStatusConstants.WorkflowEntrance_NEW_ACTIVE -> ChainTypes.SUBSCRIBE;
+            default -> null;
+        };
+        PartyContactList partyContactList = null;
+
+        if(!hasExecutionErrors(eea)) {
+            var chainInstance = chainType == null ? null : contactListChainLogic.createContactListChainInstance(eea, chainType, party, contactList, createdBy);
+
+            if(!hasExecutionErrors(eea)) {
+                partyContactList = contactListControl.createPartyContactList(party, contactList, preferredContactListContactMechanismPurpose, createdBy);
+                var entityInstance = entityInstanceControl.getEntityInstanceByBasePK(partyContactList.getPrimaryKey());
+
+                workflowControl.addEntityToWorkflow(workflowEntrance, entityInstance, null, null, createdBy);
+                contactListChainLogic.linkPartyContactList(chainInstance, partyContactList, createdBy);
+            }
         }
 
         return partyContactList;
@@ -242,8 +250,10 @@ public class ContactListLogic
             contactListChainLogic.createContactListUnsubscribeChainInstance(eea, partyContactList.getLastDetail().getParty(), partyContactList, deletedBy);
         }
         
-        contactListControl.deletePartyContactList(partyContactList, deletedBy);
-        workflowControl.deleteWorkflowEntityStatus(workflowEntityStatus, deletedBy);
+        if(!hasExecutionErrors(eea)) {
+            contactListControl.deletePartyContactList(partyContactList, deletedBy);
+            workflowControl.deleteWorkflowEntityStatus(workflowEntityStatus, deletedBy);
+        }
     }
     
     public void setupInitialContactLists(final ExecutionErrorAccumulator eea, final Party party, final BasePK createdBy) {

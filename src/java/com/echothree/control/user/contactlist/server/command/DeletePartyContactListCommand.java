@@ -73,8 +73,7 @@ public class DeletePartyContactListCommand
         var partyContactList = partyContactListLogic.getPartyContactListByUniversalSpecForUpdate(this, form);
 
         if(partyContactList != null) {
-            // ExecutionErrorAccumulator is passed in as null so that an Exception will be thrown if there is an error.
-            contactListLogic.removeContactListFromParty(null, partyContactList, getPartyPK());
+            contactListLogic.removeContactListFromParty(this, partyContactList, getPartyPK());
         }
 
         return null;

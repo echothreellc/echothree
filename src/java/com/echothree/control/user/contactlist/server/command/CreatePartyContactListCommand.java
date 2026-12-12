@@ -100,8 +100,7 @@ public class CreatePartyContactListCommand
                         var preferredContactListContactMechanismPurpose = preferredContactMechanismPurpose == null ? null : contactListControl.getContactListContactMechanismPurpose(contactList, preferredContactMechanismPurpose);
 
                         if(preferredContactMechanismPurpose == null || preferredContactListContactMechanismPurpose != null) {
-                            // ExecutionErrorAccumulator is passed in as null so that an Exception will be thrown if there is an error.
-                            partyContactList = contactListLogic.addContactListToParty(null, party, contactList, preferredContactListContactMechanismPurpose, getPartyPK());
+                            partyContactList = contactListLogic.addContactListToParty(this, party, contactList, preferredContactListContactMechanismPurpose, getPartyPK());
                         } else {
                             addExecutionError(ExecutionErrors.UnknownContactListContactMechanismPurpose.name(), contactListName, preferredContactMechanismPurposeName);
                         }
