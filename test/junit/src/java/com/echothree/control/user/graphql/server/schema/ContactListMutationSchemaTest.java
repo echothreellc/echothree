@@ -141,6 +141,38 @@ public class ContactListMutationSchemaTest {
     }
 
     @Test
+    public void partyContactListMutationsExposeSelectorsPreferredPurposeAndStatusChoice() {
+        var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
+
+        for(var operation : List.of("createPartyContactList", "editPartyContactList", "deletePartyContactList", "setPartyContactListStatus")) {
+            var field = mutation.getFieldDefinition(operation);
+            assertNotNull(field, operation);
+            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+            var payload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(field.getType());
+            var requiredNames = operation.equals("createPartyContactList");
+            var returnsId = requiredNames || operation.equals("editPartyContactList");
+            var nameType = requiredNames ? "String!" : "String";
+
+            assertEquals(nameType, GraphQLTypeUtil.simplePrint(input.getFieldDefinition("partyName").getType()));
+            assertEquals(nameType, GraphQLTypeUtil.simplePrint(input.getFieldDefinition("contactListName").getType()));
+            assertNull(input.getFieldDefinition("entityRef"));
+            if(requiredNames) {
+                assertNull(input.getFieldDefinition("id"));
+            } else {
+                assertEquals("ID", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("id").getType()));
+            }
+            if(returnsId) {
+                assertEquals("String", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("preferredContactMechanismPurposeName").getType()));
+                assertEquals("String", GraphQLTypeUtil.simplePrint(payload.getFieldDefinition("id").getType()));
+            }
+            if(operation.equals("setPartyContactListStatus")) {
+                assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition("partyContactListStatusChoice").getType()));
+            }
+            assertEquals("CommandResult!", GraphQLTypeUtil.simplePrint(payload.getFieldDefinition("commandResult").getType()));
+        }
+    }
+
+    @Test
     public void contactListTypeMutationsExposeChainNamesAndSolicitationFlag() {
         var mutation = GraphQlSchemaUtils.getInstance().getSchema().getMutationType();
         var create = mutation.getFieldDefinition("createContactListType");

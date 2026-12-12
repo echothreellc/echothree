@@ -1058,6 +1058,139 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject createPartyContactList(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") @GraphQLNonNull final String partyName,
+            @GraphQLName("contactListName") @GraphQLNonNull final String contactListName,
+            @GraphQLName("preferredContactMechanismPurposeName") final String preferredContactMechanismPurposeName) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getCreatePartyContactListForm();
+            commandForm.setContactListName(contactListName);
+            commandForm.setPartyName(partyName);
+            commandForm.setPreferredContactMechanismPurposeName(preferredContactMechanismPurposeName);
+
+            var commandResult = contactListService.createPartyContactList(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editPartyContactList(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("contactListName") final String contactListName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("preferredContactMechanismPurposeName") final String preferredContactMechanismPurposeName) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+
+            var spec = contactListService.getPartyContactListUniversalSpec();
+            spec.setContactListName(contactListName);
+            spec.setPartyName(partyName);
+            spec.setUuid(id);
+
+            var commandForm = contactListService.getEditPartyContactListForm();
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = contactListService.editPartyContactList(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getPartyContactList().getEntityInstance());
+
+                if(arguments.containsKey("preferredContactMechanismPurposeName")) {
+                    edit.setPreferredContactMechanismPurposeName(preferredContactMechanismPurposeName);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = contactListService.editPartyContactList(userVisitPK, commandForm);
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deletePartyContactList(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("contactListName") final String contactListName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getDeletePartyContactListForm();
+            commandForm.setContactListName(contactListName);
+            commandForm.setPartyName(partyName);
+            commandForm.setUuid(id);
+
+            var commandResult = contactListService.deletePartyContactList(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    @GraphQLName("setPartyContactListStatus")
+    static MutationResultObject setPartyContactListStatus(final DataFetchingEnvironment env,
+            @GraphQLName("partyName") final String partyName,
+            @GraphQLName("contactListName") final String contactListName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("partyContactListStatusChoice") @GraphQLNonNull final String partyContactListStatusChoice) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contactListService = ContactListUtil.getHome();
+
+            var commandForm = contactListService.getSetPartyContactListStatusForm();
+            commandForm.setContactListName(contactListName);
+            commandForm.setPartyName(partyName);
+            commandForm.setUuid(id);
+            commandForm.setPartyContactListStatusChoice(partyContactListStatusChoice);
+
+            var commandResult = contactListService.setPartyContactListStatus(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createContentCollection(final DataFetchingEnvironment env,
             @GraphQLName("contentCollectionName") @GraphQLNonNull final String contentCollectionName,
             @GraphQLName("defaultOfferName") final String defaultOfferName,
