@@ -27,17 +27,23 @@ public class SentEventEventBus {
     static {
         eventBus = new EventBus();
 
+        var classLoader = SentEventEventBus.class.getClassLoader();
+
         try(var scanResult = new ClassGraph()
+                .enableClassLoaders(classLoader)
+                .enableClassInfo()
                 .enableAnnotationInfo()
                 .scan()) {
             final var sentEventSubscriberClasses = scanResult
                     .getClassesWithAnnotation(SentEventSubscriber.class.getName());
 
             for(var sentEventSubscriberClass : sentEventSubscriberClasses) {
-                var clazz = sentEventSubscriberClass.loadClass();
+                var subscriberType = classLoader.loadClass(sentEventSubscriberClass.getName());
 
-                eventBus.register(CDI.current().select(clazz).get());
+                eventBus.register(CDI.current().select(subscriberType).get());
             }
+        } catch(ClassNotFoundException exception) {
+            throw new IllegalStateException("Unable to load a sent event subscriber", exception);
         }
     }
 

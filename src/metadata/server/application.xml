@@ -125,10 +125,6 @@
     </module>
 
     <module>
-        <ejb>classgraph.jar</ejb>
-    </module>
-
-    <module>
         <ejb>r2dbc-spi.jar</ejb>
     </module>
 
