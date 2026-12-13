@@ -48,7 +48,9 @@ import javax.print.SimpleDoc;
 import javax.print.attribute.HashPrintRequestAttributeSet;
 import javax.print.attribute.PrintRequestAttributeSet;
 import javax.print.attribute.standard.Copies;
+import javax.print.attribute.standard.JobPriority;
 import javax.print.attribute.standard.MediaSizeName;
+import javax.print.attribute.standard.SheetCollate;
 import javax.print.event.PrintJobAdapter;
 import javax.print.event.PrintJobEvent;
 
@@ -163,12 +165,24 @@ public class PrintPrinterGroupJobsJob
 
         printRequestAttributeSet.add(MediaSizeName.NA_LETTER);
         printRequestAttributeSet.add(new Copies(printerGroupJob.getCopies()));
-        //printRequestAttributeSet.add(new JobPriority(printerGroupJob.getPriority()));
-        //printRequestAttributeSet.add(SheetCollate.COLLATED);
 
         var printService = locatePrintService(printerGroup, docFlavor, printRequestAttributeSet);
 
         if(printService != null) {
+            // Keep printer-side priority disabled because OpenJDK's Windows and Unix/IPP services omit JobPriority.
+            // Echo Three already submits jobs in priority order.
+            // var jobPriority = new JobPriority(printerGroupJob.getPriority());
+            // if(printService.isAttributeValueSupported(jobPriority, docFlavor, printRequestAttributeSet)) {
+            //     printRequestAttributeSet.add(jobPriority);
+            // }
+
+            // Keep explicit collation disabled until it is verified with the target drivers. OpenJDK can advertise
+            // collation while rejecting it for InputStream formats, and Unix printing can ignore it (JDK-8345685).
+            // var collated = SheetCollate.COLLATED;
+            // if(printerGroupJob.getCopies() > 1 && printService.isAttributeValueSupported(collated, docFlavor, printRequestAttributeSet)) {
+            //     printRequestAttributeSet.add(collated);
+            // }
+
             var docPrintJob = printService.createPrintJob();
 
             docPrintJob.addPrintJobListener(new PrintJobListener(printerGroupJob.getPrinterGroupJobName()));
