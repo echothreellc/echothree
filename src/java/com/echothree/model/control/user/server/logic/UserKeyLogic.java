@@ -20,8 +20,6 @@ import com.echothree.model.control.user.server.control.UserControl;
 import com.echothree.model.data.party.server.entity.Party;
 import com.echothree.model.data.party.server.entity.PartyRelationship;
 import com.echothree.model.data.user.server.entity.UserKey;
-import com.echothree.model.data.user.server.factory.UserKeyFactory;
-import com.echothree.util.server.persistence.EntityPermission;
 import java.util.List;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -30,29 +28,18 @@ import javax.inject.Inject;
 public class UserKeyLogic {
 
     @Inject
-    UserKeyFactory userKeyFactory;
-
-    @Inject
     UserControl userControl;
 
     protected UserKeyLogic() {
         super();
     }
     
-    public void removeInactiveUserKeys(final Long remainingTime, final Long inactiveTime) {
-        var startTime = System.currentTimeMillis();
-        long entityCount = 0;
-        
-        for(var userKey : userControl.getInactiveUserKeys(inactiveTime)) {
-            entityCount++;
-            if(entityCount % 1000 == 0 && System.currentTimeMillis() - startTime > remainingTime) {
-                break;
-            }
-            
-            userKey = userKeyFactory.getEntityFromPK(EntityPermission.READ_WRITE, userKey.getPrimaryKey());
-            
-            userControl.removeUserKey(userKey);
-        }
+    public int removeInactiveUserKeys(final Long inactiveTime, final int limit) {
+        var userKeys = userControl.getInactiveUserKeysForUpdate(inactiveTime, limit);
+
+        userKeys.forEach(userControl::removeUserKey);
+
+        return userKeys.size();
     }
 
     /** Sets the Party and PartyRelationship to null.

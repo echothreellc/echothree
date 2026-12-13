@@ -46,10 +46,28 @@ public class RemoveInvalidatedUserVisitsCommand
     public RemoveInvalidatedUserVisitsCommand() {
         super(COMMAND_SECURITY_DEFINITION, false);
     }
-    
+
+    private static final int USER_VISIT_COUNT = 100;
+    private static final long MAXIMUM_MILLISECONDS = 45 * 1000;
+
     @Override
     protected BaseResult execute() {
-        userVisitLogic.removeInvalidatedUserVisits();
+        var exitTime = session.getStartTime() + MAXIMUM_MILLISECONDS;
+        var totalRemovedCount = 0L;
+
+        while(System.currentTimeMillis() < exitTime) {
+            var removedCount = userVisitLogic.removeInvalidatedUserVisits(USER_VISIT_COUNT);
+
+            totalRemovedCount += removedCount;
+
+            if(removedCount < USER_VISIT_COUNT) {
+                break;
+            }
+        }
+
+        if(totalRemovedCount > 0) {
+            log.info("Removed {} invalidated user visits", totalRemovedCount);
+        }
         
         return null;
     }
