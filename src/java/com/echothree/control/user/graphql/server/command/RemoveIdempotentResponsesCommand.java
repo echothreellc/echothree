@@ -18,7 +18,6 @@ package com.echothree.control.user.graphql.server.command;
 
 import com.echothree.model.control.graphql.server.control.IdempotentResponseControl;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.user.server.logic.UserVisitLogic;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
@@ -46,10 +45,29 @@ public class RemoveIdempotentResponsesCommand
     public RemoveIdempotentResponsesCommand() {
         super(COMMAND_SECURITY_DEFINITION, false);
     }
-    
+
+    private static final int IDEMPOTENT_RESPONSE_COUNT = 100;
+    private static final long MAXIMUM_MILLISECONDS = 45 * 1000;
+
     @Override
     protected BaseResult execute() {
-        idempotentResponseControl.removeIdempotentResponsesByRetainUntilTime(session.getStartTime());
+        var startTime = session.getStartTime();
+        var exitTime = startTime + MAXIMUM_MILLISECONDS;
+        var totalRemovedCount = 0L;
+
+        while(System.currentTimeMillis() < exitTime) {
+            var removedCount = idempotentResponseControl.removeIdempotentResponsesByRetainUntilTime(startTime, IDEMPOTENT_RESPONSE_COUNT);
+
+            totalRemovedCount += removedCount;
+
+            if(removedCount < IDEMPOTENT_RESPONSE_COUNT) {
+                break;
+            }
+        }
+
+        if(totalRemovedCount > 0) {
+            log.info("Removed {} expired idempotent responses", totalRemovedCount);
+        }
         
         return null;
     }
