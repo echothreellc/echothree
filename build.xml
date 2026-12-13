@@ -101,9 +101,10 @@
     </target>
 
     <target name="retrieve-ivy-lib" unless="com.echothree.uptodate.ivy-lib" depends="prepare">
-        <ivy:retrieve sync="true" conf="sources" pattern="build/lib-sources/[artifact](-[classifier]).[ext]" />
-        <ivy:retrieve sync="true" conf="javadoc" pattern="build/lib-javadoc/[artifact](-[classifier]).[ext]" />
-        <ivy:retrieve sync="true" conf="binaries" pattern="build/lib/[artifact](-[classifier]).[ext]" />
+        <!-- Versionless destinations must also be refreshed when the resolved artifact is older. -->
+        <ivy:retrieve sync="true" overwriteMode="different" conf="sources" pattern="build/lib-sources/[artifact](-[classifier]).[ext]" />
+        <ivy:retrieve sync="true" overwriteMode="different" conf="javadoc" pattern="build/lib-javadoc/[artifact](-[classifier]).[ext]" />
+        <ivy:retrieve sync="true" overwriteMode="different" conf="binaries" pattern="build/lib/[artifact](-[classifier]).[ext]" />
         <!-- WildFly's combined client embeds logging APIs and Commons Logging.
              Use our explicit SLF4J API/bridge instead of those shaded copies. -->
         <mkdir dir="build/vendor" />

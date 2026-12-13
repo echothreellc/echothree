@@ -138,9 +138,12 @@
                 <include name="jdom.jar"/>
                 <include name="rome.jar"/>
             </lib>
-            <!-- FastClasspathScanner -->
+            <!-- ClassGraph -->
             <lib dir="${build.lib.dir}">
                 <include name="classgraph.jar"/>
+                <include name="classgraph-base.jar"/>
+                <include name="classgraph-classpath.jar"/>
+                <include name="classgraph-vfs.jar"/>
             </lib>
             <!-- ICU4J -->
             <lib dir="${build.lib.dir}">

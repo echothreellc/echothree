@@ -161,8 +161,12 @@ public class SproutAutoLoaderPlugIn
         }
     }
     
-    private void loadAnnotatedActionsAndForms() {
+    private void loadAnnotatedActionsAndForms() throws ServletException {
+        var classLoader = SproutAutoLoaderPlugIn.class.getClassLoader();
+
         try(var scanResult = new ClassGraph()
+                .enableClassLoaders(classLoader)
+                .enableClassInfo()
                 .enableAnnotationInfo()
                 .scan()) {
             final var actionClasses = scanResult
@@ -170,17 +174,24 @@ public class SproutAutoLoaderPlugIn
             final var formClasses = scanResult
                     .getClassesWithAnnotation(SproutForm.class.getName());
 
+            // On WildFly, ClassGraph can discover classes from sibling deployments.
             for(var actionClass : actionClasses) {
-                Class clazz = actionClass.loadClass();
+                var actionClassName = actionClass.getName();
 
-                loadAction(clazz);
+                if(classLoader.getResource(actionClassName.replace('.', '/') + ".class") != null) {
+                    loadAction(classLoader.loadClass(actionClassName));
+                }
             }
 
             for(var formClass : formClasses) {
-                Class clazz = formClass.loadClass();
+                var formClassName = formClass.getName();
 
-                loadForm(clazz);
+                if(classLoader.getResource(formClassName.replace('.', '/') + ".class") != null) {
+                    loadForm(classLoader.loadClass(formClassName));
+                }
             }
+        } catch(ClassNotFoundException exception) {
+            throw new ServletException("Unable to load a Sprout action or form", exception);
         }
     }
 
