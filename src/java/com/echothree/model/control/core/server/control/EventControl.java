@@ -808,10 +808,12 @@ public class EventControl
         return queuedEventFactory.create(event);
     }
 
-    public List<QueuedEvent> getQueuedEventsForUpdate() {
+    public List<QueuedEvent> getQueuedEventsForUpdate(int limit) {
         var query = session.getDslContext()
                 .select(QueuedEvents.fields())
                 .from(QueuedEvents)
+                .orderBy(QueuedEvents.QUEUED_EVENT)
+                .limit(limit)
                 .forUpdate();
 
         return queuedEventFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);

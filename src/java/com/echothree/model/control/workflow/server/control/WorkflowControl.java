@@ -85,6 +85,7 @@ import com.echothree.model.data.workflow.common.pk.WorkflowEntrancePK;
 import com.echothree.model.data.workflow.common.pk.WorkflowPK;
 import com.echothree.model.data.workflow.common.pk.WorkflowStepPK;
 import com.echothree.model.data.workflow.common.pk.WorkflowStepTypePK;
+import com.echothree.model.data.workflow.common.pk.WorkflowTriggerPK;
 import com.echothree.model.data.workflow.server.entity.Workflow;
 import com.echothree.model.data.workflow.server.entity.WorkflowDescription;
 import com.echothree.model.data.workflow.server.entity.WorkflowDestination;
@@ -4259,15 +4260,25 @@ public class WorkflowControl
         return workflowTrigger == null ? null : workflowTrigger.getTriggerTime();
     }
     
-    public List<WorkflowTrigger> getWorkflowTriggersByTriggerTime(Long triggerTime) {
-        var query = session.applyLimit(session.getDslContext()
+    public List<WorkflowTrigger> getWorkflowTriggersByTriggerTimeForUpdate(Long triggerTime, Long lastTriggerTime,
+            WorkflowTriggerPK lastWorkflowTriggerPK, int limit) {
+        var baseQuery = session.getDslContext()
                 .select(WorkflowTriggers.fields())
                 .from(WorkflowTriggers)
-                .where(WorkflowTriggers.TRIGGER_TIME.lt(triggerTime))
-                .orderBy(WorkflowTriggers.TRIGGER_TIME, WorkflowTriggers.WORKFLOW_TRIGGER),
-                WorkflowTriggerFactory.class);
+                .where(WorkflowTriggers.TRIGGER_TIME.lt(triggerTime),
+                        WorkflowTriggers.ERRORS_OCCURRED.isNull().or(WorkflowTriggers.ERRORS_OCCURRED.eq(false)));
 
-        return workflowTriggerFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+        var remainingTriggers = lastWorkflowTriggerPK == null ? baseQuery
+                : baseQuery.and(WorkflowTriggers.TRIGGER_TIME.gt(lastTriggerTime)
+                        .or(WorkflowTriggers.TRIGGER_TIME.eq(lastTriggerTime)
+                                .and(WorkflowTriggers.WORKFLOW_TRIGGER.gt(lastWorkflowTriggerPK))));
+
+        var query = remainingTriggers
+                .orderBy(WorkflowTriggers.TRIGGER_TIME, WorkflowTriggers.WORKFLOW_TRIGGER)
+                .limit(limit)
+                .forUpdate();
+
+        return workflowTriggerFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
     }
     
     public void removeWorkflowTrigger(WorkflowTrigger workflowTrigger) {

@@ -94,12 +94,12 @@ public class UserVisitLogic
         }
     }
     
-    public void removeInvalidatedUserVisits() {
-        for(var userVisit: userControl.getInvalidatedUserVisits()) {
-            userVisit = userVisitFactory.getEntityFromPK(EntityPermission.READ_WRITE, userVisit.getPrimaryKey());
-            
-            userControl.removeUserVisit(userVisit);
-        }
+    public int removeInvalidatedUserVisits(final int limit) {
+        var userVisits = userControl.getInvalidatedUserVisitsForUpdate(limit);
+
+        userVisits.forEach(userControl::removeUserVisit);
+
+        return userVisits.size();
     }
     
     /** Disassociate any Party from the specified UserVisit by deleting the UserSession, keep all the Preferred* properties.

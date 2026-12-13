@@ -357,17 +357,18 @@ public class UserControl
         userKey.store();
     }
     
-    public List<UserKey> getInactiveUserKeys(Long inactiveTime) {
-        var query = session.applyLimit(session.getDslContext()
+    public List<UserKey> getInactiveUserKeysForUpdate(Long inactiveTime, int limit) {
+        var query = session.getDslContext()
                 .select(UserKeys.fields())
                 .from(UserKeys)
                 .join(UserKeyDetails).onKey(USER_KEYS_ACTIVE_DETAIL_FK)
                 .join(UserKeyStatuses).onKey(USER_KEY_STATUSES_USER_KEY_FK)
                 .where(UserKeyStatuses.LAST_SEEN_TIME.lt(session.getStartTime() - inactiveTime))
-                .orderBy(UserKeys.USER_KEY),
-                UserKeyFactory.class);
+                .orderBy(UserKeyStatuses.LAST_SEEN_TIME, UserKeys.USER_KEY)
+                .limit(limit)
+                .forUpdate();
 
-        return userKeyFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+        return userKeyFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
     }
 
     public void removeUserKey(final UserKey userKey) {
@@ -1049,16 +1050,17 @@ public class UserControl
         return getUserVisitsByUserKey(userKey, EntityPermission.READ_WRITE);
     }
 
-    public List<UserVisit> getInvalidatedUserVisits() {
-        var query = session.applyLimit(session.getDslContext()
+    public List<UserVisit> getInvalidatedUserVisitsForUpdate(int limit) {
+        var query = session.getDslContext()
                 .select(UserVisits.fields())
                 .from(UserVisits)
                 .where(UserVisits.RETAIN_UNTIL_TIME.lt(session.getStartTime()),
                         UserVisits.THRU_TIME.ne(Session.MAX_TIME))
-                .orderBy(UserVisits.USER_VISIT),
-                UserVisitFactory.class);
+                .orderBy(UserVisits.RETAIN_UNTIL_TIME, UserVisits.USER_VISIT)
+                .limit(limit)
+                .forUpdate();
 
-        return userVisitFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+        return userVisitFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
     }
 
     // --------------------------------------------------------------------------------
