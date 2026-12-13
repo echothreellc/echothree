@@ -342,11 +342,14 @@
             <fileset dir="${dir.home}/build/jars">
                 <include name="echothree-server.jar" />
             </fileset>
-            <fileset dir="${dir.home}/build/lib">
+            <zipfileset dir="${dir.home}/build/lib" prefix="lib">
+                <include name="classgraph.jar" />
+                <include name="classgraph-base.jar" />
+                <include name="classgraph-classpath.jar" />
+                <include name="classgraph-vfs.jar" />
                 <include name="avro.jar" />
                 <include name="antlr4-runtime.jar" />
                 <include name="caffeine.jar" />
-                <include name="classgraph.jar" />
                 <include name="cloudevents-api.jar" />
                 <include name="cloudevents-core.jar" />
                 <include name="cloudevents-json-jackson.jar" />
@@ -383,7 +386,7 @@
                 <include name="validation-api.jar" />
                 <include name="xercesImpl.jar" />
                 <include name="xml-apis.jar" />
-            </fileset>
+            </zipfileset>
         </ear>
     </target>
   

@@ -25,6 +25,7 @@ import graphql.annotations.processor.GraphQLAnnotations;
 import graphql.schema.GraphQLSchema;
 import graphql.schema.GraphQLUnionType;
 import io.github.classgraph.ClassGraph;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GraphQlSchemaUtils {
@@ -82,14 +83,25 @@ public class GraphQlSchemaUtils {
     }
 
     private void buildSchema() {
+        var classLoader = GraphQlSchemaUtils.class.getClassLoader();
+
         try(var scan = new ClassGraph()
+                .enableClassLoaders(classLoader)
+                .enableClassInfo()
                 .acceptPackages("com.echothree.model.control")
                 .enableAnnotationInfo()
                 .scan()) {
-            var unionTypes = scan.getClassesWithAnnotation(GraphQLUnion.class.getName()).loadClasses();
+            var unionClasses = scan.getClassesWithAnnotation(GraphQLUnion.class.getName());
+            var unionTypes = new ArrayList<Class<?>>(unionClasses.size());
+
+            for(var unionClass : unionClasses) {
+                unionTypes.add(classLoader.loadClass(unionClass.getName()));
+            }
 
             readOnlySchema = buildSchema(true, unionTypes);
             schema = buildSchema(false, unionTypes);
+        } catch(ClassNotFoundException exception) {
+            throw new IllegalStateException("Unable to load a GraphQL union type", exception);
         }
     }
 
