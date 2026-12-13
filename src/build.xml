@@ -347,8 +347,6 @@
                 <include name="classgraph-base.jar" />
                 <include name="classgraph-classpath.jar" />
                 <include name="classgraph-vfs.jar" />
-            </zipfileset>
-            <fileset dir="${dir.home}/build/lib">
                 <include name="avro.jar" />
                 <include name="antlr4-runtime.jar" />
                 <include name="caffeine.jar" />
@@ -388,7 +386,7 @@
                 <include name="validation-api.jar" />
                 <include name="xercesImpl.jar" />
                 <include name="xml-apis.jar" />
-            </fileset>
+            </zipfileset>
         </ear>
     </target>
   
