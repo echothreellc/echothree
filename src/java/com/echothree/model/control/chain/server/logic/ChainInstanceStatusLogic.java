@@ -124,7 +124,9 @@ public class ChainInstanceStatusLogic
             }
         }
 
-        if(!hasNextChainActionSet) {
+        if(hasNextChainActionSet) {
+            chainInstanceStatus.store();
+        } else {
             chainControl.removeChainInstanceStatusByChainInstance(chainInstance);
         }
     }

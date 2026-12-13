@@ -20,7 +20,6 @@ import com.echothree.model.control.chain.server.control.ChainControl;
 import com.echothree.model.control.chain.server.logic.ChainInstanceStatusLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
@@ -52,20 +51,35 @@ public class ProcessChainInstanceStatusesCommand
         super(COMMAND_SECURITY_DEFINITION, false);
     }
 
+    private static final int CHAIN_INSTANCE_STATUS_COUNT = 10;
+    private static final long MAXIMUM_MILLISECONDS = 40 * 1000;
+
     @Override
     protected BaseResult execute() {
-        BasePK processedBy = getPartyPK();
-        var remainingTime = 2L * 60 * 1000; // 2 minutes
-        
-        for(var chainInstanceStatus: chainControl.getChainInstanceStatusesByNextChainActionSetTimeForUpdate(session.getStartTime())) {
-            var startTime = System.currentTimeMillis();
+        var startTime = session.getStartTime();
+        var exitTime = startTime + MAXIMUM_MILLISECONDS;
+        var processedBy = getPartyPK();
+        var totalProcessedCount = 0L;
 
-            chainInstanceStatusLogic.processChainInstanceStatus(session, chainInstanceStatus, processedBy);
-            
-            remainingTime -= System.currentTimeMillis() - startTime;
-            if(remainingTime < 0) {
+        while(System.currentTimeMillis() < exitTime) {
+            var chainInstanceStatuses = chainControl.getChainInstanceStatusesByNextChainActionSetTimeForUpdate(startTime, CHAIN_INSTANCE_STATUS_COUNT);
+
+            for(var chainInstanceStatus : chainInstanceStatuses) {
+                if(System.currentTimeMillis() >= exitTime) {
+                    break;
+                }
+
+                chainInstanceStatusLogic.processChainInstanceStatus(session, chainInstanceStatus, processedBy);
+                totalProcessedCount++;
+            }
+
+            if(chainInstanceStatuses.size() < CHAIN_INSTANCE_STATUS_COUNT) {
                 break;
             }
+        }
+
+        if(totalProcessedCount > 0) {
+            log.info("Processed {} chain instance statuses", totalProcessedCount);
         }
 
         return null;
