@@ -17,7 +17,9 @@
 package com.echothree.control.user.workflow.server.command;
 
 import com.echothree.model.control.party.common.PartyTypes;
+import com.echothree.model.control.workflow.server.control.WorkflowControl;
 import com.echothree.model.control.workflow.server.logic.WorkflowTriggerLogic;
+import com.echothree.model.data.workflow.common.pk.WorkflowTriggerPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
@@ -39,6 +41,9 @@ public class ProcessWorkflowTriggersCommand
     }
 
     @Inject
+    WorkflowControl workflowControl;
+
+    @Inject
     WorkflowTriggerLogic workflowTriggerLogic;
 
     
@@ -47,9 +52,47 @@ public class ProcessWorkflowTriggersCommand
         super(COMMAND_SECURITY_DEFINITION, false);
     }
 
+    private static final int WORKFLOW_TRIGGER_COUNT = 10;
+    private static final long MAXIMUM_MILLISECONDS = 40 * 1000;
+
     @Override
     protected BaseResult execute() {
-        workflowTriggerLogic.processWorkflowTriggers(session, this, getPartyPK());
+        var startTime = session.getStartTime();
+        var exitTime = startTime + MAXIMUM_MILLISECONDS;
+        var triggeredBy = getPartyPK();
+        var totalProcessedCount = 0L;
+        Long lastTriggerTime = null;
+        WorkflowTriggerPK lastWorkflowTriggerPK = null;
+
+        while(!hasExecutionErrors() && System.currentTimeMillis() < exitTime) {
+            var workflowTriggers = workflowControl.getWorkflowTriggersByTriggerTimeForUpdate(startTime, lastTriggerTime, lastWorkflowTriggerPK,
+                    WORKFLOW_TRIGGER_COUNT);
+
+            for(var workflowTrigger : workflowTriggers) {
+                if(System.currentTimeMillis() >= exitTime) {
+                    break;
+                }
+
+                // Some handlers leave the trigger queued. Advance using its original position.
+                lastTriggerTime = workflowTrigger.getTriggerTime();
+                lastWorkflowTriggerPK = workflowTrigger.getPrimaryKey();
+                workflowTriggerLogic.processWorkflowTrigger(session, this, workflowTrigger, triggeredBy);
+
+                if(hasExecutionErrors()) {
+                    break;
+                }
+
+                totalProcessedCount++;
+            }
+
+            if(workflowTriggers.size() < WORKFLOW_TRIGGER_COUNT) {
+                break;
+            }
+        }
+
+        if(totalProcessedCount > 0) {
+            log.info("Processed {} workflow triggers", totalProcessedCount);
+        }
 
         return null;
     }

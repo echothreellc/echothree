@@ -18,7 +18,6 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.model.control.core.server.control.EntityLockControl;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
@@ -48,11 +47,29 @@ public class RemovedExpiredEntityLocksCommand
         super(COMMAND_SECURITY_DEFINITION, false);
     }
 
+    private static final int ENTITY_LOCK_COUNT = 100;
+    private static final long MAXIMUM_MILLISECONDS = 45 * 1000;
+
     @Override
     protected BaseResult execute() {
-        Long lockExpirationTime = session.getStartTime() - 24 * 60 * 60 * 1000; // 24 hours
-        
-        entityLockControl.removeEntityLocksByLockExpirationTime(lockExpirationTime);
+        var startTime = session.getStartTime();
+        var exitTime = startTime + MAXIMUM_MILLISECONDS;
+        var lockExpirationTime = startTime - 24 * 60 * 60 * 1000; // 24 hours
+        var totalRemovedCount = 0L;
+
+        while(System.currentTimeMillis() < exitTime) {
+            var removedCount = entityLockControl.removeEntityLocksByLockExpirationTime(lockExpirationTime, ENTITY_LOCK_COUNT);
+
+            totalRemovedCount += removedCount;
+
+            if(removedCount < ENTITY_LOCK_COUNT) {
+                break;
+            }
+        }
+
+        if(totalRemovedCount > 0) {
+            log.info("Removed {} expired entity locks", totalRemovedCount);
+        }
         
         return null;
     }

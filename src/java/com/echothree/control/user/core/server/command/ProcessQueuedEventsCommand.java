@@ -18,6 +18,7 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.data.core.server.entity.EventSubscriber;
+import com.echothree.model.data.core.server.entity.QueuedEvent;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
@@ -26,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.enterprise.context.Dependent;
-import javax.inject.Inject;
 
 @Dependent
 public class ProcessQueuedEventsCommand
@@ -39,60 +39,67 @@ public class ProcessQueuedEventsCommand
                 new PartyTypeDefinition(PartyTypes.UTILITY.name(), null)
         ));
     }
-
     
     /** Creates a new instance of ProcessQueuedEventsCommand */
     public ProcessQueuedEventsCommand() {
         super(COMMAND_SECURITY_DEFINITION, false);
     }
 
+    private static final int QUEUED_EVENT_COUNT = 100;
+    private static final long MAXIMUM_MILLISECONDS = 45 * 1000;
+
+    private void processQueuedEvent(QueuedEvent queuedEvent) {
+        var event = queuedEvent.getEvent();
+        var eventSubscribers = new HashSet<EventSubscriber>();
+        var eventType = event.getEventType();
+        var entityInstance = event.getEntityInstance();
+        var entityType = entityInstance.getEntityType();
+        var eventSubscriberEventTypes = eventControl.getEventSubscriberEventTypes(eventType);
+        var eventSubscriberEntityTypes = eventControl.getEventSubscriberEntityTypes(entityType, eventType);
+        var eventSubscriberEntityInstances = eventControl.getEventSubscriberEntityInstances(entityInstance, eventType);
+
+        eventSubscriberEventTypes.stream().map((eventSubscriberEventType) -> eventSubscriberEventType.getEventSubscriber()).filter((eventSubscriber) -> !eventSubscribers.contains(eventSubscriber)).map((eventSubscriber) -> {
+            eventControl.createQueuedSubscriberEvent(eventSubscriber, event);
+            return eventSubscriber;
+        }).forEach(eventSubscribers::add);
+
+        eventSubscriberEntityTypes.stream().map((eventSubscriberEntityType) -> eventSubscriberEntityType.getEventSubscriber()).filter((eventSubscriber) -> !eventSubscribers.contains(eventSubscriber)).map((eventSubscriber) -> {
+            eventControl.createQueuedSubscriberEvent(eventSubscriber, event);
+            return eventSubscriber;
+        }).forEach(eventSubscribers::add);
+
+        eventSubscriberEntityInstances.stream().map((eventSubscriberEntityInstance) -> eventSubscriberEntityInstance.getEventSubscriber()).filter((eventSubscriber) -> !eventSubscribers.contains(eventSubscriber)).map((eventSubscriber) -> {
+            eventControl.createQueuedSubscriberEvent(eventSubscriber, event);
+            return eventSubscriber;
+        }).forEach(eventSubscribers::add);
+
+        eventControl.removeQueuedEvent(queuedEvent);
+    }
+
     @Override
     protected BaseResult execute() {
-        var remainingTime = 50L * 1000; // 50 seconds
-        var queuedEvents = eventControl.getQueuedEventsForUpdate();
+        var exitTime = session.getStartTime() + MAXIMUM_MILLISECONDS;
+        var totalProcessedCount = 0L;
 
-        for(var queuedEvent : queuedEvents) {
-            var startTime = System.currentTimeMillis();
-            Set<EventSubscriber> eventSubscribers = new HashSet<>();
-            var event = queuedEvent.getEvent();
+        while(System.currentTimeMillis() < exitTime) {
+            var queuedEvents = eventControl.getQueuedEventsForUpdate(QUEUED_EVENT_COUNT);
 
-            if(event != null) {
-                // TODO: this should not be necessary, bug 444
-                var eventType = event.getEventType();
-                var entityInstance = event.getEntityInstance();
-                var entityType = entityInstance.getEntityType();
-                var eventSubscriberEventTypes = eventControl.getEventSubscriberEventTypes(eventType);
-                var eventSubscriberEntityTypes = eventControl.getEventSubscriberEntityTypes(entityType, eventType);
-                var eventSubscriberEntityInstances = eventControl.getEventSubscriberEntityInstances(entityInstance, eventType);
-
-                eventSubscriberEventTypes.stream().map((eventSubscriberEventType) -> eventSubscriberEventType.getEventSubscriber()).filter((eventSubscriber) -> !eventSubscribers.contains(eventSubscriber)).map((eventSubscriber) -> {
-                    eventControl.createQueuedSubscriberEvent(eventSubscriber, event);
-                    return eventSubscriber;
-                }).forEach((eventSubscriber) -> {
-                    eventSubscribers.add(eventSubscriber);
-                });
-
-                eventSubscriberEntityTypes.stream().map((eventSubscriberEntityType) -> eventSubscriberEntityType.getEventSubscriber()).filter((eventSubscriber) -> !eventSubscribers.contains(eventSubscriber)).map((eventSubscriber) -> {
-                    eventControl.createQueuedSubscriberEvent(eventSubscriber, event);
-                    return eventSubscriber;
-                }).forEach((eventSubscriber) -> {
-                    eventSubscribers.add(eventSubscriber);
-                });
-                
-                eventSubscriberEntityInstances.stream().map((eventSubscriberEntityInstance) -> eventSubscriberEntityInstance.getEventSubscriber()).filter((eventSubscriber) -> !eventSubscribers.contains(eventSubscriber)).map((eventSubscriber) -> {
-                    eventControl.createQueuedSubscriberEvent(eventSubscriber, event);
-                    return eventSubscriber;
-                }).forEach((eventSubscriber) -> {
-                    eventSubscribers.add(eventSubscriber);
-                });
-
-                eventControl.removeQueuedEvent(queuedEvent);
-
-                remainingTime -= System.currentTimeMillis() - startTime;
-                if(remainingTime < 0) {
+            for(var queuedEvent : queuedEvents) {
+                if(System.currentTimeMillis() >= exitTime) {
                     break;
                 }
+
+                processQueuedEvent(queuedEvent);
+                totalProcessedCount++;
             }
+
+            if(queuedEvents.size() < QUEUED_EVENT_COUNT) {
+                break;
+            }
+        }
+
+        if(totalProcessedCount > 0) {
+            log.info("Processed {} queued events", totalProcessedCount);
         }
 
         return null;

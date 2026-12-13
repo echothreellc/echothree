@@ -446,15 +446,21 @@ public class EntityLockControl
         return isLocked;
     }
     
-    public void removeEntityLocksByLockExpirationTime(final Long lockExpirationTime) {
+    public int removeEntityLocksByLockExpirationTime(final Long lockExpirationTime, final int limit) {
+        int removedCount;
+
         try {
-            session.getDslContext()
+            removedCount = session.getDslContext()
                     .deleteFrom(EntityLocks)
                     .where(EntityLocks.LOCK_EXPIRATION_TIME.lt(lockExpirationTime))
+                    .orderBy(EntityLocks.LOCK_EXPIRATION_TIME, EntityLocks.LOCK_TARGET_ENTITY_INSTANCE)
+                    .limit(limit)
                     .execute();
         } catch(DataAccessException e) {
             throw new PersistenceDatabaseException(e);
         }
+
+        return removedCount;
     }
     
 }

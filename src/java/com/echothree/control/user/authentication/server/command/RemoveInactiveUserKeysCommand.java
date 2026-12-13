@@ -19,7 +19,6 @@ package com.echothree.control.user.authentication.server.command;
 import com.echothree.control.user.authentication.common.form.RemoveInactiveUserKeysForm;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.user.server.logic.UserKeyLogic;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.common.command.BaseResult;
@@ -55,13 +54,29 @@ public class RemoveInactiveUserKeysCommand
     public RemoveInactiveUserKeysCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
-    
+
+    private static final int USER_KEY_COUNT = 100;
+    private static final long MAXIMUM_MILLISECONDS = 45 * 1000;
+
     @Override
     protected BaseResult execute() {
-        Long maximumTime = 2L * 60 * 1000; // 2 minutes
+        var exitTime = session.getStartTime() + MAXIMUM_MILLISECONDS;
         var inactiveTime = Long.valueOf(form.getInactiveTime());
-        
-        userKeyLogic.removeInactiveUserKeys(maximumTime, inactiveTime);
+        var totalRemovedCount = 0L;
+
+        while(System.currentTimeMillis() < exitTime) {
+            var removedCount = userKeyLogic.removeInactiveUserKeys(inactiveTime, USER_KEY_COUNT);
+
+            totalRemovedCount += removedCount;
+
+            if(removedCount < USER_KEY_COUNT) {
+                break;
+            }
+        }
+
+        if(totalRemovedCount > 0) {
+            log.info("Removed {} inactive user keys", totalRemovedCount);
+        }
         
         return null;
     }

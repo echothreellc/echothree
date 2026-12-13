@@ -21,26 +21,16 @@ import com.echothree.model.control.core.common.EntityTypes;
 import com.echothree.model.control.order.server.trigger.OrderTrigger;
 import com.echothree.model.control.printer.server.trigger.PrinterGroupJobTrigger;
 import com.echothree.model.control.training.server.trigger.PartyTrainingClassTrigger;
-import com.echothree.model.control.workflow.server.control.WorkflowControl;
 import com.echothree.model.control.workflow.server.trigger.EntityTypeTrigger;
 import com.echothree.model.data.party.common.pk.PartyPK;
 import com.echothree.model.data.workflow.server.entity.WorkflowTrigger;
-import com.echothree.model.data.workflow.server.factory.WorkflowTriggerFactory;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
-import com.echothree.util.server.persistence.EntityPermission;
 import com.echothree.util.server.persistence.Session;
 import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Inject;
 
 @ApplicationScoped
 public class WorkflowTriggerLogic {
-
-    @Inject
-    WorkflowTriggerFactory workflowTriggerFactory;
-
-    @Inject
-    WorkflowControl workflowControl;
 
     protected WorkflowTriggerLogic() {
         super();
@@ -67,7 +57,7 @@ public class WorkflowTriggerLogic {
         return result;
     }
     
-    private void processWorkflowTrigger(final Session session, final ExecutionErrorAccumulator eea, final WorkflowTrigger workflowTrigger, final PartyPK triggeredBy) {
+    public void processWorkflowTrigger(final Session session, final ExecutionErrorAccumulator eea, final WorkflowTrigger workflowTrigger, final PartyPK triggeredBy) {
         var workflowEntityStatus = workflowTrigger.getWorkflowEntityStatusForUpdate();
         var entityInstance = workflowEntityStatus.getEntityInstance();
         var entityTypeDetail = entityInstance.getEntityType().getLastDetail();
@@ -75,33 +65,12 @@ public class WorkflowTriggerLogic {
         var componentVendorName = entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName();
         var entityTypeTrigger = locateTrigger(eea, componentVendorName, entityTypeName);
         
-        if(eea == null || !eea.hasExecutionErrors()) {
+        if(!eea.hasExecutionErrors()) {
             entityTypeTrigger.handleTrigger(session, eea, workflowEntityStatus, triggeredBy);
         }
-    }
-    
-    public void processWorkflowTriggers(final Session session, final ExecutionErrorAccumulator eea, final PartyPK triggeredBy) {
-        var remainingTime = 1L * 50 * 1000; // 1 minute
-        
-        for(var workflowTrigger : workflowControl.getWorkflowTriggersByTriggerTime(session.getStartTime())) {
-            var errorsOccurred = workflowTrigger.getErrorsOccurred();
 
-            if(errorsOccurred == null || errorsOccurred == false) {
-                var startTime = System.currentTimeMillis();
-
-                workflowTrigger = workflowTriggerFactory.getEntityFromPK(EntityPermission.READ_WRITE, workflowTrigger.getPrimaryKey());
-                processWorkflowTrigger(session, eea, workflowTrigger, triggeredBy);
-
-                if(eea.hasExecutionErrors()) {
-                    workflowTrigger.setErrorsOccurred(true);
-                    break;
-                } else {
-                    remainingTime -= System.currentTimeMillis() - startTime;
-                    if(remainingTime < 0) {
-                        break;
-                    }
-                }
-            }
+        if(eea.hasExecutionErrors()) {
+            workflowTrigger.setErrorsOccurred(true);
         }
     }
 

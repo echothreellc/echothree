@@ -98,15 +98,19 @@ public class IdempotentResponseControl
         idempotentResponseFactory.remove(idempotentResponsePKs);
     }
 
-    public void removeIdempotentResponsesByRetainUntilTime(Long retainUntilTime) {
+    public int removeIdempotentResponsesByRetainUntilTime(Long retainUntilTime, int limit) {
         var idempotentResponsePKs = session.getDslContext()
                 .select(IdempotentResponses.IDEMPOTENT_RESPONSE)
                 .from(IdempotentResponses)
                 .where(IdempotentResponses.RETAIN_UNTIL_TIME.le(retainUntilTime))
+                .orderBy(IdempotentResponses.RETAIN_UNTIL_TIME, IdempotentResponses.IDEMPOTENT_RESPONSE)
+                .limit(limit)
                 .forUpdate()
                 .fetch(IdempotentResponses.IDEMPOTENT_RESPONSE);
 
         idempotentResponseFactory.remove(idempotentResponsePKs);
+
+        return idempotentResponsePKs.size();
     }
 
 }

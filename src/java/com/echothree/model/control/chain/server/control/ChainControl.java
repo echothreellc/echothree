@@ -3716,28 +3716,16 @@ public class ChainControl
         return getChainInstanceStatusesByNextChainActionSet(nextChainActionSet, EntityPermission.READ_WRITE);
     }
 
-    public List<ChainInstanceStatus> getChainInstanceStatusesByNextChainActionSetTime(Long nextChainActionSetTime, EntityPermission entityPermission) {
-        var baseQuery = session.getDslContext()
+    public List<ChainInstanceStatus> getChainInstanceStatusesByNextChainActionSetTimeForUpdate(Long nextChainActionSetTime, int limit) {
+        var query = session.getDslContext()
                 .select(ChainInstanceStatuses.fields())
                 .from(ChainInstanceStatuses)
-                .where(ChainInstanceStatuses.NEXT_CHAIN_ACTION_SET_TIME.lt(nextChainActionSetTime));
+                .where(ChainInstanceStatuses.NEXT_CHAIN_ACTION_SET_TIME.lt(nextChainActionSetTime))
+                .orderBy(ChainInstanceStatuses.NEXT_CHAIN_ACTION_SET_TIME, ChainInstanceStatuses.CHAIN_INSTANCE_STATUS)
+                .limit(limit)
+                .forUpdate();
 
-        var query = switch(entityPermission) {
-            case READ_ONLY -> session.applyLimit(baseQuery
-                    .orderBy(ChainInstanceStatuses.NEXT_CHAIN_ACTION_SET_TIME),
-                    ChainInstanceStatusFactory.class);
-            case READ_WRITE -> baseQuery.forUpdate();
-        };
-
-        return chainInstanceStatusFactory.getEntitiesFromQuery(entityPermission, query);
-    }
-
-    public List<ChainInstanceStatus> getChainInstanceStatusesByNextChainActionSetTime(Long nextChainActionSetTime) {
-        return getChainInstanceStatusesByNextChainActionSetTime(nextChainActionSetTime, EntityPermission.READ_ONLY);
-    }
-
-    public List<ChainInstanceStatus> getChainInstanceStatusesByNextChainActionSetTimeForUpdate(Long nextChainActionSetTime) {
-        return getChainInstanceStatusesByNextChainActionSetTime(nextChainActionSetTime, EntityPermission.READ_WRITE);
+        return chainInstanceStatusFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
     }
 
     public ChainInstanceStatusTransfer getChainInstanceStatusTransfer(UserVisit userVisit, ChainInstanceStatus chainInstanceStatus) {
