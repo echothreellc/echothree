@@ -38,6 +38,7 @@ import com.google.common.net.MediaType;
 import static com.google.common.net.MediaType.JSON_UTF_8;
 import graphql.introspection.IntrospectionQuery;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutionException;
 import javax.naming.NamingException;
@@ -105,7 +106,7 @@ public class GraphQlServlet
                             new GraphQlRequest(query, variables, operationName)), request, response);
                 } else {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                    log.info("Bad GET request: path was not \"/schema.json\" or no query variable named \"query\" given");
+                    log.info("Bad GraphQL GET request: path was not \"/schema.json\" or no query variable named \"query\" given");
                 }
             }
         };
@@ -117,16 +118,20 @@ public class GraphQlServlet
                 var contentType = request.getContentType();
                 var mediaType = MediaType.parse(contentType);
 
-                if(GRAPHQL.equals(mediaType) || GRAPHQL_UTF_8.equals(mediaType)) {
-                    var query = CharStreams.toString(request.getReader());
+                var rawGraphQl = GRAPHQL.equals(mediaType) || GRAPHQL_UTF_8.equals(mediaType);
+                if(rawGraphQl || JSON.equals(mediaType) || JSON_UTF_8.equals(mediaType)) {
+                    String body;
 
-                    query(queryInvoker, invocationInputFactory.create(
-                            new GraphQlRequest(query, null, null)), request, response);
-                } else if(JSON.equals(mediaType) || JSON_UTF_8.equals(mediaType)) {
-                    var json = CharStreams.toString(request.getReader());
+                    try(var reader = new InputStreamReader(request.getInputStream(), StandardCharsets.UTF_8)) {
+                        body = CharStreams.toString(reader);
+                    }
 
-                    query(queryInvoker, invocationInputFactory.create(
-                            new GraphQlRequest(json)), request, response);
+                    var graphQlRequest = rawGraphQl ? new GraphQlRequest(body, null, null) : new GraphQlRequest(body);
+
+                    query(queryInvoker, invocationInputFactory.create(graphQlRequest), request, response);
+                } else {
+                    response.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
+                    log.info("Bad GraphQL POST request: unsupported Content-Type");
                 }
             } catch (Exception e) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -147,8 +152,7 @@ public class GraphQlServlet
 
     private void doRequest(HttpServletRequest request, HttpServletResponse response, HttpRequestHandler handler, AsyncContext asyncContext) {
         try {
-            if(request.getScheme().equals(SCHEME_HTTPS))
-            {
+            if(request.getScheme().equals(SCHEME_HTTPS)) {
                 handler.handle(request, response);
             } else {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
