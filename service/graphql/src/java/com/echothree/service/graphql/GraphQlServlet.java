@@ -119,7 +119,6 @@ public class GraphQlServlet
                 var mediaType = MediaType.parse(contentType);
 
                 var rawGraphQl = GRAPHQL.equals(mediaType) || GRAPHQL_UTF_8.equals(mediaType);
-
                 if(rawGraphQl || JSON.equals(mediaType) || JSON_UTF_8.equals(mediaType)) {
                     String body;
 
