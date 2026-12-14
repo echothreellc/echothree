@@ -38,6 +38,7 @@ import com.google.common.net.MediaType;
 import static com.google.common.net.MediaType.JSON_UTF_8;
 import graphql.introspection.IntrospectionQuery;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutionException;
 import javax.naming.NamingException;
@@ -117,16 +118,18 @@ public class GraphQlServlet
                 var contentType = request.getContentType();
                 var mediaType = MediaType.parse(contentType);
 
-                if(GRAPHQL.equals(mediaType) || GRAPHQL_UTF_8.equals(mediaType)) {
-                    var query = CharStreams.toString(request.getReader());
+                var rawGraphQl = GRAPHQL.equals(mediaType) || GRAPHQL_UTF_8.equals(mediaType);
 
-                    query(queryInvoker, invocationInputFactory.create(
-                            new GraphQlRequest(query, null, null)), request, response);
-                } else if(JSON.equals(mediaType) || JSON_UTF_8.equals(mediaType)) {
-                    var json = CharStreams.toString(request.getReader());
+                if(rawGraphQl || JSON.equals(mediaType) || JSON_UTF_8.equals(mediaType)) {
+                    String body;
 
-                    query(queryInvoker, invocationInputFactory.create(
-                            new GraphQlRequest(json)), request, response);
+                    try(var reader = new InputStreamReader(request.getInputStream(), StandardCharsets.UTF_8)) {
+                        body = CharStreams.toString(reader);
+                    }
+
+                    var graphQlRequest = rawGraphQl ? new GraphQlRequest(body, null, null) : new GraphQlRequest(body);
+
+                    query(queryInvoker, invocationInputFactory.create(graphQlRequest), request, response);
                 }
             } catch (Exception e) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
