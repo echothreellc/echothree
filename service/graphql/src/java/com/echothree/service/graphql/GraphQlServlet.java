@@ -106,7 +106,7 @@ public class GraphQlServlet
                             new GraphQlRequest(query, variables, operationName)), request, response);
                 } else {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                    log.info("Bad GET request: path was not \"/schema.json\" or no query variable named \"query\" given");
+                    log.info("Bad GraphQL GET request: path was not \"/schema.json\" or no query variable named \"query\" given");
                 }
             }
         };
@@ -129,6 +129,9 @@ public class GraphQlServlet
                     var graphQlRequest = rawGraphQl ? new GraphQlRequest(body, null, null) : new GraphQlRequest(body);
 
                     query(queryInvoker, invocationInputFactory.create(graphQlRequest), request, response);
+                } else {
+                    response.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
+                    log.info("Bad GraphQL POST request: unsupported Content-Type");
                 }
             } catch (Exception e) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -149,8 +152,7 @@ public class GraphQlServlet
 
     private void doRequest(HttpServletRequest request, HttpServletResponse response, HttpRequestHandler handler, AsyncContext asyncContext) {
         try {
-            if(request.getScheme().equals(SCHEME_HTTPS))
-            {
+            if(request.getScheme().equals(SCHEME_HTTPS)) {
                 handler.handle(request, response);
             } else {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
