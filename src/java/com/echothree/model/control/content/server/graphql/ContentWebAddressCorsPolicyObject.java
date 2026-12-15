@@ -16,12 +16,13 @@
 
 package com.echothree.model.control.content.server.graphql;
 
+import com.echothree.model.control.core.server.graphql.CoreSecurityUtils;
+import com.echothree.model.control.core.server.graphql.ServiceObject;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
 import com.echothree.model.data.content.server.entity.ContentWebAddressCorsPolicy;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
-import graphql.annotations.annotationTypes.GraphQLNonNull;
 import graphql.schema.DataFetchingEnvironment;
 
 @GraphQLDescription("CORS approval for a web address and service on its standard port")
@@ -45,10 +46,10 @@ public class ContentWebAddressCorsPolicyObject
     }
 
     @GraphQLField
-    @GraphQLDescription("HTTP or HTTPS")
-    @GraphQLNonNull
-    public String getServiceName() {
-        return contentWebAddressCorsPolicy.getService().getLastDetail().getServiceName();
+    @GraphQLDescription("service")
+    public ServiceObject getService(final DataFetchingEnvironment env) {
+        return CoreSecurityUtils.getHasServiceAccess(env)
+                ? new ServiceObject(contentWebAddressCorsPolicy.getService()) : null;
     }
 
 }

@@ -81,6 +81,7 @@ import com.echothree.control.user.core.server.command.GetMimeTypeUsageTypeComman
 import com.echothree.control.user.core.server.command.GetMimeTypeUsageTypesCommand;
 import com.echothree.control.user.core.server.command.GetMimeTypeUsagesCommand;
 import com.echothree.control.user.core.server.command.GetMimeTypesCommand;
+import com.echothree.control.user.core.server.command.GetServiceCommand;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import graphql.schema.DataFetchingEnvironment;
 
@@ -348,6 +349,10 @@ public interface CoreSecurityUtils {
 
     static boolean getHasLinkTypeTranslationsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetLinkTypeTranslationsCommand.class);
+    }
+
+    static boolean getHasServiceAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServiceCommand.class);
     }
 
 }
