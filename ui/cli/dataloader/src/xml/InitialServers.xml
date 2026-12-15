@@ -15,10 +15,10 @@
         <service serviceName="DomainUDP" port="53" protocolName="UDP" isDefault="false" sortOrder="1">
             <serviceDescription languageIsoName="en" description="Domain Name Service (UDP)" />
         </service>
-        <service serviceName="HTTP" port="80" protocolName="TCP" isDefault="true" sortOrder="1">
+        <service serviceName="HTTP" port="80" protocolName="TCP" isDefault="false" sortOrder="1">
             <serviceDescription languageIsoName="en" description="Hypertext Transfer Protocol" />
         </service>
-        <service serviceName="HTTPS" port="443" protocolName="TCP" isDefault="false" sortOrder="1">
+        <service serviceName="HTTPS" port="443" protocolName="TCP" isDefault="true" sortOrder="1">
             <serviceDescription languageIsoName="en" description="Hypertext Transfer Protocol Secure" />
         </service>
         <service serviceName="FTP" port="21" protocolName="TCP" isDefault="false" sortOrder="1">
