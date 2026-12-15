@@ -129,6 +129,8 @@ public interface AttributeConstants {
     String CONTENT_PAGE_AREAS = "contentPageAreas";
     String CONTENT_WEB_ADDRESSES = "contentWebAddresses";
     String CONTENT_WEB_ADDRESS = "contentWebAddress";
+    String CONTENT_WEB_ADDRESS_CORS_POLICY = "contentWebAddressCorsPolicy";
+    String CONTENT_WEB_ADDRESS_CORS_POLICIES = "contentWebAddressCorsPolicies";
     String CONTENT_WEB_ADDRESS_DESCRIPTION = "contentWebAddressDescription";
     String CONTENT_WEB_ADDRESS_DESCRIPTIONS = "contentWebAddressDescriptions";
     String ENTITY_ATTRIBUTE_TRANSLATION = "entityAttributeTranslation";
