@@ -841,6 +841,9 @@
             <entityType entityTypeName="ContentWebAddressDescription" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Content Web Address Description" />
             </entityType>
+            <entityType entityTypeName="ContentWebAddressCorsPolicy" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeTranslation languageIsoName="en" description="Content Web Address CORS Policy" />
+            </entityType>
             <entityType entityTypeName="ContentWebAddressServer" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Content Web Address Server" />
             </entityType>

@@ -52,6 +52,7 @@
             includeAntRuntime="false">
             <classpath>
                 <pathelement location="./"/>
+                <pathelement location="../../build/service/graphql/classes" />
                 <fileset dir="../../lib">
                     <include name="**/*.jar"/>
                 </fileset>

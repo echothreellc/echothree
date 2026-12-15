@@ -57,6 +57,7 @@
         <dependency org="javax.servlet" name="javax.servlet-api" rev="3.1.0" conf="sources->sources" />
         <dependency org="javax.servlet" name="jstl" rev="1.2" conf="sources->sources" />
         <dependency org="javax.websocket" name="javax.websocket-api" rev="1.1" conf="sources->sources" />
+        <dependency org="javax.ws.rs" name="javax.ws.rs-api" rev="2.1.1" conf="sources->sources" />
         <dependency org="javax.validation" name="validation-api" rev="2.0.1.Final" conf="sources->sources" />
         <dependency org="jdom" name="jdom" rev="1.0" conf="sources->sources" />
         <dependency org="org.junit.jupiter" name="junit-jupiter" rev="6.1.1" conf="sources->sources" />
@@ -158,6 +159,7 @@
         <dependency org="javax.servlet" name="javax.servlet-api" rev="3.1.0" conf="javadoc->javadoc" />
         <dependency org="javax.validation" name="validation-api" rev="2.0.1.Final" conf="javadoc->javadoc" />
         <dependency org="javax.websocket" name="javax.websocket-api" rev="1.1" conf="javadoc->javadoc" />
+        <dependency org="javax.ws.rs" name="javax.ws.rs-api" rev="2.1.1" conf="javadoc->javadoc" />
         <dependency org="jdom" name="jdom" rev="1.0" conf="javadoc->javadoc" />
         <dependency org="org.junit.jupiter" name="junit-jupiter" rev="6.1.1" conf="javadoc->javadoc" />
         <dependency org="org.junit.platform" name="junit-platform-launcher" rev="6.1.1" conf="javadoc->javadoc" />
@@ -260,6 +262,7 @@
         <dependency org="javax.servlet" name="jstl" rev="1.2" conf="binaries->default" />
         <dependency org="javax.validation" name="validation-api" rev="2.0.1.Final" conf="binaries->default" />
         <dependency org="javax.websocket" name="javax.websocket-api" rev="1.1" conf="binaries->default" />
+        <dependency org="javax.ws.rs" name="javax.ws.rs-api" rev="2.1.1" conf="binaries->default" />
         <dependency org="jdom" name="jdom" rev="1.0" conf="binaries->default" />
         <dependency org="org.junit.jupiter" name="junit-jupiter" rev="6.1.1" conf="binaries->default" />
         <dependency org="org.junit.platform" name="junit-platform-launcher" rev="6.1.1" conf="binaries->default" />

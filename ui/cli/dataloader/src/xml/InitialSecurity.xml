@@ -5144,6 +5144,21 @@
                 <securityRoleDescription languageIsoName="en" description="Content Web Address Description" />
             </securityRole>
         </securityRoleGroup>
+        <securityRoleGroup securityRoleGroupName="ContentWebAddressCorsPolicy" parentSecurityRoleGroupName="ContentComponent" isDefault="false" sortOrder="1">
+            <securityRoleGroupDescription languageIsoName="en" description="Content Web Address CORS Policy" />
+            <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Content Web Address CORS Policy Create" />
+            </securityRole>
+            <securityRole securityRoleName="Delete" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Content Web Address CORS Policy Delete" />
+            </securityRole>
+            <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Content Web Address CORS Policy List" />
+            </securityRole>
+            <securityRole securityRoleName="Review" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Content Web Address CORS Policy Review" />
+            </securityRole>
+        </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="ContentWebAddressServer" parentSecurityRoleGroupName="ContentComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Content Web Address Server" />
             <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
@@ -9963,6 +9978,10 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddress" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddress" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddress" securityRoleName="Description" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddressCorsPolicy" securityRoleName="Create" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddressCorsPolicy" securityRoleName="Delete" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddressCorsPolicy" securityRoleName="List" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddressCorsPolicy" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddressServer" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddressServer" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ContentWebAddressServer" securityRoleName="List" />

@@ -18,8 +18,14 @@ package com.echothree.model.control.content.server.graphql;
 
 import com.echothree.model.control.content.server.control.ContentControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
+import com.echothree.model.control.graphql.server.graphql.count.Connections;
+import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
+import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
+import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
+import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
 import com.echothree.model.control.user.server.control.UserControl;
+import com.echothree.model.data.content.common.ContentWebAddressCorsPolicyConstants;
 import com.echothree.model.data.content.server.entity.ContentWebAddress;
 import com.echothree.model.data.content.server.entity.ContentWebAddressDetail;
 import com.echothree.util.server.persistence.Session;
@@ -27,7 +33,10 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import graphql.annotations.connection.GraphQLConnection;
 import graphql.schema.DataFetchingEnvironment;
+import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 @GraphQLDescription("content web address object")
 @GraphQLName("ContentWebAddress")
@@ -53,10 +62,33 @@ public class ContentWebAddressObject
     }
     
     @GraphQLField
-    @GraphQLDescription("content collection name")
+    @GraphQLDescription("content web address name")
     @GraphQLNonNull
     public String getContentWebAddressName() {
         return getContentWebAddressDetail().getContentWebAddressName();
+    }
+
+    @GraphQLField
+    @GraphQLDescription("active CORS approvals for this web address")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ContentWebAddressCorsPolicyObject> getContentWebAddressCorsPolicies(final DataFetchingEnvironment env) {
+        if(ContentSecurityUtils.getHasContentWebAddressCorsPoliciesAccess(env)) {
+            var contentControl = Session.getModelController(ContentControl.class);
+            var totalCount = contentControl.countContentWebAddressCorsPolicies(contentWebAddress);
+
+            try(var objectLimiter = new ObjectLimiter(env, ContentWebAddressCorsPolicyConstants.COMPONENT_VENDOR_NAME,
+                    ContentWebAddressCorsPolicyConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var entities = contentControl.getContentWebAddressCorsPolicies(contentWebAddress);
+                var contentWebAddressCorsPolicies = entities.stream()
+                        .map(ContentWebAddressCorsPolicyObject::new)
+                        .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                return new CountedObjects<>(objectLimiter, contentWebAddressCorsPolicies);
+            }
+        } else {
+            return Connections.emptyConnection();
+        }
     }
 
     @GraphQLField
