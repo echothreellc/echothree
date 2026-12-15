@@ -50,6 +50,12 @@ public class ContentWebAddressCorsPolicySchemaTest {
             var service = schema.getObjectType("Service");
             assertEquals("String!", GraphQLTypeUtil.simplePrint(service.getFieldDefinition("serviceName").getType()));
             assertEquals("Int!", GraphQLTypeUtil.simplePrint(service.getFieldDefinition("port").getType()));
+            assertEquals("Protocol", GraphQLTypeUtil.simplePrint(service.getFieldDefinition("protocol").getType()));
+            var protocol = schema.getObjectType("Protocol");
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(protocol.getFieldDefinition("protocolName").getType()));
+            assertEquals("String!", GraphQLTypeUtil.simplePrint(protocol.getFieldDefinition("description").getType()));
+            assertEquals("Boolean!", GraphQLTypeUtil.simplePrint(protocol.getFieldDefinition("isDefault").getType()));
+            assertEquals("Int!", GraphQLTypeUtil.simplePrint(protocol.getFieldDefinition("sortOrder").getType()));
             assertNull(type.getFieldDefinition("serviceName"));
             assertNull(type.getFieldDefinition("port"));
             assertNull(type.getFieldDefinition("allowCredentials"));

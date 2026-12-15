@@ -66,6 +66,13 @@ public class ServiceObject
     }
 
     @GraphQLField
+    @GraphQLDescription("protocol")
+    public ProtocolObject getProtocol(final DataFetchingEnvironment env) {
+        return CoreSecurityUtils.getHasProtocolAccess(env)
+                ? new ProtocolObject(getServiceDetail().getProtocol()) : null;
+    }
+
+    @GraphQLField
     @GraphQLDescription("is default")
     @GraphQLNonNull
     public boolean getIsDefault() {
