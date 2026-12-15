@@ -126,6 +126,8 @@ import com.echothree.control.user.content.server.command.GetContentPagesCommand;
 import com.echothree.control.user.content.server.command.GetContentSectionCommand;
 import com.echothree.control.user.content.server.command.GetContentSectionsCommand;
 import com.echothree.control.user.content.server.command.GetContentWebAddressCommand;
+import com.echothree.control.user.content.server.command.GetContentWebAddressCorsPoliciesCommand;
+import com.echothree.control.user.content.server.command.GetContentWebAddressCorsPolicyCommand;
 import com.echothree.control.user.content.server.command.GetContentWebAddressesCommand;
 import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.server.command.GetAppearanceCommand;
@@ -655,6 +657,7 @@ import com.echothree.model.control.content.server.graphql.ContentPageLayoutObjec
 import com.echothree.model.control.content.server.graphql.ContentPageObject;
 import com.echothree.model.control.content.server.graphql.ContentSectionObject;
 import com.echothree.model.control.content.server.graphql.ContentWebAddressObject;
+import com.echothree.model.control.content.server.graphql.ContentWebAddressCorsPolicyObject;
 import com.echothree.model.control.core.server.graphql.AppearanceObject;
 import com.echothree.model.control.core.server.graphql.ApplicationDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ApplicationEditorObject;
@@ -1000,6 +1003,7 @@ import com.echothree.model.data.content.common.ContentPageLayoutAreaConstants;
 import com.echothree.model.data.content.common.ContentPageLayoutConstants;
 import com.echothree.model.data.content.common.ContentSectionConstants;
 import com.echothree.model.data.content.common.ContentWebAddressConstants;
+import com.echothree.model.data.content.common.ContentWebAddressCorsPolicyConstants;
 import com.echothree.model.data.content.server.entity.ContentCatalog;
 import com.echothree.model.data.content.server.entity.ContentCatalogItem;
 import com.echothree.model.data.content.server.entity.ContentCategory;
@@ -1012,6 +1016,7 @@ import com.echothree.model.data.content.server.entity.ContentPageLayout;
 import com.echothree.model.data.content.server.entity.ContentPageLayoutArea;
 import com.echothree.model.data.content.server.entity.ContentSection;
 import com.echothree.model.data.content.server.entity.ContentWebAddress;
+import com.echothree.model.data.content.server.entity.ContentWebAddressCorsPolicy;
 import com.echothree.model.data.core.common.AppearanceConstants;
 import com.echothree.model.data.core.common.ApplicationConstants;
 import com.echothree.model.data.core.common.ApplicationDescriptionConstants;
@@ -7439,6 +7444,65 @@ public interface GraphQlQueries {
                             .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
 
                     data = new CountedObjects<>(objectLimiter, contentWebAddresses);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("contentWebAddressCorsPolicy")
+    static ContentWebAddressCorsPolicyObject contentWebAddressCorsPolicy(final DataFetchingEnvironment env,
+            @GraphQLName("contentWebAddressName") @GraphQLNonNull final String contentWebAddressName,
+            @GraphQLName("serviceName") @GraphQLNonNull final String serviceName) {
+        ContentWebAddressCorsPolicy contentWebAddressCorsPolicy;
+
+        try {
+            var commandForm = ContentUtil.getHome().getGetContentWebAddressCorsPolicyForm();
+
+            commandForm.setContentWebAddressName(contentWebAddressName);
+            commandForm.setServiceName(serviceName);
+
+            contentWebAddressCorsPolicy = CDI.current().select(GetContentWebAddressCorsPolicyCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch(NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return contentWebAddressCorsPolicy == null ? null : new ContentWebAddressCorsPolicyObject(contentWebAddressCorsPolicy);
+    }
+
+    @GraphQLField
+    @GraphQLName("contentWebAddressCorsPolicies")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<ContentWebAddressCorsPolicyObject> contentWebAddressCorsPolicies(final DataFetchingEnvironment env,
+            @GraphQLName("contentWebAddressName") @GraphQLNonNull final String contentWebAddressName) {
+        CountingPaginatedData<ContentWebAddressCorsPolicyObject> data;
+
+        try {
+            var commandForm = ContentUtil.getHome().getGetContentWebAddressCorsPoliciesForm();
+            var command = CDI.current().select(GetContentWebAddressCorsPoliciesCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setContentWebAddressName(contentWebAddressName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null || totalEntities == 0) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, ContentWebAddressCorsPolicyConstants.COMPONENT_VENDOR_NAME,
+                        ContentWebAddressCorsPolicyConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var entities = command.getEntitiesForGraphQl(userVisitPK, commandForm);
+
+                    var contentWebAddressCorsPolicies = entities.stream()
+                            .map(ContentWebAddressCorsPolicyObject::new)
+                            .collect(Collectors.toCollection(() -> new ArrayList<>(entities.size())));
+
+                    data = new CountedObjects<>(objectLimiter, contentWebAddressCorsPolicies);
                 }
             }
         } catch (NamingException ex) {

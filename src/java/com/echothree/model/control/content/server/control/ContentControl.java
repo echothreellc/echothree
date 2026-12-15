@@ -16,9 +16,6 @@
 
 package com.echothree.model.control.content.server.control;
 
-import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_PAGE_LAYOUT_AREAS_CONTENT_PAGE_AREA_TYPE_FK;
-import com.echothree.model.control.content.common.ContentCategories;
-import com.echothree.model.control.content.common.ContentSections;
 import com.echothree.model.control.content.common.choice.ContentCatalogChoicesBean;
 import com.echothree.model.control.content.common.choice.ContentCategoryChoicesBean;
 import com.echothree.model.control.content.common.choice.ContentCollectionChoicesBean;
@@ -44,6 +41,7 @@ import com.echothree.model.control.content.common.transfer.ContentPageLayoutTran
 import com.echothree.model.control.content.common.transfer.ContentPageTransfer;
 import com.echothree.model.control.content.common.transfer.ContentSectionDescriptionTransfer;
 import com.echothree.model.control.content.common.transfer.ContentSectionTransfer;
+import com.echothree.model.control.content.common.transfer.ContentWebAddressCorsPolicyTransfer;
 import com.echothree.model.control.content.common.transfer.ContentWebAddressDescriptionTransfer;
 import com.echothree.model.control.content.common.transfer.ContentWebAddressTransfer;
 import com.echothree.model.control.content.server.logic.ContentLogic;
@@ -65,6 +63,7 @@ import com.echothree.model.control.content.server.transfer.ContentPageLayoutTran
 import com.echothree.model.control.content.server.transfer.ContentPageTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentSectionDescriptionTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentSectionTransferCache;
+import com.echothree.model.control.content.server.transfer.ContentWebAddressCorsPolicyTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentWebAddressDescriptionTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentWebAddressTransferCache;
 import com.echothree.model.control.core.common.EventTypes;
@@ -111,6 +110,7 @@ import com.echothree.model.data.content.server.entity.ContentPageLayoutDescripti
 import com.echothree.model.data.content.server.entity.ContentSection;
 import com.echothree.model.data.content.server.entity.ContentSectionDescription;
 import com.echothree.model.data.content.server.entity.ContentWebAddress;
+import com.echothree.model.data.content.server.entity.ContentWebAddressCorsPolicy;
 import com.echothree.model.data.content.server.entity.ContentWebAddressDescription;
 import com.echothree.model.data.content.server.entity.ContentWebAddressServer;
 import com.echothree.model.data.content.server.factory.ContentCatalogDescriptionFactory;
@@ -147,6 +147,7 @@ import com.echothree.model.data.content.server.factory.ContentPageLayoutFactory;
 import com.echothree.model.data.content.server.factory.ContentSectionDescriptionFactory;
 import com.echothree.model.data.content.server.factory.ContentSectionDetailFactory;
 import com.echothree.model.data.content.server.factory.ContentSectionFactory;
+import com.echothree.model.data.content.server.factory.ContentWebAddressCorsPolicyFactory;
 import com.echothree.model.data.content.server.factory.ContentWebAddressDescriptionFactory;
 import com.echothree.model.data.content.server.factory.ContentWebAddressDetailFactory;
 import com.echothree.model.data.content.server.factory.ContentWebAddressFactory;
@@ -173,6 +174,7 @@ import com.echothree.model.data.content.server.value.ContentWebAddressDetailValu
 import com.echothree.model.data.core.server.entity.EntityInstance;
 import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.entity.Server;
+import com.echothree.model.data.core.server.entity.Service;
 import com.echothree.model.data.forum.server.entity.Forum;
 import com.echothree.model.data.inventory.server.entity.InventoryCondition;
 import com.echothree.model.data.item.server.entity.Item;
@@ -213,6 +215,7 @@ import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CO
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_PAGE_DETAILS_CONTENT_PAGE_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_PAGE_DETAILS_CONTENT_SECTION_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_PAGE_LAYOUTS_ACTIVE_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_PAGE_LAYOUT_AREAS_CONTENT_PAGE_AREA_TYPE_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_PAGE_LAYOUT_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_PAGE_LAYOUT_DETAILS_CONTENT_PAGE_LAYOUT_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_SECTIONS_ACTIVE_DETAIL_FK;
@@ -220,10 +223,12 @@ import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CO
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_SECTION_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_SECTION_DETAILS_CONTENT_SECTION_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESSES_ACTIVE_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_CORS_POLICIES_SERVICE_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_DETAILS_CONTENT_WEB_ADDRESS_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_SERVERS_SERVER_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVERS_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVICES_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.forum.ForumForeignKeys.FORUMS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.inventory.InventoryForeignKeys.INVENTORY_CONDITIONS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.item.ItemForeignKeys.ITEMS_LAST_DETAIL_FK;
@@ -265,12 +270,15 @@ import static com.echothree.model.jooq.server.tables.content.ContentPages.Conten
 import static com.echothree.model.jooq.server.tables.content.ContentSectionDescriptions.ContentSectionDescriptions;
 import static com.echothree.model.jooq.server.tables.content.ContentSectionDetails.ContentSectionDetails;
 import static com.echothree.model.jooq.server.tables.content.ContentSections.ContentSections;
+import static com.echothree.model.jooq.server.tables.content.ContentWebAddressCorsPolicies.ContentWebAddressCorsPolicies;
 import static com.echothree.model.jooq.server.tables.content.ContentWebAddressDescriptions.ContentWebAddressDescriptions;
 import static com.echothree.model.jooq.server.tables.content.ContentWebAddressDetails.ContentWebAddressDetails;
 import static com.echothree.model.jooq.server.tables.content.ContentWebAddressServers.ContentWebAddressServers;
 import static com.echothree.model.jooq.server.tables.content.ContentWebAddresses.ContentWebAddresses;
 import static com.echothree.model.jooq.server.tables.core.ServerDetails.ServerDetails;
 import static com.echothree.model.jooq.server.tables.core.Servers.Servers;
+import static com.echothree.model.jooq.server.tables.core.ServiceDetails.ServiceDetails;
+import static com.echothree.model.jooq.server.tables.core.Services.Services;
 import static com.echothree.model.jooq.server.tables.forum.ForumDetails.ForumDetails;
 import static com.echothree.model.jooq.server.tables.forum.Forums.Forums;
 import static com.echothree.model.jooq.server.tables.inventory.InventoryConditionDetails.InventoryConditionDetails;
@@ -290,12 +298,12 @@ import com.echothree.util.server.persistence.EntityPermission;
 import com.echothree.util.server.persistence.Session;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import javax.inject.Inject;
+import org.jooq.Condition;
 
 @CommandScope
 public class ContentControl
@@ -4911,6 +4919,7 @@ public class ContentControl
     
     public void deleteContentWebAddress(ContentWebAddress contentWebAddress, BasePK deletedBy) {
         deleteContentWebAddressDescriptionsByContentWebAddress(contentWebAddress, deletedBy);
+        deleteContentWebAddressCorsPoliciesByContentWebAddress(contentWebAddress, deletedBy);
         deleteContentWebAddressServersByContentWebAddress(contentWebAddress, deletedBy);
         contentWebAddress.getLastDetailForUpdate().setThruTime(session.getStartTime());
         contentWebAddress.setActiveDetail(null);
@@ -5149,5 +5158,111 @@ public class ContentControl
             deleteContentWebAddressServer(contentWebAddressServer, deletedBy);
         });
     }
-    
+
+    // --------------------------------------------------------------------------------
+    //   Content Web Address CORS Policies
+    // --------------------------------------------------------------------------------
+
+    @Inject
+    protected ContentWebAddressCorsPolicyFactory corsPolicyFactory;
+
+    @Inject
+    ContentWebAddressCorsPolicyTransferCache contentWebAddressCorsPolicyTransferCache;
+
+    public ContentWebAddressCorsPolicy createContentWebAddressCorsPolicy(ContentWebAddress contentWebAddress, Service service,
+            BasePK createdBy) {
+        var policy = corsPolicyFactory.create(contentWebAddress, service, session.getStartTime(), Session.MAX_TIME);
+
+        sendEvent(contentWebAddress.getPrimaryKey(), EventTypes.MODIFY, policy.getPrimaryKey(), EventTypes.CREATE, createdBy);
+
+        return policy;
+    }
+
+    public ContentWebAddressCorsPolicy getContentWebAddressCorsPolicy(ContentWebAddress contentWebAddress, Service service,
+            EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(ContentWebAddressCorsPolicies.fields())
+                .from(ContentWebAddressCorsPolicies)
+                .where(ContentWebAddressCorsPolicies.CONTENT_WEB_ADDRESS.eq(contentWebAddress.getPrimaryKey()),
+                        ContentWebAddressCorsPolicies.SERVICE.eq(service.getPrimaryKey()),
+                        ContentWebAddressCorsPolicies.THRU_TIME.eq(Session.MAX_TIME));
+
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return corsPolicyFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public ContentWebAddressCorsPolicy getContentWebAddressCorsPolicy(ContentWebAddress contentWebAddress, Service service) {
+        return getContentWebAddressCorsPolicy(contentWebAddress, service, EntityPermission.READ_ONLY);
+    }
+
+    public Long countContentWebAddressCorsPolicies(ContentWebAddress contentWebAddress) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ContentWebAddressCorsPolicies)
+                .where(ContentWebAddressCorsPolicies.CONTENT_WEB_ADDRESS.eq(contentWebAddress.getPrimaryKey()),
+                        ContentWebAddressCorsPolicies.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ContentWebAddressCorsPolicy> getContentWebAddressCorsPolicies(ContentWebAddress contentWebAddress) {
+        var query = session.applyLimit(session.getDslContext()
+                .select(ContentWebAddressCorsPolicies.fields())
+                .from(ContentWebAddressCorsPolicies)
+                .join(Services).onKey(CONTENT_WEB_ADDRESS_CORS_POLICIES_SERVICE_FK)
+                .join(ServiceDetails).onKey(SERVICES_LAST_DETAIL_FK)
+                .where(ContentWebAddressCorsPolicies.CONTENT_WEB_ADDRESS.eq(contentWebAddress.getPrimaryKey()),
+                        ContentWebAddressCorsPolicies.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(ServiceDetails.SORT_ORDER, ServiceDetails.SERVICE_NAME),
+                ContentWebAddressCorsPolicyFactory.class);
+
+        return corsPolicyFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+    }
+
+    public ContentWebAddressCorsPolicyTransfer getContentWebAddressCorsPolicyTransfer(UserVisit userVisit,
+            ContentWebAddressCorsPolicy contentWebAddressCorsPolicy) {
+        return contentWebAddressCorsPolicyTransferCache.getContentWebAddressCorsPolicyTransfer(userVisit, contentWebAddressCorsPolicy);
+    }
+
+    public List<ContentWebAddressCorsPolicyTransfer> getContentWebAddressCorsPolicyTransfers(UserVisit userVisit,
+            Collection<ContentWebAddressCorsPolicy> contentWebAddressCorsPolicies) {
+        List<ContentWebAddressCorsPolicyTransfer> contentWebAddressCorsPolicyTransfers = new ArrayList<>(contentWebAddressCorsPolicies.size());
+
+        contentWebAddressCorsPolicies.forEach((contentWebAddressCorsPolicy) ->
+                contentWebAddressCorsPolicyTransfers.add(getContentWebAddressCorsPolicyTransfer(userVisit, contentWebAddressCorsPolicy))
+        );
+
+        return contentWebAddressCorsPolicyTransfers;
+    }
+
+    public void deleteContentWebAddressCorsPolicy(ContentWebAddressCorsPolicy policy, BasePK deletedBy) {
+        policy.setThruTime(session.getStartTime());
+        policy.store();
+
+        sendEvent(policy.getContentWebAddressPK(), EventTypes.MODIFY, policy.getPrimaryKey(), EventTypes.DELETE, deletedBy);
+    }
+
+    private void deleteContentWebAddressCorsPolicies(Condition condition, BasePK deletedBy) {
+        var query = session.getDslContext()
+                .select(ContentWebAddressCorsPolicies.fields())
+                .from(ContentWebAddressCorsPolicies)
+                .where(condition, ContentWebAddressCorsPolicies.THRU_TIME.eq(Session.MAX_TIME))
+                .forUpdate();
+
+        corsPolicyFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query)
+                .forEach(policy -> deleteContentWebAddressCorsPolicy(policy, deletedBy));
+    }
+
+    public void deleteContentWebAddressCorsPoliciesByService(Service service, BasePK deletedBy) {
+        deleteContentWebAddressCorsPolicies(ContentWebAddressCorsPolicies.SERVICE.eq(service.getPrimaryKey()), deletedBy);
+    }
+
+    private void deleteContentWebAddressCorsPoliciesByContentWebAddress(ContentWebAddress contentWebAddress, BasePK deletedBy) {
+        deleteContentWebAddressCorsPolicies(ContentWebAddressCorsPolicies.CONTENT_WEB_ADDRESS.eq(contentWebAddress.getPrimaryKey()), deletedBy);
+    }
+
 }

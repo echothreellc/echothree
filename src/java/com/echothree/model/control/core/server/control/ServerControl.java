@@ -16,6 +16,7 @@
 
 package com.echothree.model.control.core.server.control;
 
+import com.echothree.model.control.content.server.control.ContentControl;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.common.choice.ProtocolChoicesBean;
 import com.echothree.model.control.core.common.choice.ServerChoicesBean;
@@ -100,6 +101,9 @@ import javax.inject.Inject;
 @CommandScope
 public class ServerControl
         extends BaseModelControl {
+
+    @Inject
+    protected ContentControl contentControl;
 
     @Inject
     protected ScaleControl scaleControl;
@@ -825,6 +829,7 @@ public class ServerControl
     private void deleteService(Service service, boolean checkDefault, BasePK deletedBy) {
         var serviceDetail = service.getLastDetailForUpdate();
 
+        contentControl.deleteContentWebAddressCorsPoliciesByService(service, deletedBy);
         deleteServerServicesByService(service, deletedBy);
         deleteServiceDescriptionsByService(service, deletedBy);
 

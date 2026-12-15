@@ -82,7 +82,7 @@
     </communicationEventPurposes>
     <communicationSources>
         <communicationSource communicationSourceName="SUPPORT" communicationSourceTypeName="EMAIL" sortOrder="1"
-            serverName="dr0.echothree.com" username="support" password="password-here" receiveWorkEffortScopeName="SUPPORT"
+            serverName="mail.echothree.com" username="support" password="password-here" receiveWorkEffortScopeName="SUPPORT"
             sendWorkEffortScopeName="SUPPORT">
             <communicationSourceDescription languageIsoName="en" description="Test Support Email" />
         </communicationSource>

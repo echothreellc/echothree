@@ -640,6 +640,35 @@ public class ContentBean
     }
     
     // --------------------------------------------------------------------------------
+    //   Content Web Address CORS Policies
+    // --------------------------------------------------------------------------------
+
+    @Override
+    public CommandResult<VoidResult> createContentWebAddressCorsPolicy(UserVisitPK userVisitPK, CreateContentWebAddressCorsPolicyForm form) {
+        return CDI.current().select(CreateContentWebAddressCorsPolicyCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetContentWebAddressCorsPolicyResult> getContentWebAddressCorsPolicy(UserVisitPK userVisitPK, GetContentWebAddressCorsPolicyForm form) {
+        return CDI.current().select(GetContentWebAddressCorsPolicyCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetContentWebAddressCorsPoliciesResult> getContentWebAddressCorsPolicies(UserVisitPK userVisitPK, GetContentWebAddressCorsPoliciesForm form) {
+        return CDI.current().select(GetContentWebAddressCorsPoliciesCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deleteContentWebAddressCorsPolicy(UserVisitPK userVisitPK, DeleteContentWebAddressCorsPolicyForm form) {
+        return CDI.current().select(DeleteContentWebAddressCorsPolicyCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetCorsPolicyResult> getCorsPolicy(GetCorsPolicyForm form) {
+        return CDI.current().select(GetCorsPolicyCommand.class).get().run(null, form);
+    }
+
+    // --------------------------------------------------------------------------------
     //  Content Page Areas
     // --------------------------------------------------------------------------------
     
@@ -667,5 +696,5 @@ public class ContentBean
     public CommandResult<VoidResult> deleteContentPageArea(UserVisitPK userVisitPK, DeleteContentPageAreaForm form) {
         return CDI.current().select(DeleteContentPageAreaCommand.class).get().run(userVisitPK, form);
     }
-    
+
 }

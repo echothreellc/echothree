@@ -35,10 +35,20 @@ import com.echothree.control.user.content.server.command.GetContentPageLayoutsCo
 import com.echothree.control.user.content.server.command.GetContentPagesCommand;
 import com.echothree.control.user.content.server.command.GetContentSectionCommand;
 import com.echothree.control.user.content.server.command.GetContentSectionsCommand;
+import com.echothree.control.user.content.server.command.GetContentWebAddressCommand;
+import com.echothree.control.user.content.server.command.GetContentWebAddressCorsPoliciesCommand;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import graphql.schema.DataFetchingEnvironment;
 
 public interface ContentSecurityUtils {
+
+    static boolean getHasContentWebAddressAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentWebAddressCommand.class);
+    }
+
+    static boolean getHasContentWebAddressCorsPoliciesAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentWebAddressCorsPoliciesCommand.class);
+    }
 
     static boolean getHasContentCollectionAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCollectionCommand.class);

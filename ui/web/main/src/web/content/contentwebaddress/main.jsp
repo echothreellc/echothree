@@ -33,38 +33,79 @@
             </h2>
         </div>
         <div id="Content">
-            <et:checkSecurityRoles securityRoles="Event.List" />
-            <p><a href="<c:url value="/action/Content/ContentWebAddress/Add" />">Add Web Address.</a></p>
+            <et:checkSecurityRoles securityRoles="Event.List:ContentWebAddress.Create:ContentWebAddress.Edit:ContentWebAddress.Delete:ContentWebAddress.Review:ContentWebAddress.Description:ContentWebAddressCorsPolicy.List:ContentCollection.Review" />
+            <et:hasSecurityRole securityRole="ContentWebAddressCorsPolicy.List">
+                <c:set var="linksInFirstRow" value="true" />
+            </et:hasSecurityRole>
+            <et:hasSecurityRole securityRoles="ContentWebAddress.Edit:ContentWebAddress.Description:ContentWebAddress.Delete">
+                <c:set var="linksInSecondRow" value="true" />
+            </et:hasSecurityRole>
+            <et:hasSecurityRole securityRole="ContentWebAddress.Create">
+                <p><a href="<c:url value="/action/Content/ContentWebAddress/Add" />">Add Web Address.</a></p>
+            </et:hasSecurityRole>
+            <et:hasSecurityRole securityRole="ContentWebAddress.Review" var="includeReviewUrl" />
+            <et:hasSecurityRole securityRole="ContentCollection.Review" var="includeContentCollectionUrl" />
             <display:table name="contentWebAddresses" id="contentWebAddress" class="displaytag">
                 <display:column titleKey="columnTitle.name">
-                    <c:url var="reviewUrl" value="/action/Content/ContentWebAddress/Review">
-                        <c:param name="ContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
-                    </c:url>
-                    <a href="${reviewUrl}"><c:out value="${contentWebAddress.contentWebAddressName}" /></a>
+                    <c:choose>
+                        <c:when test="${includeReviewUrl}">
+                            <c:url var="reviewUrl" value="/action/Content/ContentWebAddress/Review">
+                                <c:param name="ContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
+                            </c:url>
+                            <a href="${reviewUrl}"><c:out value="${contentWebAddress.contentWebAddressName}" /></a>
+                        </c:when>
+                        <c:otherwise>
+                            <c:out value="${contentWebAddress.contentWebAddressName}" />
+                        </c:otherwise>
+                    </c:choose>
                 </display:column>
                 <display:column titleKey="columnTitle.description">
                     <c:out value="${contentWebAddress.description}" />
                 </display:column>
                 <display:column titleKey="columnTitle.contentCollection">
-                    <c:url var="contentCollectionUrl" value="/action/Content/ContentCollection/Review">
-                        <c:param name="ContentCollectionName" value="${contentWebAddress.contentCollection.contentCollectionName}" />
-                    </c:url>
-                    <a href="${contentCollectionUrl}"><c:out value="${contentWebAddress.contentCollection.description}" /></a>
+                    <c:choose>
+                        <c:when test="${includeContentCollectionUrl}">
+                            <c:url var="contentCollectionUrl" value="/action/Content/ContentCollection/Review">
+                                <c:param name="ContentCollectionName" value="${contentWebAddress.contentCollection.contentCollectionName}" />
+                            </c:url>
+                            <a href="${contentCollectionUrl}"><c:out value="${contentWebAddress.contentCollection.description}" /></a>
+                        </c:when>
+                        <c:otherwise>
+                            <c:out value="${contentWebAddress.contentCollection.description}" />
+                        </c:otherwise>
+                    </c:choose>
                 </display:column>
-                <display:column>
-                    <c:url var="editContentWebAddressUrl" value="/action/Content/ContentWebAddress/Edit">
-                        <c:param name="OriginalContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
-                    </c:url>
-                    <a href="${editContentWebAddressUrl}">Edit</a>
-                    <c:url var="contentWebAddressDescriptionsUrl" value="/action/Content/ContentWebAddress/Description">
-                        <c:param name="ContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
-                    </c:url>
-                    <a href="${contentWebAddressDescriptionsUrl}">Descriptions</a>
-                    <c:url var="deleteContentWebAddressUrl" value="/action/Content/ContentWebAddress/Delete">
-                        <c:param name="ContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
-                    </c:url>
-                    <a href="${deleteContentWebAddressUrl}">Delete</a>
-                </display:column>
+                <et:hasSecurityRole securityRoles="ContentWebAddressCorsPolicy.List:ContentWebAddress.Edit:ContentWebAddress.Description:ContentWebAddress.Delete">
+                    <display:column>
+                        <et:hasSecurityRole securityRole="ContentWebAddressCorsPolicy.List">
+                            <c:url var="corsUrl" value="/action/Content/ContentWebAddressCorsPolicy/Main">
+                                <c:param name="ContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
+                            </c:url>
+                            <a href="${corsUrl}">CORS</a>
+                        </et:hasSecurityRole>
+                        <c:if test="${linksInFirstRow && linksInSecondRow}">
+                            <br />
+                        </c:if>
+                        <et:hasSecurityRole securityRole="ContentWebAddress.Edit">
+                            <c:url var="editContentWebAddressUrl" value="/action/Content/ContentWebAddress/Edit">
+                                <c:param name="OriginalContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
+                            </c:url>
+                            <a href="${editContentWebAddressUrl}">Edit</a>
+                        </et:hasSecurityRole>
+                        <et:hasSecurityRole securityRole="ContentWebAddress.Description">
+                            <c:url var="contentWebAddressDescriptionsUrl" value="/action/Content/ContentWebAddress/Description">
+                                <c:param name="ContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
+                            </c:url>
+                            <a href="${contentWebAddressDescriptionsUrl}">Descriptions</a>
+                        </et:hasSecurityRole>
+                        <et:hasSecurityRole securityRole="ContentWebAddress.Delete">
+                            <c:url var="deleteContentWebAddressUrl" value="/action/Content/ContentWebAddress/Delete">
+                                <c:param name="ContentWebAddressName" value="${contentWebAddress.contentWebAddressName}" />
+                            </c:url>
+                            <a href="${deleteContentWebAddressUrl}">Delete</a>
+                        </et:hasSecurityRole>
+                    </display:column>
+                </et:hasSecurityRole>
                 <et:hasSecurityRole securityRole="Event.List">
                     <display:column>
                         <c:url var="eventsUrl" value="/action/Core/Event/Main">
