@@ -324,6 +324,20 @@ public interface ContentService
     CommandResult<VoidResult> createContentWebAddressServer(UserVisitPK userVisitPK, CreateContentWebAddressServerForm form);
     
     // --------------------------------------------------------------------------------
+    //   Content Web Address CORS Policies
+    // --------------------------------------------------------------------------------
+
+    CommandResult<VoidResult> createContentWebAddressCorsPolicy(UserVisitPK userVisitPK, CreateContentWebAddressCorsPolicyForm form);
+
+    CommandResult<GetContentWebAddressCorsPolicyResult> getContentWebAddressCorsPolicy(UserVisitPK userVisitPK, GetContentWebAddressCorsPolicyForm form);
+
+    CommandResult<GetContentWebAddressCorsPoliciesResult> getContentWebAddressCorsPolicies(UserVisitPK userVisitPK, GetContentWebAddressCorsPoliciesForm form);
+
+    CommandResult<VoidResult> deleteContentWebAddressCorsPolicy(UserVisitPK userVisitPK, DeleteContentWebAddressCorsPolicyForm form);
+
+    CommandResult<GetCorsPolicyResult> getCorsPolicy(GetCorsPolicyForm form);
+
+    // --------------------------------------------------------------------------------
     //  Content Page Areas
     // --------------------------------------------------------------------------------
     
@@ -336,5 +350,5 @@ public interface ContentService
     CommandResult<EditContentPageAreaResult> editContentPageArea(UserVisitPK userVisitPK, EditContentPageAreaForm form);
     
     CommandResult<VoidResult> deleteContentPageArea(UserVisitPK userVisitPK, DeleteContentPageAreaForm form);
-    
+
 }

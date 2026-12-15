@@ -93,6 +93,10 @@
             <lib dir="${component.home}/build/jars">
                 <include name="echothree-client.jar" />
             </lib>
+            <!-- Caffeine -->
+            <lib dir="${build.lib.dir}">
+                <include name="caffeine.jar" />
+            </lib>
             <!-- Google Gson -->
             <lib dir="${build.lib.dir}">
                 <include name="gson.jar" />

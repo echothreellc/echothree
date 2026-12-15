@@ -24,22 +24,16 @@ import com.echothree.service.graphql.internal.invocation.GraphQlInvocationInput;
 import com.echothree.service.graphql.internal.invocation.GraphQlInvocationInputFactory;
 import com.echothree.service.graphql.internal.invoker.GraphQlQueryInvoker;
 import com.echothree.view.client.web.WebConstants;
+import com.echothree.view.client.web.util.CorsPolicyEvaluator;
 import com.echothree.view.client.web.util.HttpSessionUtils;
 import com.google.common.io.CharStreams;
-import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS;
-import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS;
-import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS;
-import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN;
-import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_MAX_AGE;
-import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS;
-import static com.google.common.net.HttpHeaders.CONTENT_TYPE;
-import static com.google.common.net.HttpHeaders.ORIGIN;
 import com.google.common.net.MediaType;
 import static com.google.common.net.MediaType.JSON_UTF_8;
 import graphql.introspection.IntrospectionQuery;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import javax.naming.NamingException;
 import javax.servlet.AsyncContext;
@@ -48,8 +42,11 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import static javax.ws.rs.HttpMethod.GET;
+import static javax.ws.rs.HttpMethod.POST;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import static org.wildfly.security.http.HttpConstants.HTTPS;
 
 @WebServlet(name = "graphql", urlPatterns = {"/"}, asyncSupported = true)
 public class GraphQlServlet
@@ -61,15 +58,21 @@ public class GraphQlServlet
     protected static final MediaType GRAPHQL_UTF_8 = MediaType.parse("application/graphql;charset=utf-8");
     protected static final MediaType GRAPHQL = GRAPHQL_UTF_8.withoutParameters();
 
-    protected static final String METHOD_GET = "GET";
-    protected static final String METHOD_OPTIONS = "OPTIONS";
-    protected static final String METHOD_POST = "POST";
+    protected static final String IDEMPOTENCY_KEY = "Idempotency-Key";
+    static final List<String> CORS_METHODS = List.of(GET, POST);
+    static final List<String> CORS_HEADERS = List.of("Content-Type", IDEMPOTENCY_KEY);
 
-    protected static final String SCHEME_HTTPS = "https";
+    private final CorsPolicyEvaluator cors;
+
+    public GraphQlServlet() {
+        this(new CorsPolicyEvaluator(CORS_METHODS, CORS_HEADERS));
+    }
+
+    GraphQlServlet(CorsPolicyEvaluator cors) {
+        this.cors = cors;
+    }
 
     protected static final GraphQlRequest INTROSPECTION_REQUEST = new GraphQlRequest(IntrospectionQuery.INTROSPECTION_QUERY, null, null);
-
-    protected static final String IDEMPOTENCY_KEY = "Idempotency-Key";
 
     protected GraphQlConfiguration configuration;
     protected HttpRequestHandler getHandler;
@@ -141,18 +144,23 @@ public class GraphQlServlet
     }
 
     private void doRequestAsync(HttpServletRequest request, HttpServletResponse response, HttpRequestHandler handler) {
+        if(cors.evaluate(request, response)) {
+            HttpSessionUtils.getInstance().setupUserVisit(request, response, true);
+            dispatch(request, response, handler);
+        }
+    }
+
+    void dispatch(HttpServletRequest request, HttpServletResponse response, HttpRequestHandler handler) {
         var asyncContext = request.startAsync();
         var asyncRequest = (HttpServletRequest) asyncContext.getRequest();
         var asyncResponse = (HttpServletResponse) asyncContext.getResponse();
-
-        HttpSessionUtils.getInstance().setupUserVisit(request, response, true);
 
         new Thread(() -> doRequest(asyncRequest, asyncResponse, handler, asyncContext)).start();
     }
 
     private void doRequest(HttpServletRequest request, HttpServletResponse response, HttpRequestHandler handler, AsyncContext asyncContext) {
         try {
-            if(request.getScheme().equals(SCHEME_HTTPS)) {
+            if(HTTPS.equals(request.getScheme())) {
                 handler.handle(request, response);
             } else {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
@@ -181,15 +189,7 @@ public class GraphQlServlet
 
     @Override
     protected void doOptions(HttpServletRequest request, HttpServletResponse response) {
-        var origin = sanitizeHeaderValue(request.getHeader(ORIGIN));
-        var accessControlRequestHeaders = sanitizeHeaderValue(request.getHeader(ACCESS_CONTROL_REQUEST_HEADERS));
-
-        response.addHeader(ACCESS_CONTROL_ALLOW_ORIGIN, origin == null ? "*" : origin);
-        response.addHeader(ACCESS_CONTROL_ALLOW_CREDENTIALS, String.valueOf(true));
-        response.addHeader(ACCESS_CONTROL_ALLOW_METHODS, METHOD_POST + ", " + METHOD_GET + ", " + METHOD_OPTIONS);
-        response.addHeader(ACCESS_CONTROL_ALLOW_HEADERS,
-                accessControlRequestHeaders == null ? CONTENT_TYPE + ", " + ORIGIN : accessControlRequestHeaders);
-        response.addHeader(ACCESS_CONTROL_MAX_AGE, "86400");
+        cors.evaluate(request, response);
     }
 
     public UserVisitPK getUserVisitPK(HttpServletRequest request) {
@@ -201,13 +201,10 @@ public class GraphQlServlet
     private void query(GraphQlQueryInvoker queryInvoker, GraphQlInvocationInput invocationInput,
             HttpServletRequest request, HttpServletResponse response)
             throws IOException, NamingException, ExecutionException, InterruptedException {
-        var origin = sanitizeHeaderValue(request.getHeader(ORIGIN));
         var idempotencyKey = sanitizeHeaderValue(request.getHeader(IDEMPOTENCY_KEY));
         var remoteAddr = request.getRemoteAddr();
         var result = queryInvoker.query(getUserVisitPK(request), invocationInput, idempotencyKey, remoteAddr);
 
-        response.addHeader(ACCESS_CONTROL_ALLOW_ORIGIN, origin == null ? "*" : origin);
-        response.addHeader(ACCESS_CONTROL_ALLOW_CREDENTIALS, String.valueOf(true));
         response.setContentType(JSON_UTF_8.toString());
         response.setStatus(HttpServletResponse.SC_OK);
         response.getOutputStream().write(result.getBytes(StandardCharsets.UTF_8));

@@ -163,15 +163,13 @@
     <contentWebAddresses>
         <contentWebAddress contentWebAddressName="127.0.0.1" contentCollectionName="ExampleContentCollection">
             <contentWebAddressDescription languageIsoName="en" description="Example Web Address" />
+            <contentWebAddressCorsPolicy serviceName="HTTPS" />
             <contentWebAddressServer serverName="127.0.0.1" />
         </contentWebAddress>
         <contentWebAddress contentWebAddressName="localhost" contentCollectionName="ExampleContentCollection">
             <contentWebAddressDescription languageIsoName="en" description="Example Web Address" />
+            <contentWebAddressCorsPolicy serviceName="HTTPS" />
             <contentWebAddressServer serverName="localhost" />
-        </contentWebAddress>
-        <contentWebAddress contentWebAddressName="web.echothree.com" contentCollectionName="ExampleContentCollection">
-            <contentWebAddressDescription languageIsoName="en" description="Example Web Address" />
-            <contentWebAddressServer serverName="web1.echothree.com" />
         </contentWebAddress>
     </contentWebAddresses>
 </initialData>

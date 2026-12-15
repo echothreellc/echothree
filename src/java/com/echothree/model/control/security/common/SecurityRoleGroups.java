@@ -88,6 +88,7 @@ public enum SecurityRoleGroups {
     ContentPageLayoutArea,
     ContentSection,
     ContentWebAddress,
+    ContentWebAddressCorsPolicy,
     ContentWebAddressServer,
     Country,
     County,

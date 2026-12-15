@@ -51,6 +51,14 @@ public class ContentWebAddressHandler
 
             checkCommandResult(createContentWebAddressDescriptionForm,
                     contentService.createContentWebAddressDescription(initialDataParser.getUserVisit(), createContentWebAddressDescriptionForm));
+        } else if(localName.equals("contentWebAddressCorsPolicy")) {
+            var createContentWebAddressCorsPolicyForm = ContentFormFactory.getCreateContentWebAddressCorsPolicyForm();
+
+            createContentWebAddressCorsPolicyForm.set(getAttrsMap(attrs));
+            createContentWebAddressCorsPolicyForm.setContentWebAddressName(contentWebAddressName);
+
+            checkCommandResult(createContentWebAddressCorsPolicyForm,
+                    contentService.createContentWebAddressCorsPolicy(initialDataParser.getUserVisit(), createContentWebAddressCorsPolicyForm));
         } else if(localName.equals("contentWebAddressServer")) {
             var createContentWebAddressServerForm = ContentFormFactory.getCreateContentWebAddressServerForm();
 

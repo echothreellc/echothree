@@ -1401,6 +1401,52 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createContentWebAddressCorsPolicy(final DataFetchingEnvironment env,
+            @GraphQLName("contentWebAddressName") @GraphQLNonNull final String contentWebAddressName,
+            @GraphQLName("serviceName") @GraphQLNonNull final String serviceName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contentService = ContentUtil.getHome();
+            var commandForm = contentService.getCreateContentWebAddressCorsPolicyForm();
+
+            commandForm.setContentWebAddressName(contentWebAddressName);
+            commandForm.setServiceName(serviceName);
+
+            var commandResult = contentService.createContentWebAddressCorsPolicy(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch(NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteContentWebAddressCorsPolicy(final DataFetchingEnvironment env,
+            @GraphQLName("contentWebAddressName") @GraphQLNonNull final String contentWebAddressName,
+            @GraphQLName("serviceName") @GraphQLNonNull final String serviceName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var contentService = ContentUtil.getHome();
+            var commandForm = contentService.getDeleteContentWebAddressCorsPolicyForm();
+
+            commandForm.setContentWebAddressName(contentWebAddressName);
+            commandForm.setServiceName(serviceName);
+
+            var commandResult = contentService.deleteContentWebAddressCorsPolicy(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch(NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createContentCatalog(final DataFetchingEnvironment env,
             @GraphQLName("contentCollectionName") @GraphQLNonNull final String contentCollectionName,
             @GraphQLName("contentCatalogName") @GraphQLNonNull final String contentCatalogName,
