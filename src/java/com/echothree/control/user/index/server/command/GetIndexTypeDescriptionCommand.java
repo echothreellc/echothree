@@ -52,7 +52,8 @@ public class GetIndexTypeDescriptionCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("IndexTypeName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("IndexTypeName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 

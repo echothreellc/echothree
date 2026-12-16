@@ -59,6 +59,7 @@ public class EditSearchTypeDescriptionCommand
         ));
 
         SPEC_FIELD_DEFINITIONS = List.of(
+                new FieldDefinition("SearchKindName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("SearchTypeName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
