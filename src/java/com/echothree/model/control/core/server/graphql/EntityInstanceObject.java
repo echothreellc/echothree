@@ -70,18 +70,22 @@ public class EntityInstanceObject
         this.entityInstance = entityInstance;
     }
     
+    private static boolean hasParty(final DataFetchingEnvironment env) {
+        var userSession = BaseGraphQl.getUserSession(env);
+
+        return userSession != null && userSession.getPartyPK() != null;
+    }
+
     @GraphQLField
     @GraphQLDescription("entity type")
-    @GraphQLNonNull
-    public EntityTypeObject getEntityType() {
-        return new EntityTypeObject(entityInstance.getEntityType());
+    public EntityTypeObject getEntityType(final DataFetchingEnvironment env) {
+        return hasParty(env) ? new EntityTypeObject(entityInstance.getEntityType()) : null;
     }
-    
+
     @GraphQLField
     @GraphQLDescription("entity unique id")
-    @GraphQLNonNull
-    public Long getEntityUniqueId() {
-        return entityInstance.getEntityUniqueId();
+    public Long getEntityUniqueId(final DataFetchingEnvironment env) {
+        return hasParty(env) ? entityInstance.getEntityUniqueId() : null;
     }
 
     @GraphQLField
@@ -97,13 +101,8 @@ public class EntityInstanceObject
 
     @GraphQLField
     @GraphQLDescription("entity ref")
-    @GraphQLNonNull
-    public String getEntityRef() {
-        var entityTypeDetail = entityInstance.getEntityType().getLastDetail();
-
-        return entityTypeDetail.getComponentVendor().getLastDetail().getComponentVendorName() +
-                '.' + entityTypeDetail.getEntityTypeName() +
-                '.' + entityInstance.getEntityUniqueId();
+    public String getEntityRef(final DataFetchingEnvironment env) {
+        return hasParty(env) ? basePrimaryKey.getEntityRef() : null;
     }
 
     @GraphQLField
@@ -222,7 +221,7 @@ public class EntityInstanceObject
             var commandForm = PartyUtil.getHome().getGetPartyEntityInstancePositionForm();
 
             commandForm.setApplicationName(applicationName);
-            commandForm.setEntityRef(getEntityRef());
+            commandForm.setEntityRef(basePrimaryKey.getEntityRef());
 
             partyEntityInstancePosition = CDI.current().select(GetPartyEntityInstancePositionCommand.class).get()
                     .getEntityForGraphQl(BaseGraphQl.getUserVisitPK(env), commandForm);
@@ -295,7 +294,7 @@ public class EntityInstanceObject
 
             commandForm.setApplicationName(applicationName);
             commandForm.setApplicationViewName(applicationViewName);
-            commandForm.setContextEntityRef(getEntityRef());
+            commandForm.setContextEntityRef(basePrimaryKey.getEntityRef());
 
             partyApplicationViewCamera = CDI.current().select(GetPartyApplicationViewCameraCommand.class).get()
                     .getEntityForGraphQl(BaseGraphQl.getUserVisitPK(env), commandForm);

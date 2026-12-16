@@ -26,6 +26,7 @@ import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
 import com.echothree.model.control.user.server.control.UserControl;
 import com.echothree.model.data.content.common.ContentWebAddressCorsPolicyConstants;
+import com.echothree.model.data.content.common.ContentWebAddressServerConstants;
 import com.echothree.model.data.content.server.entity.ContentWebAddress;
 import com.echothree.model.data.content.server.entity.ContentWebAddressDetail;
 import com.echothree.util.server.persistence.Session;
@@ -66,6 +67,30 @@ public class ContentWebAddressObject
     @GraphQLNonNull
     public String getContentWebAddressName() {
         return getContentWebAddressDetail().getContentWebAddressName();
+    }
+
+    @GraphQLField
+    @GraphQLDescription("active backend servers for this web address")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ContentWebAddressServerObject> getContentWebAddressServers(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ContentWebAddressServerObject> result = Connections.emptyConnection();
+
+        if(ContentSecurityUtils.getHasContentWebAddressServersAccess(env)) {
+            var contentControl = Session.getModelController(ContentControl.class);
+            var totalCount = contentControl.countContentWebAddressServersByContentWebAddress(contentWebAddress);
+
+            try(var objectLimiter = new ObjectLimiter(env, ContentWebAddressServerConstants.COMPONENT_VENDOR_NAME,
+                    ContentWebAddressServerConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var contentWebAddressServers = contentControl.getContentWebAddressServersByContentWebAddress(contentWebAddress).stream()
+                        .map(ContentWebAddressServerObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, contentWebAddressServers);
+            }
+        }
+
+        return result;
     }
 
     @GraphQLField

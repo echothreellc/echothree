@@ -37,10 +37,87 @@ import com.echothree.control.user.content.server.command.GetContentSectionComman
 import com.echothree.control.user.content.server.command.GetContentSectionsCommand;
 import com.echothree.control.user.content.server.command.GetContentWebAddressCommand;
 import com.echothree.control.user.content.server.command.GetContentWebAddressCorsPoliciesCommand;
+import com.echothree.control.user.content.server.command.GetContentWebAddressServersCommand;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import graphql.schema.DataFetchingEnvironment;
 
 public interface ContentSecurityUtils {
+
+    static boolean getHasContentCatalogAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogCommand.class);
+    }
+
+    static boolean getHasContentCatalogsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogsCommand.class);
+    }
+
+    static boolean getHasContentCatalogItemAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogItemCommand.class);
+    }
+
+    static boolean getHasContentCatalogItemsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogItemsCommand.class);
+    }
+
+    static boolean getHasContentCategoryAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoryCommand.class);
+    }
+
+    static boolean getHasContentCategoriesAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoriesCommand.class);
+    }
+
+    static boolean getHasContentCategoryItemAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoryItemCommand.class);
+    }
+
+    static boolean getHasContentCategoryItemsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoryItemsCommand.class);
+    }
+
+    static boolean getHasContentCollectionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCollectionCommand.class);
+    }
+
+    static boolean getHasContentPageAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageCommand.class);
+    }
+
+    static boolean getHasContentPagesAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPagesCommand.class);
+    }
+
+    static boolean getHasContentPageAreaAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageAreaCommand.class);
+    }
+
+    static boolean getHasContentPageAreasAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageAreasCommand.class);
+    }
+
+    static boolean getHasContentPageLayoutAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutCommand.class);
+    }
+
+    static boolean getHasContentPageLayoutsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutsCommand.class);
+    }
+
+    static boolean getHasContentPageLayoutAreaAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutAreaCommand.class);
+    }
+
+    static boolean getHasContentPageLayoutAreasAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutAreasCommand.class);
+    }
+
+    static boolean getHasContentSectionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentSectionCommand.class);
+    }
+
+    static boolean getHasContentSectionsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentSectionsCommand.class);
+    }
 
     static boolean getHasContentWebAddressAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentWebAddressCommand.class);
@@ -50,80 +127,8 @@ public interface ContentSecurityUtils {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentWebAddressCorsPoliciesCommand.class);
     }
 
-    static boolean getHasContentCollectionAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCollectionCommand.class);
-    }
-    
-    static boolean getHasContentCatalogsAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogsCommand.class);
-    }
-    
-    static boolean getHasContentCatalogAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogCommand.class);
-    }
-    
-    static boolean getHasContentCatalogItemsAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogItemsCommand.class);
-    }
-    
-    static boolean getHasContentCatalogItemAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCatalogItemCommand.class);
-    }
-
-    static boolean getHasContentCategoriesAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoriesCommand.class);
-    }
-        
-    static boolean getHasContentCategoryAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoryCommand.class);
-    }
-        
-     static boolean getHasContentCategoryItemsAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoryItemsCommand.class);
-    }
-    
-    static boolean getHasContentCategoryItemAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentCategoryItemCommand.class);
-    }
-
-   static boolean getHasContentSectionsAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentSectionsCommand.class);
-    }
-
-    static boolean getHasContentSectionAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentSectionCommand.class);
-    }
-
-    static boolean getHasContentPageLayoutsAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutsCommand.class);
-    }
-
-    static boolean getHasContentPageLayoutAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutCommand.class);
-    }
-
-    static boolean getHasContentPageLayoutAreasAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutAreasCommand.class);
-    }
-
-    static boolean getHasContentPageLayoutAreaAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageLayoutAreaCommand.class);
-    }
-
-    static boolean getHasContentPagesAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPagesCommand.class);
-    }
-
-    static boolean getHasContentPageAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageCommand.class);
-    }
-
-    static boolean getHasContentPageAreasAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageAreasCommand.class);
-    }
-
-    static boolean getHasContentPageAreaAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentPageAreaCommand.class);
+    static boolean getHasContentWebAddressServersAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetContentWebAddressServersCommand.class);
     }
 
 }

@@ -323,6 +323,10 @@ public interface ContentService
     
     CommandResult<VoidResult> createContentWebAddressServer(UserVisitPK userVisitPK, CreateContentWebAddressServerForm form);
     
+    CommandResult<GetContentWebAddressServerResult> getContentWebAddressServer(UserVisitPK userVisitPK, GetContentWebAddressServerForm form);
+
+    CommandResult<GetContentWebAddressServersResult> getContentWebAddressServers(UserVisitPK userVisitPK, GetContentWebAddressServersForm form);
+
     // --------------------------------------------------------------------------------
     //   Content Web Address CORS Policies
     // --------------------------------------------------------------------------------
