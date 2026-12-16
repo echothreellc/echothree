@@ -71,6 +71,7 @@ import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.PROTOCOL
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVERS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVERS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVER_DESCRIPTIONS_LANGUAGE_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVER_DESCRIPTIONS_SERVER_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVER_SERVICES_SERVER_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVER_SERVICES_SERVICE_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVICES_ACTIVE_DETAIL_FK;
@@ -1087,7 +1088,7 @@ public class ServerControl
                 .orElse(0L);
     }
 
-    private Server getServerByName(String serverName, EntityPermission entityPermission) {
+    public Server getServerByName(String serverName, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(Servers.fields())
                 .from(Servers)
@@ -1392,36 +1393,73 @@ public class ServerControl
         return getServerDescriptionsByServer(server, EntityPermission.READ_WRITE);
     }
 
-    public String getBestServerDescription(Server server, Language language) {
-        String description;
+    public long countServerDescriptionsByServer(Server server) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ServerDescriptions)
+                .where(ServerDescriptions.SERVER.eq(server.getPrimaryKey()),
+                        ServerDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ServerDescription> getServerDescriptionsByLanguage(Language language) {
+        var query = session.getDslContext()
+                .select(ServerDescriptions.fields())
+                .from(ServerDescriptions)
+                .join(Servers).onKey(SERVER_DESCRIPTIONS_SERVER_FK)
+                .join(ServerDetails).onKey(SERVERS_LAST_DETAIL_FK)
+                .where(ServerDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ServerDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(ServerDetails.SORT_ORDER, ServerDetails.SERVER_NAME);
+
+        return serverDescriptionFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY,
+                session.applyLimit(query, ServerDescriptionFactory.class));
+    }
+
+    public long countServerDescriptionsByLanguage(Language language) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ServerDescriptions)
+                .where(ServerDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ServerDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public ServerDescription getBestServerDescriptionEntity(Server server, Language language) {
         var serverDescription = getServerDescription(server, language);
 
         if(serverDescription == null && !language.getIsDefault()) {
             serverDescription = getServerDescription(server, partyControl.getDefaultLanguage());
         }
 
-        if(serverDescription == null) {
-            description = server.getLastDetail().getServerName();
-        } else {
-            description = serverDescription.getDescription();
-        }
+        return serverDescription;
+    }
 
-        return description;
+    public String getBestServerDescription(Server server, Language language) {
+        var serverDescription = getBestServerDescriptionEntity(server, language);
+
+        return serverDescription == null ? server.getLastDetail().getServerName() : serverDescription.getDescription();
     }
 
     public ServerDescriptionTransfer getServerDescriptionTransfer(UserVisit userVisit, ServerDescription serverDescription) {
         return serverDescriptionTransferCache.getServerDescriptionTransfer(userVisit, serverDescription);
     }
 
-    public List<ServerDescriptionTransfer> getServerDescriptionTransfersByServer(UserVisit userVisit, Server server) {
-        var serverDescriptions = getServerDescriptionsByServer(server);
+    public List<ServerDescriptionTransfer> getServerDescriptionTransfers(UserVisit userVisit,
+            Collection<ServerDescription> serverDescriptions) {
         List<ServerDescriptionTransfer> serverDescriptionTransfers = new ArrayList<>(serverDescriptions.size());
 
         serverDescriptions.forEach((serverDescription) ->
-                serverDescriptionTransfers.add(serverDescriptionTransferCache.getServerDescriptionTransfer(userVisit, serverDescription))
+                serverDescriptionTransfers.add(getServerDescriptionTransfer(userVisit, serverDescription))
         );
 
         return serverDescriptionTransfers;
+    }
+
+    public List<ServerDescriptionTransfer> getServerDescriptionTransfersByServer(UserVisit userVisit, Server server) {
+        return getServerDescriptionTransfers(userVisit, getServerDescriptionsByServer(server));
     }
 
     public void updateServerDescriptionFromValue(ServerDescriptionValue serverDescriptionValue, BasePK updatedBy) {
