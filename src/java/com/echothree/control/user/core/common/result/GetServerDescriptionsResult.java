@@ -18,16 +18,23 @@ package com.echothree.control.user.core.common.result;
 
 import com.echothree.model.control.core.common.transfer.ServerDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.ServerTransfer;
+import com.echothree.model.control.party.common.transfer.LanguageTransfer;
 import com.echothree.util.common.command.BaseResult;
 import java.util.List;
 
 public interface GetServerDescriptionsResult
         extends BaseResult {
-    
+
     ServerTransfer getServer();
     void setServer(ServerTransfer server);
-    
+
+    LanguageTransfer getLanguage();
+    void setLanguage(LanguageTransfer language);
+
+    Long getServerDescriptionCount();
+    void setServerDescriptionCount(Long serverDescriptionCount);
+
     List<ServerDescriptionTransfer> getServerDescriptions();
     void setServerDescriptions(List<ServerDescriptionTransfer> serverDescriptions);
-    
+
 }

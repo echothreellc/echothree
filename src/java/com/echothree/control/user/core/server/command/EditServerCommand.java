@@ -18,17 +18,15 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
 import com.echothree.control.user.core.common.edit.ServerEdit;
-import com.echothree.control.user.core.common.form.EditServerForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditServerResult;
-import com.echothree.control.user.core.common.spec.ServerSpec;
+import com.echothree.control.user.core.common.spec.ServerUniversalSpec;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServerLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Server;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -42,7 +40,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditServerCommand
-        extends BaseEditCommand<ServerSpec, ServerEdit, EditServerResult, Server, Server> {
+        extends BaseEditCommand<ServerUniversalSpec, ServerEdit, EditServerResult, Server, Server> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -57,7 +55,9 @@ public class EditServerCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ServerName", FieldType.HOST_NAME, true, null, null)
+                new FieldDefinition("ServerName", FieldType.HOST_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -71,7 +71,9 @@ public class EditServerCommand
     @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ServerLogic serverLogic;
+
     /** Creates a new instance of EditServerCommand */
     public EditServerCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -89,19 +91,10 @@ public class EditServerCommand
 
     @Override
     public Server getEntity(EditServerResult result) {
-        Server server;
-        var serverName = spec.getServerName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            server = serverControl.getServerByName(serverName);
-        } else { // EditMode.UPDATE
-            server = serverControl.getServerByNameForUpdate(serverName);
-        }
+        var server = serverLogic.getServerByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
 
         if(server != null) {
-            result.setServer(serverControl.getServerTransfer(getUserVisit(), server));
-        } else {
-            addExecutionError(ExecutionErrors.UnknownServerName.name(), serverName);
+            fillInResult(result, server);
         }
 
         return server;

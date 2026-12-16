@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.common.edit.ServerEdit;
 import com.echothree.control.user.core.common.form.EditServerForm;
 import com.echothree.control.user.core.common.result.EditServerResult;
-import com.echothree.control.user.core.common.spec.ServerSpec;
+import com.echothree.control.user.core.common.spec.ServerUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ServerSpec, ServerEdit, EditServerForm, EditServerResult> {
+        extends MainBaseEditAction<EditActionForm, ServerUniversalSpec, ServerEdit, EditServerForm, EditServerResult> {
     
     @Override
-    protected ServerSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ServerUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getServerSpec();
+        var spec = CoreUtil.getHome().getServerUniversalSpec();
         
         spec.setServerName(findParameter(request, ParameterConstants.ORIGINAL_SERVER_NAME, actionForm.getOriginalServerName()));
         
@@ -77,7 +77,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditServerResult result, ServerSpec spec, ServerEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditServerResult result, ServerUniversalSpec spec, ServerEdit edit) {
         actionForm.setOriginalServerName(spec.getServerName());
         actionForm.setServerName(edit.getServerName());
         actionForm.setIsDefault(Boolean.valueOf(edit.getIsDefault()));

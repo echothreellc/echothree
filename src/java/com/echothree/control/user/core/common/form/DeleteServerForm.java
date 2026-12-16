@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ServerSpec;
+import com.echothree.control.user.core.common.spec.ServerUniversalSpec;
 
 public interface DeleteServerForm
-        extends ServerSpec {
+        extends ServerUniversalSpec {
     
-    // Nothing additional beyond ServerSpec
+    // Nothing additional beyond ServerUniversalSpec
     
 }
