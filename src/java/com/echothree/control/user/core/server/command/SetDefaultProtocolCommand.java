@@ -18,12 +18,11 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.SetDefaultProtocolForm;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ProtocolLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -50,14 +49,18 @@ public class SetDefaultProtocolCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ProtocolLogic protocolLogic;
+
     /** Creates a new instance of SetDefaultProtocolCommand */
     public SetDefaultProtocolCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -65,16 +68,15 @@ public class SetDefaultProtocolCommand
     
     @Override
     protected BaseResult execute() {
-        var protocolName = form.getProtocolName();
-        var protocolDetailValue = serverControl.getProtocolDetailValueByNameForUpdate(protocolName);
-        
-        if(protocolDetailValue != null) {
+        var protocol = protocolLogic.getProtocolByUniversalSpecForUpdate(this, form);
+
+        if(protocol != null) {
+            var protocolDetailValue = serverControl.getProtocolDetailValueForUpdate(protocol);
+
             protocolDetailValue.setIsDefault(true);
             serverControl.updateProtocolFromValue(protocolDetailValue, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownProtocolName.name(), protocolName);
         }
-        
+
         return null;
     }
     

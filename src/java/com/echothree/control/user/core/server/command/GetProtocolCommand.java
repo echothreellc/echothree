@@ -20,12 +20,12 @@ import com.echothree.control.user.core.common.form.GetProtocolForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ProtocolLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Protocol;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSingleEntityCommand;
@@ -39,10 +39,10 @@ import javax.inject.Inject;
 @Dependent
 public class GetProtocolCommand
         extends BaseSingleEntityCommand<Protocol, GetProtocolForm> {
-    
+
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
-    
+
     static {
         COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
                 new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
@@ -50,31 +50,33 @@ public class GetProtocolCommand
                         new SecurityRoleDefinition(SecurityRoleGroups.Protocol.name(), SecurityRoles.Review.name())
                 ))
         ));
-        
+
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ServerControl serverControl;
 
+    @Inject
+    ProtocolLogic protocolLogic;
+
     /** Creates a new instance of GetProtocolCommand */
     public GetProtocolCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
     }
-    
+
     @Override
     protected Protocol getEntity() {
-        var protocolName = form.getProtocolName();
-        var protocol = serverControl.getProtocolByName(protocolName);
-        
+        var protocol = protocolLogic.getProtocolByUniversalSpec(this, form);
+
         if(protocol != null) {
             sendEvent(protocol.getPrimaryKey(), EventTypes.READ, null, null, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownProtocolName.name(), protocolName);
         }
-        
+
         return protocol;
     }
 
@@ -88,5 +90,5 @@ public class GetProtocolCommand
 
         return result;
     }
-    
+
 }

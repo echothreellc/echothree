@@ -85,6 +85,8 @@ import com.echothree.control.user.core.server.command.GetMimeTypeUsageTypesComma
 import com.echothree.control.user.core.server.command.GetMimeTypeUsagesCommand;
 import com.echothree.control.user.core.server.command.GetMimeTypesCommand;
 import com.echothree.control.user.core.server.command.GetProtocolCommand;
+import com.echothree.control.user.core.server.command.GetProtocolDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetProtocolDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetServiceCommand;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import graphql.schema.DataFetchingEnvironment;
@@ -153,6 +155,18 @@ public interface CoreSecurityUtils {
 
     static boolean getHasEditorDescriptionsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEditorDescriptionsCommand.class);
+    }
+
+    static boolean getHasProtocolAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetProtocolCommand.class);
+    }
+
+    static boolean getHasProtocolDescriptionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetProtocolDescriptionCommand.class);
+    }
+
+    static boolean getHasProtocolDescriptionsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetProtocolDescriptionsCommand.class);
     }
 
     static boolean getHasServerAccess(final DataFetchingEnvironment env) {
@@ -365,10 +379,6 @@ public interface CoreSecurityUtils {
 
     static boolean getHasLinkTypeTranslationsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetLinkTypeTranslationsCommand.class);
-    }
-
-    static boolean getHasProtocolAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetProtocolCommand.class);
     }
 
     static boolean getHasServiceAccess(final DataFetchingEnvironment env) {

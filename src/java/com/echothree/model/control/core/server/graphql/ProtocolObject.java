@@ -18,7 +18,13 @@ package com.echothree.model.control.core.server.graphql;
 
 import com.echothree.model.control.core.server.control.ServerControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
+import com.echothree.model.control.graphql.server.graphql.count.Connections;
+import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
+import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
+import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
+import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.data.core.common.ProtocolDescriptionConstants;
 import com.echothree.model.data.core.server.entity.Protocol;
 import com.echothree.model.data.core.server.entity.ProtocolDetail;
 import com.echothree.util.server.persistence.Session;
@@ -26,6 +32,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import graphql.annotations.connection.GraphQLConnection;
 import graphql.schema.DataFetchingEnvironment;
 
 @GraphQLDescription("protocol object")
@@ -79,6 +86,48 @@ public class ProtocolObject
         var serverControl = Session.getModelController(ServerControl.class);
 
         return serverControl.getBestProtocolDescription(protocol, BaseGraphQl.getLanguageEntity(env));
+    }
+
+    @GraphQLField
+    @GraphQLDescription("protocol description in the preferred or default language")
+    public ProtocolDescriptionObject getProtocolDescription(final DataFetchingEnvironment env) {
+        ProtocolDescriptionObject result = null;
+
+        if(CoreSecurityUtils.getHasProtocolDescriptionAccess(env)) {
+            var serverControl = Session.getModelController(ServerControl.class);
+            var language = BaseGraphQl.getLanguageEntity(env);
+            var protocolDescription = serverControl.getBestProtocolDescriptionEntity(protocol, language);
+
+            if(protocolDescription != null) {
+                result = new ProtocolDescriptionObject(protocolDescription);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("protocol descriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ProtocolDescriptionObject> getProtocolDescriptions(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ProtocolDescriptionObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasProtocolDescriptionsAccess(env)) {
+            var serverControl = Session.getModelController(ServerControl.class);
+            var totalCount = serverControl.countProtocolDescriptionsByProtocol(protocol);
+
+            try(var objectLimiter = new ObjectLimiter(env, ProtocolDescriptionConstants.COMPONENT_VENDOR_NAME,
+                    ProtocolDescriptionConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var protocolDescriptions = serverControl.getProtocolDescriptionsByProtocol(protocol).stream()
+                        .map(ProtocolDescriptionObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, protocolDescriptions);
+            }
+        }
+
+        return result;
     }
 
 }
