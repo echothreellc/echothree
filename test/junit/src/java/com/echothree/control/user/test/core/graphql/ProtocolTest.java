@@ -241,6 +241,7 @@ public class ProtocolTest
     public void protocolDescriptionsUseExactLanguagesAndPaginate(boolean readOnly)
             throws Exception {
         login();
+        setPreferredLanguage("en");
 
         var coreService = CoreUtil.getHome();
         var userVisitPK = AuthenticationUtil.getHome().getDataLoaderUserVisit();
