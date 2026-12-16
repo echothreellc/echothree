@@ -639,6 +639,16 @@ public class ContentBean
         return CDI.current().select(CreateContentWebAddressServerCommand.class).get().run(userVisitPK, form);
     }
     
+    @Override
+    public CommandResult<GetContentWebAddressServerResult> getContentWebAddressServer(UserVisitPK userVisitPK, GetContentWebAddressServerForm form) {
+        return CDI.current().select(GetContentWebAddressServerCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetContentWebAddressServersResult> getContentWebAddressServers(UserVisitPK userVisitPK, GetContentWebAddressServersForm form) {
+        return CDI.current().select(GetContentWebAddressServersCommand.class).get().run(userVisitPK, form);
+    }
+
     // --------------------------------------------------------------------------------
     //   Content Web Address CORS Policies
     // --------------------------------------------------------------------------------

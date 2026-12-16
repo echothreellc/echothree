@@ -26,6 +26,7 @@ import com.echothree.util.common.transfer.BaseTransfer;
 import com.echothree.util.common.transfer.ListWrapper;
 import com.echothree.util.common.transfer.MapWrapper;
 import com.echothree.model.data.party.common.pk.LanguagePK;
+import com.echothree.model.data.party.common.pk.PartyPK;
 import com.echothree.util.server.control.GraphQlSecurityCommand;
 import graphql.GraphQLContext;
 import graphql.schema.DataFetchingEnvironment;
@@ -39,7 +40,11 @@ import com.echothree.model.data.core.common.pk.*;
 import com.echothree.model.data.core.server.entity.*;
 import com.echothree.model.data.core.server.value.*;
 import com.echothree.model.data.party.server.entity.Language;
+import com.echothree.model.data.user.common.pk.UserSessionPK;
+import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.user.server.entity.UserSession;
 import com.echothree.model.data.user.server.entity.UserVisit;
+import com.echothree.model.data.user.server.value.UserSessionValue;
 import com.echothree.util.server.persistence.EntityPermission;
 import com.echothree.util.server.persistence.Session;
 import com.echothree.util.server.persistence.valuecache.NullValueCacheImpl;
@@ -305,7 +310,10 @@ public class LinkTypeTransferCacheTest {
     }
 
     private static DataFetchingEnvironment environment(boolean allowed) {
-        var executionContext = new GraphQlExecutionContext(null, null, null, null) {
+        var userVisitPK = new UserVisitPK(1L);
+        var userSession = allowed ? new UserSession(new UserSessionValue(new UserSessionPK(1L), userVisitPK,
+                new PartyPK(1L), null, null, 0L, Long.MAX_VALUE), EntityPermission.READ_ONLY) : null;
+        var executionContext = new GraphQlExecutionContext(userVisitPK, null, userSession, null) {
             @Override
             public <F extends BaseForm> boolean hasAccess(Class<? extends GraphQlSecurityCommand<F>> command) {
                 return allowed;
@@ -387,12 +395,12 @@ public class LinkTypeTransferCacheTest {
             assertEquals(3, all.getEdges().size());
             var source = new LinkTypeObject(linkType, firstEntityInstance, null).getLinks(env);
             assertEquals(1, source.getTotalCount());
-            assertEquals(10L, source.iterator().next().getSourceEntityInstance(env).getEntityUniqueId());
-            assertEquals(11L, source.iterator().next().getTargetEntityInstance(env).getEntityUniqueId());
+            assertEquals(10L, source.iterator().next().getSourceEntityInstance(env).getEntityUniqueId(env));
+            assertEquals(11L, source.iterator().next().getTargetEntityInstance(env).getEntityUniqueId(env));
             var target = new LinkTypeObject(linkType, null, firstEntityInstance).getLinks(env);
             assertEquals(1, target.getTotalCount());
-            assertEquals(12L, target.iterator().next().getSourceEntityInstance(env).getEntityUniqueId());
-            assertEquals(10L, target.iterator().next().getTargetEntityInstance(env).getEntityUniqueId());
+            assertEquals(12L, target.iterator().next().getSourceEntityInstance(env).getEntityUniqueId(env));
+            assertEquals(10L, target.iterator().next().getTargetEntityInstance(env).getEntityUniqueId(env));
             assertEquals(1, new LinkTypeObject(linkType, firstEntityInstance, secondEntityInstance).getLinks(env).getTotalCount());
             assertEquals(0, new LinkTypeObject(linkType, secondEntityInstance, firstEntityInstance).getLinks(env).getTotalCount());
         } finally {

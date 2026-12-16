@@ -42,6 +42,7 @@ import com.echothree.model.control.content.common.transfer.ContentPageTransfer;
 import com.echothree.model.control.content.common.transfer.ContentSectionDescriptionTransfer;
 import com.echothree.model.control.content.common.transfer.ContentSectionTransfer;
 import com.echothree.model.control.content.common.transfer.ContentWebAddressCorsPolicyTransfer;
+import com.echothree.model.control.content.common.transfer.ContentWebAddressServerTransfer;
 import com.echothree.model.control.content.common.transfer.ContentWebAddressDescriptionTransfer;
 import com.echothree.model.control.content.common.transfer.ContentWebAddressTransfer;
 import com.echothree.model.control.content.server.logic.ContentLogic;
@@ -64,6 +65,7 @@ import com.echothree.model.control.content.server.transfer.ContentPageTransferCa
 import com.echothree.model.control.content.server.transfer.ContentSectionDescriptionTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentSectionTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentWebAddressCorsPolicyTransferCache;
+import com.echothree.model.control.content.server.transfer.ContentWebAddressServerTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentWebAddressDescriptionTransferCache;
 import com.echothree.model.control.content.server.transfer.ContentWebAddressTransferCache;
 import com.echothree.model.control.core.common.EventTypes;
@@ -227,6 +229,7 @@ import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CO
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_DESCRIPTIONS_LANGUAGE_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_DETAILS_CONTENT_WEB_ADDRESS_FK;
 import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_SERVERS_SERVER_FK;
+import static com.echothree.model.jooq.server.keys.content.ContentForeignKeys.CONTENT_WEB_ADDRESS_SERVERS_CONTENT_WEB_ADDRESS_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVERS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVICES_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.forum.ForumForeignKeys.FORUMS_LAST_DETAIL_FK;
@@ -5083,6 +5086,9 @@ public class ContentControl
     @Inject
     protected ContentWebAddressServerFactory contentWebAddressServerFactory;
 
+    @Inject
+    ContentWebAddressServerTransferCache contentWebAddressServerTransferCache;
+
     public ContentWebAddressServer createContentWebAddressServer(ContentWebAddress contentWebAddress, Server server, BasePK createdBy) {
 
         var contentWebAddressServer = contentWebAddressServerFactory.create(contentWebAddress, server,  session.getStartTime(),
@@ -5093,7 +5099,7 @@ public class ContentControl
         return contentWebAddressServer;
     }
     
-    private ContentWebAddressServer getContentWebAddressServer(ContentWebAddress contentWebAddress, Server server, EntityPermission entityPermission) {
+    public ContentWebAddressServer getContentWebAddressServer(ContentWebAddress contentWebAddress, Server server, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(ContentWebAddressServers.fields())
                 .from(ContentWebAddressServers)
@@ -5147,6 +5153,56 @@ public class ContentControl
         return getContentWebAddressServersByContentWebAddress(contentWebAddress, EntityPermission.READ_WRITE);
     }
     
+    public long countContentWebAddressServersByContentWebAddress(ContentWebAddress contentWebAddress) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ContentWebAddressServers)
+                .where(ContentWebAddressServers.CONTENT_WEB_ADDRESS.eq(contentWebAddress.getPrimaryKey()),
+                        ContentWebAddressServers.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ContentWebAddressServer> getContentWebAddressServersByServer(Server server) {
+        var query = session.getDslContext()
+                .select(ContentWebAddressServers.fields())
+                .from(ContentWebAddressServers)
+                .join(ContentWebAddresses).onKey(CONTENT_WEB_ADDRESS_SERVERS_CONTENT_WEB_ADDRESS_FK)
+                .join(ContentWebAddressDetails).onKey(CONTENT_WEB_ADDRESSES_ACTIVE_DETAIL_FK)
+                .where(ContentWebAddressServers.SERVER.eq(server.getPrimaryKey()),
+                        ContentWebAddressServers.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(ContentWebAddressDetails.CONTENT_WEB_ADDRESS_NAME);
+
+        return contentWebAddressServerFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY,
+                session.applyLimit(query, ContentWebAddressServerFactory.class));
+    }
+
+    public long countContentWebAddressServersByServer(Server server) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ContentWebAddressServers)
+                .where(ContentWebAddressServers.SERVER.eq(server.getPrimaryKey()),
+                        ContentWebAddressServers.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public ContentWebAddressServerTransfer getContentWebAddressServerTransfer(UserVisit userVisit,
+            ContentWebAddressServer contentWebAddressServer) {
+        return contentWebAddressServerTransferCache.getContentWebAddressServerTransfer(userVisit, contentWebAddressServer);
+    }
+
+    public List<ContentWebAddressServerTransfer> getContentWebAddressServerTransfers(UserVisit userVisit,
+            Collection<ContentWebAddressServer> contentWebAddressServers) {
+        List<ContentWebAddressServerTransfer> contentWebAddressServerTransfers = new ArrayList<>(contentWebAddressServers.size());
+
+        contentWebAddressServers.forEach((contentWebAddressServer) ->
+                contentWebAddressServerTransfers.add(getContentWebAddressServerTransfer(userVisit, contentWebAddressServer))
+        );
+
+        return contentWebAddressServerTransfers;
+    }
+
     public void deleteContentWebAddressServer(ContentWebAddressServer contentWebAddressServer, BasePK deletedBy) {
         contentWebAddressServer.setThruTime(session.getStartTime());
         

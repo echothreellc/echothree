@@ -34,7 +34,8 @@ import javax.inject.Inject;
 @Dependent
 public class GetContentWebAddressCommand
         extends BaseSingleEntityCommand<ContentWebAddress, GetContentWebAddressForm> {
-    
+
+    // No COMMAND_SECURITY_DEFINITION, anyone may execute this command.
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
     
     static {
