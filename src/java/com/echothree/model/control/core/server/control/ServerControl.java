@@ -68,6 +68,7 @@ import com.echothree.model.data.party.server.entity.Language;
 import com.echothree.model.data.user.server.entity.UserVisit;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.PROTOCOLS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.PROTOCOL_DESCRIPTIONS_LANGUAGE_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.PROTOCOL_DESCRIPTIONS_PROTOCOL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVERS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVERS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVER_DESCRIPTIONS_LANGUAGE_FK;
@@ -180,7 +181,7 @@ public class ServerControl
                 .orElse(0L);
     }
 
-    private Protocol getProtocolByName(String protocolName, EntityPermission entityPermission) {
+    public Protocol getProtocolByName(String protocolName, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(Protocols.fields())
                 .from(Protocols)
@@ -485,36 +486,75 @@ public class ServerControl
         return getProtocolDescriptionsByProtocol(protocol, EntityPermission.READ_WRITE);
     }
 
-    public String getBestProtocolDescription(Protocol protocol, Language language) {
-        String description;
+    public long countProtocolDescriptionsByProtocol(Protocol protocol) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ProtocolDescriptions)
+                .where(ProtocolDescriptions.PROTOCOL.eq(protocol.getPrimaryKey()),
+                        ProtocolDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ProtocolDescription> getProtocolDescriptionsByLanguage(Language language) {
+        var query = session.getDslContext()
+                .select(ProtocolDescriptions.fields())
+                .from(ProtocolDescriptions)
+                .join(Protocols).onKey(PROTOCOL_DESCRIPTIONS_PROTOCOL_FK)
+                .join(ProtocolDetails).onKey(PROTOCOLS_ACTIVE_DETAIL_FK)
+                .where(ProtocolDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ProtocolDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(ProtocolDetails.SORT_ORDER, ProtocolDetails.PROTOCOL_NAME);
+
+        return protocolDescriptionFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY,
+                session.applyLimit(query, ProtocolDescriptionFactory.class));
+    }
+
+    public long countProtocolDescriptionsByLanguage(Language language) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ProtocolDescriptions)
+                .join(Protocols).onKey(PROTOCOL_DESCRIPTIONS_PROTOCOL_FK)
+                .join(ProtocolDetails).onKey(PROTOCOLS_ACTIVE_DETAIL_FK)
+                .where(ProtocolDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ProtocolDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public ProtocolDescription getBestProtocolDescriptionEntity(Protocol protocol, Language language) {
         var protocolDescription = getProtocolDescription(protocol, language);
 
         if(protocolDescription == null && !language.getIsDefault()) {
             protocolDescription = getProtocolDescription(protocol, partyControl.getDefaultLanguage());
         }
 
-        if(protocolDescription == null) {
-            description = protocol.getLastDetail().getProtocolName();
-        } else {
-            description = protocolDescription.getDescription();
-        }
+        return protocolDescription;
+    }
 
-        return description;
+    public String getBestProtocolDescription(Protocol protocol, Language language) {
+        var protocolDescription = getBestProtocolDescriptionEntity(protocol, language);
+
+        return protocolDescription == null ? protocol.getLastDetail().getProtocolName() : protocolDescription.getDescription();
     }
 
     public ProtocolDescriptionTransfer getProtocolDescriptionTransfer(UserVisit userVisit, ProtocolDescription protocolDescription) {
         return protocolDescriptionTransferCache.getProtocolDescriptionTransfer(userVisit, protocolDescription);
     }
 
-    public List<ProtocolDescriptionTransfer> getProtocolDescriptionTransfersByProtocol(UserVisit userVisit, Protocol protocol) {
-        var protocolDescriptions = getProtocolDescriptionsByProtocol(protocol);
+    public List<ProtocolDescriptionTransfer> getProtocolDescriptionTransfers(UserVisit userVisit,
+            Collection<ProtocolDescription> protocolDescriptions) {
         List<ProtocolDescriptionTransfer> protocolDescriptionTransfers = new ArrayList<>(protocolDescriptions.size());
 
         protocolDescriptions.forEach((protocolDescription) ->
-                protocolDescriptionTransfers.add(protocolDescriptionTransferCache.getProtocolDescriptionTransfer(userVisit, protocolDescription))
+                protocolDescriptionTransfers.add(getProtocolDescriptionTransfer(userVisit, protocolDescription))
         );
 
         return protocolDescriptionTransfers;
+    }
+
+    public List<ProtocolDescriptionTransfer> getProtocolDescriptionTransfersByProtocol(UserVisit userVisit, Protocol protocol) {
+        return getProtocolDescriptionTransfers(userVisit, getProtocolDescriptionsByProtocol(protocol));
     }
 
     public void updateProtocolDescriptionFromValue(ProtocolDescriptionValue protocolDescriptionValue, BasePK updatedBy) {

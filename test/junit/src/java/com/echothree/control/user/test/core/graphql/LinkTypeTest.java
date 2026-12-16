@@ -404,6 +404,7 @@ public class LinkTypeTest
                 }
                 """);
         assertThat(getBoolean(login, "data.employeeLogin.commandResult.hasErrors")).isFalse();
+        setPreferredLanguage("en");
         var create = executeUsingPost("""
                 mutation {
                     createLinkType(input: { linkTypeName: "TEST_LINK_TYPE_TRANSLATIONS",

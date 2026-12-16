@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ProtocolSpec;
+import com.echothree.control.user.core.common.spec.ProtocolUniversalSpec;
 
 public interface SetDefaultProtocolForm
-        extends ProtocolSpec {
+        extends ProtocolUniversalSpec {
     
-    // Nothing additional beyond ProtocolSpec
+    // Nothing additional beyond ProtocolUniversalSpec
     
 }

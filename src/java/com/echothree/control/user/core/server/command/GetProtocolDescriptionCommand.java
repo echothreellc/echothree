@@ -19,16 +19,17 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetProtocolDescriptionForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ProtocolLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.core.server.entity.ProtocolDescription;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.BaseSingleEntityCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
@@ -38,11 +39,11 @@ import javax.inject.Inject;
 
 @Dependent
 public class GetProtocolDescriptionCommand
-        extends BaseSimpleCommand<GetProtocolDescriptionForm> {
-    
+        extends BaseSingleEntityCommand<ProtocolDescription, GetProtocolDescriptionForm> {
+
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
-    
+
     static {
         COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
                 new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
@@ -50,50 +51,55 @@ public class GetProtocolDescriptionCommand
                         new SecurityRoleDefinition(SecurityRoleGroups.Protocol.name(), SecurityRoles.Description.name())
                 ))
         ));
-        
+
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 
     @Inject
-    PartyControl partyControl;
-
-    @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ProtocolLogic protocolLogic;
+
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of GetProtocolDescriptionCommand */
     public GetProtocolDescriptionCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
-    
+
     @Override
-    protected BaseResult execute() {
-        var result = CoreResultFactory.getGetProtocolDescriptionResult();
+    protected ProtocolDescription getEntity() {
         var protocolName = form.getProtocolName();
-        var protocol = serverControl.getProtocolByName(protocolName);
+        var languageIsoName = form.getLanguageIsoName();
+        var protocol = protocolLogic.getProtocolByName(this, protocolName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+        ProtocolDescription protocolDescription = null;
 
-        if(protocol != null) {
-            var languageIsoName = form.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
+        if(!hasExecutionErrors()) {
+            protocolDescription = serverControl.getProtocolDescription(protocol, language);
 
-            if(language != null) {
-                var protocolDescription = serverControl.getProtocolDescription(protocol, language);
-
-                if(protocolDescription != null) {
-                    result.setProtocolDescription(serverControl.getProtocolDescriptionTransfer(getUserVisit(), protocolDescription));
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownProtocolDescription.name(), protocolName, languageIsoName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+            if(protocolDescription == null) {
+                addExecutionError(ExecutionErrors.UnknownProtocolDescription.name(), protocolName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownProtocolName.name(), protocolName);
+        }
+
+        return protocolDescription;
+    }
+
+    @Override
+    protected BaseResult getResult(ProtocolDescription protocolDescription) {
+        var result = CoreResultFactory.getGetProtocolDescriptionResult();
+
+        if(protocolDescription != null) {
+            result.setProtocolDescription(serverControl.getProtocolDescriptionTransfer(getUserVisit(), protocolDescription));
         }
 
         return result;
     }
-    
+
 }

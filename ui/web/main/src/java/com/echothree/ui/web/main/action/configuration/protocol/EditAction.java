@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.common.edit.ProtocolEdit;
 import com.echothree.control.user.core.common.form.EditProtocolForm;
 import com.echothree.control.user.core.common.result.EditProtocolResult;
-import com.echothree.control.user.core.common.spec.ProtocolSpec;
+import com.echothree.control.user.core.common.spec.ProtocolUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ProtocolSpec, ProtocolEdit, EditProtocolForm, EditProtocolResult> {
+        extends MainBaseEditAction<EditActionForm, ProtocolUniversalSpec, ProtocolEdit, EditProtocolForm, EditProtocolResult> {
     
     @Override
-    protected ProtocolSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ProtocolUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getProtocolSpec();
+        var spec = CoreUtil.getHome().getProtocolUniversalSpec();
         
         spec.setProtocolName(findParameter(request, ParameterConstants.ORIGINAL_PROTOCOL_NAME, actionForm.getOriginalProtocolName()));
         
@@ -77,7 +77,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditProtocolResult result, ProtocolSpec spec, ProtocolEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditProtocolResult result, ProtocolUniversalSpec spec, ProtocolEdit edit) {
         actionForm.setOriginalProtocolName(spec.getProtocolName());
         actionForm.setProtocolName(edit.getProtocolName());
         actionForm.setIsDefault(Boolean.valueOf(edit.getIsDefault()));

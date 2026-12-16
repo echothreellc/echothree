@@ -18,16 +18,23 @@ package com.echothree.control.user.core.common.result;
 
 import com.echothree.model.control.core.common.transfer.ProtocolDescriptionTransfer;
 import com.echothree.model.control.core.common.transfer.ProtocolTransfer;
+import com.echothree.model.control.party.common.transfer.LanguageTransfer;
 import com.echothree.util.common.command.BaseResult;
 import java.util.List;
 
 public interface GetProtocolDescriptionsResult
         extends BaseResult {
-    
+
     ProtocolTransfer getProtocol();
     void setProtocol(ProtocolTransfer protocol);
-    
+
+    LanguageTransfer getLanguage();
+    void setLanguage(LanguageTransfer language);
+
+    Long getProtocolDescriptionCount();
+    void setProtocolDescriptionCount(Long protocolDescriptionCount);
+
     List<ProtocolDescriptionTransfer> getProtocolDescriptions();
     void setProtocolDescriptions(List<ProtocolDescriptionTransfer> protocolDescriptions);
-    
+
 }

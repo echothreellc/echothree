@@ -182,6 +182,7 @@ public class ServerTest
     public void serverDescriptionsUseExactLanguagesAndPaginate(boolean readOnly)
             throws Exception {
         login();
+        setPreferredLanguage("en");
 
         var coreService = CoreUtil.getHome();
         var userVisitPK = AuthenticationUtil.getHome().getDataLoaderUserVisit();

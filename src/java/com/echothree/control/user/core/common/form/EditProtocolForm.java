@@ -17,11 +17,11 @@
 package com.echothree.control.user.core.common.form;
 
 import com.echothree.control.user.core.common.edit.ProtocolEdit;
-import com.echothree.control.user.core.common.spec.ProtocolSpec;
+import com.echothree.control.user.core.common.spec.ProtocolUniversalSpec;
 import com.echothree.util.common.form.BaseEditForm;
 
 public interface EditProtocolForm
-        extends BaseEditForm<ProtocolSpec, ProtocolEdit> {
+        extends BaseEditForm<ProtocolUniversalSpec, ProtocolEdit> {
     
     // Nothing additional beyond BaseEditForm
     

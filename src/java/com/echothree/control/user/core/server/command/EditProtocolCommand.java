@@ -18,17 +18,15 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.edit.CoreEditFactory;
 import com.echothree.control.user.core.common.edit.ProtocolEdit;
-import com.echothree.control.user.core.common.form.EditProtocolForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditProtocolResult;
-import com.echothree.control.user.core.common.spec.ProtocolSpec;
+import com.echothree.control.user.core.common.spec.ProtocolUniversalSpec;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ProtocolLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Protocol;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -42,7 +40,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditProtocolCommand
-        extends BaseEditCommand<ProtocolSpec, ProtocolEdit, EditProtocolResult, Protocol, Protocol> {
+        extends BaseEditCommand<ProtocolUniversalSpec, ProtocolEdit, EditProtocolResult, Protocol, Protocol> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -57,7 +55,9 @@ public class EditProtocolCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -71,7 +71,9 @@ public class EditProtocolCommand
     @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ProtocolLogic protocolLogic;
+
     /** Creates a new instance of EditProtocolCommand */
     public EditProtocolCommand() {
         super(COMMAND_SECURITY_DEFINITION, SPEC_FIELD_DEFINITIONS, EDIT_FIELD_DEFINITIONS);
@@ -89,19 +91,10 @@ public class EditProtocolCommand
 
     @Override
     public Protocol getEntity(EditProtocolResult result) {
-        Protocol protocol;
-        var protocolName = spec.getProtocolName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            protocol = serverControl.getProtocolByName(protocolName);
-        } else { // EditMode.UPDATE
-            protocol = serverControl.getProtocolByNameForUpdate(protocolName);
-        }
+        var protocol = protocolLogic.getProtocolByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
 
         if(protocol != null) {
-            result.setProtocol(serverControl.getProtocolTransfer(getUserVisit(), protocol));
-        } else {
-            addExecutionError(ExecutionErrors.UnknownProtocolName.name(), protocolName);
+            fillInResult(result, protocol);
         }
 
         return protocol;
