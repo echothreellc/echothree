@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ProtocolSpec;
+import com.echothree.control.user.core.common.spec.ProtocolDescriptionSpec;
 
 public interface GetProtocolDescriptionsForm
-        extends ProtocolSpec {
-    
-    // Nothing additional beyond ProtocolSpec
-    
+        extends ProtocolDescriptionSpec {
+
+    // Nothing additional beyond ProtocolDescriptionSpec
+
 }

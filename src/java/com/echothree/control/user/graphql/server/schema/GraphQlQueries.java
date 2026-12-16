@@ -155,9 +155,13 @@ import com.echothree.control.user.core.server.command.GetEditorDescriptionComman
 import com.echothree.control.user.core.server.command.GetEditorDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetEditorsCommand;
 import com.echothree.control.user.core.server.command.GetServerCommand;
+import com.echothree.control.user.core.server.command.GetProtocolCommand;
 import com.echothree.control.user.core.server.command.GetServerDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetProtocolDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetServerDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetProtocolDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetServersCommand;
+import com.echothree.control.user.core.server.command.GetProtocolsCommand;
 import com.echothree.control.user.core.server.command.GetEntityAliasCommand;
 import com.echothree.control.user.core.server.command.GetEntityAliasTypeCommand;
 import com.echothree.control.user.core.server.command.GetEntityAliasTypesCommand;
@@ -677,7 +681,9 @@ import com.echothree.model.control.core.server.graphql.ComponentVendorObject;
 import com.echothree.model.control.core.server.graphql.EditorDescriptionObject;
 import com.echothree.model.control.core.server.graphql.EditorObject;
 import com.echothree.model.control.core.server.graphql.ServerDescriptionObject;
+import com.echothree.model.control.core.server.graphql.ProtocolDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ServerObject;
+import com.echothree.model.control.core.server.graphql.ProtocolObject;
 import com.echothree.model.control.core.server.graphql.EntityAliasObject;
 import com.echothree.model.control.core.server.graphql.EntityAliasTypeObject;
 import com.echothree.model.control.core.server.graphql.EntityAttributeEntityAttributeGroupObject;
@@ -1040,7 +1046,9 @@ import com.echothree.model.data.core.common.ComponentVendorConstants;
 import com.echothree.model.data.core.common.EditorConstants;
 import com.echothree.model.data.core.common.EditorDescriptionConstants;
 import com.echothree.model.data.core.common.ServerConstants;
+import com.echothree.model.data.core.common.ProtocolConstants;
 import com.echothree.model.data.core.common.ServerDescriptionConstants;
+import com.echothree.model.data.core.common.ProtocolDescriptionConstants;
 import com.echothree.model.data.core.common.EntityAliasConstants;
 import com.echothree.model.data.core.common.EntityAliasTypeConstants;
 import com.echothree.model.data.core.common.EntityAttributeConstants;
@@ -1074,7 +1082,9 @@ import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.model.data.core.server.entity.EditorDescription;
 import com.echothree.model.data.core.server.entity.Server;
+import com.echothree.model.data.core.server.entity.Protocol;
 import com.echothree.model.data.core.server.entity.ServerDescription;
+import com.echothree.model.data.core.server.entity.ProtocolDescription;
 import com.echothree.model.data.core.server.entity.EntityAlias;
 import com.echothree.model.data.core.server.entity.EntityAliasType;
 import com.echothree.model.data.core.server.entity.EntityAttribute;
@@ -6215,6 +6225,118 @@ public interface GraphQlQueries {
                             .toList();
 
                     data = new CountedObjects<>(objectLimiter, editorDescriptions);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("protocol")
+    static ProtocolObject protocol(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") final String protocolName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        Protocol protocol;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetProtocolForm();
+
+            commandForm.setProtocolName(protocolName);
+            commandForm.setUuid(id);
+
+            protocol = CDI.current().select(GetProtocolCommand.class).get().getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return protocol == null ? null : new ProtocolObject(protocol);
+    }
+
+    @GraphQLField
+    @GraphQLName("protocols")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<ProtocolObject> protocols(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ProtocolObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetProtocolsForm();
+            var command = CDI.current().select(GetProtocolsCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, ProtocolConstants.COMPONENT_VENDOR_NAME,
+                        ProtocolConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var protocols = command.getEntitiesForGraphQl(userVisitPK, commandForm).stream()
+                            .map(ProtocolObject::new)
+                            .toList();
+
+                    data = new CountedObjects<>(objectLimiter, protocols);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("protocolDescription")
+    static ProtocolDescriptionObject protocolDescription(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") @GraphQLNonNull final String protocolName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        ProtocolDescription protocolDescription;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetProtocolDescriptionForm();
+
+            commandForm.setProtocolName(protocolName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            protocolDescription = CDI.current().select(GetProtocolDescriptionCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return protocolDescription == null ? null : new ProtocolDescriptionObject(protocolDescription);
+    }
+
+    @GraphQLField
+    @GraphQLName("protocolDescriptions")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<ProtocolDescriptionObject> protocolDescriptions(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") final String protocolName,
+            @GraphQLName("languageIsoName") final String languageIsoName) {
+        CountingPaginatedData<ProtocolDescriptionObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetProtocolDescriptionsForm();
+            var command = CDI.current().select(GetProtocolDescriptionsCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setProtocolName(protocolName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, ProtocolDescriptionConstants.COMPONENT_VENDOR_NAME,
+                        ProtocolDescriptionConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var protocolDescriptions = command.getEntitiesForGraphQl(userVisitPK, commandForm).stream()
+                            .map(ProtocolDescriptionObject::new)
+                            .toList();
+
+                    data = new CountedObjects<>(objectLimiter, protocolDescriptions);
                 }
             }
         } catch (NamingException ex) {

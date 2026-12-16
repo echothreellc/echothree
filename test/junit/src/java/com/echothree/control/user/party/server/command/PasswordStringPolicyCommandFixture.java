@@ -287,7 +287,7 @@ class PasswordStringPolicyCommandFixture extends EditPartyTypePasswordStringPoli
             }
         };
         var selectedEventControl = new EventControl() {
-            @Override public EntityTime getEntityTime(EntityInstance instance) {
+            @Override public EntityTime getEntityTime(EntityInstance instance, EntityPermission entityPermission) {
                 assertSame(entityInstance, instance);
                 return new EntityTime(new EntityTimeValue(new EntityTimePK(43L), instance.getPrimaryKey(), 0L, null,
                         failure != null && failure.startsWith("entity:Deleted") ? 1000L : null), EntityPermission.READ_ONLY);

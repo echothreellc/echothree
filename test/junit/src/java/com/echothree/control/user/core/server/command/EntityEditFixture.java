@@ -39,6 +39,7 @@ import com.echothree.model.control.core.server.control.AppearanceControl;
 import com.echothree.model.control.core.server.control.CoreControl;
 import com.echothree.model.control.core.server.control.EntityAliasControl;
 import com.echothree.model.control.core.server.control.EntityInstanceControl;
+import com.echothree.model.control.core.server.control.EventControl;
 import com.echothree.model.control.core.server.logic.AppearanceLogic;
 import com.echothree.model.control.core.server.logic.EntityAliasTypeLogic;
 import com.echothree.model.control.core.server.logic.EntityAttributeLogic;
@@ -92,6 +93,7 @@ import com.echothree.model.data.core.server.entity.EntityListItemDetail;
 import com.echothree.model.data.core.server.entity.EntityLongAttribute;
 import com.echothree.model.data.core.server.entity.EntityNameAttribute;
 import com.echothree.model.data.core.server.entity.EntityStringAttribute;
+import com.echothree.model.data.core.server.entity.EntityTime;
 import com.echothree.model.data.core.server.entity.EntityTimeAttribute;
 import com.echothree.model.data.core.server.entity.EntityType;
 import com.echothree.model.data.core.server.entity.EntityTypeDetail;
@@ -127,6 +129,7 @@ import com.echothree.model.data.core.server.value.EntityLongAttributeValue;
 import com.echothree.model.data.core.server.value.EntityNameAttributeValue;
 import com.echothree.model.data.core.server.value.EntityStringAttributeValue;
 import com.echothree.model.data.core.server.value.EntityTimeAttributeValue;
+import com.echothree.model.data.core.server.value.EntityTimeValue;
 import com.echothree.model.data.core.server.value.EntityTypeDetailValue;
 import com.echothree.model.data.core.server.value.EntityTypeValue;
 import com.echothree.model.data.core.server.value.MimeTypeDetailValue;
@@ -2294,23 +2297,31 @@ class EntityEditFixture {
         inject(command, "spec", spec);
         inject(command, "edit", edit);
         inject(command, "editMode", mode);
-        var instanceLogic = new EntityInstanceLogic() {
+        var instances = new EntityInstanceControl() {
             @Override
-            public EntityInstance getEntityInstanceByEntityRef(ExecutionErrorAccumulator eea, String ref) {
-                if(missingOwner || deletedOwner) {
-                    eea.addExecutionError(deletedOwner ? "DeletedEntityRef" : "UnknownEntityRef", ref);
-                }
-                return missingOwner || deletedOwner ? null : entityInstance;
+            public EntityInstance getEntityInstanceByEntityRef(String entityRef) {
+                return missingOwner ? null : entityInstance;
             }
 
             @Override
-            public EntityInstance getEntityInstanceByUuid(ExecutionErrorAccumulator eea, String uuid) {
-                if(missingOwner || deletedOwner) {
-                    eea.addExecutionError(deletedOwner ? "DeletedUuid" : "UnknownUuid", uuid);
-                }
-                return missingOwner || deletedOwner ? null : entityInstance;
+            public EntityInstance getEntityInstanceByUuid(String uuid) {
+                return missingOwner ? null : entityInstance;
             }
         };
+        var events = new EventControl() {
+            @Override
+            public EntityTime getEntityTime(EntityInstance instance, EntityPermission entityPermission) {
+                return deletedOwner ? new EntityTime(value(EntityTimeValue.class), EntityPermission.READ_ONLY) {
+                    @Override
+                    public Long getDeletedTime() {
+                        return 1L;
+                    }
+                } : null;
+            }
+        };
+        var instanceLogic = new EntityInstanceLogic() {};
+        inject(instanceLogic, "entityInstanceControl", instances);
+        inject(instanceLogic, "eventControl", events);
         var attributes = new EntityAttributeLogic() {
             @Override
             public void handleExecutionError(Class<? extends BaseException> exceptionClass, ExecutionErrorAccumulator eea, String key, Object... arguments) {
@@ -2576,12 +2587,6 @@ class EntityEditFixture {
         };
         inject(appearanceLogic, "appearanceControl", appearances);
         inject(appearanceLogic, "entityInstanceLogic", instanceLogic);
-        var instances = new EntityInstanceControl() {
-            @Override
-            public EntityInstance getEntityInstanceByEntityRef(String ref) {
-                return missingOwner ? null : entityInstance;
-            }
-        };
         var parties = new PartyControl() {
             @Override
             public Language getLanguageByIsoName(String name) {

@@ -18,12 +18,11 @@ package com.echothree.model.control.core.server.logic;
 
 import com.echothree.control.user.core.common.form.CoreFormFactory;
 import com.echothree.model.control.core.common.exception.UnknownLinkTypeNameException;
-import com.echothree.model.control.core.common.exception.UnknownEntityRefException;
-import com.echothree.model.control.core.common.exception.UnknownUuidException;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
 import com.echothree.model.control.core.common.LinkCardinalities;
 import com.echothree.model.control.core.common.LinkDirectionalities;
 import com.echothree.model.control.core.server.control.EntityInstanceControl;
+import com.echothree.model.control.core.server.control.EventControl;
 import com.echothree.model.control.core.server.control.LinkControl;
 import com.echothree.model.data.core.common.pk.EntityInstancePK;
 import com.echothree.model.data.core.common.pk.EntityTypePK;
@@ -35,6 +34,7 @@ import com.echothree.model.data.core.common.pk.LinkPK;
 import com.echothree.model.data.core.common.pk.LinkTypeDetailPK;
 import com.echothree.model.data.core.common.pk.LinkTypePK;
 import com.echothree.model.data.core.server.entity.EntityInstance;
+import com.echothree.model.data.core.server.entity.EntityTime;
 import com.echothree.model.data.core.server.entity.LinkCardinality;
 import com.echothree.model.data.core.server.entity.LinkCardinalityDetail;
 import com.echothree.model.data.core.server.entity.LinkDirectionality;
@@ -432,32 +432,36 @@ public class LinkLogicTest {
                 }
             };
             entityInstanceLogic = new EntityInstanceLogic() {
-                @Override
-                public EntityInstance getEntityInstanceByEntityRef(ExecutionErrorAccumulator eea, String entityRef) {
-                    resolutions.add(entityRef);
-                    EntityInstance entityInstance = switch(entityRef) {
-                        case "ECHO_THREE.Item.10" -> sourceEntityInstance;
-                        case "ECHO_THREE.Party.11" -> targetEntityInstance;
-                        default -> null;
-                    };
-                    if(entityInstance == null) {
-                        handleExecutionError(UnknownEntityRefException.class, eea, ExecutionErrors.UnknownEntityRef.name(), entityRef);
-                    }
-                    return entityInstance;
-                }
+                {
+                    entityInstanceControl = new EntityInstanceControl() {
+                        @Override
+                        public EntityInstance getEntityInstanceByEntityRef(String entityRef) {
+                            resolutions.add(entityRef);
 
-                @Override
-                public EntityInstance getEntityInstanceByUuid(ExecutionErrorAccumulator eea, String uuid) {
-                    resolutions.add(uuid);
-                    EntityInstance entityInstance = switch(uuid) {
-                        case "00000000-0000-0000-0000-000000000010" -> sourceEntityInstance;
-                        case "00000000-0000-0000-0000-000000000011" -> targetEntityInstance;
-                        default -> null;
+                            return switch(entityRef) {
+                                case "ECHO_THREE.Item.10" -> sourceEntityInstance;
+                                case "ECHO_THREE.Party.11" -> targetEntityInstance;
+                                default -> null;
+                            };
+                        }
+
+                        @Override
+                        public EntityInstance getEntityInstanceByUuid(String uuid) {
+                            resolutions.add(uuid);
+
+                            return switch(uuid) {
+                                case "00000000-0000-0000-0000-000000000010" -> sourceEntityInstance;
+                                case "00000000-0000-0000-0000-000000000011" -> targetEntityInstance;
+                                default -> null;
+                            };
+                        }
                     };
-                    if(entityInstance == null) {
-                        handleExecutionError(UnknownUuidException.class, eea, ExecutionErrors.UnknownUuid.name(), uuid);
-                    }
-                    return entityInstance;
+                    eventControl = new EventControl() {
+                        @Override
+                        public EntityTime getEntityTime(EntityInstance entityInstance, EntityPermission entityPermission) {
+                            return null;
+                        }
+                    };
                 }
             };
         }

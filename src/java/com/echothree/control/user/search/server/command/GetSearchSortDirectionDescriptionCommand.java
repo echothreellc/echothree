@@ -52,7 +52,8 @@ public class GetSearchSortDirectionDescriptionCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("SearchSortDirectionName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("SearchSortDirectionName", FieldType.ENTITY_NAME, true, null, null),
+                new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 

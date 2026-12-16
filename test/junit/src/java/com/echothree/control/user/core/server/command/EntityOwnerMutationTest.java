@@ -84,7 +84,7 @@ public class EntityOwnerMutationTest {
             };
             var events = new EventControl() {
                 @Override
-                public EntityTime getEntityTime(EntityInstance entityInstance) {
+                public EntityTime getEntityTime(EntityInstance entityInstance, EntityPermission entityPermission) {
                     assertSame(fixture.entityInstance, entityInstance);
                     deletionChecks++;
                     return state.equals("noTime") ? null

@@ -178,10 +178,21 @@ public abstract class GraphQlTestCase {
             httpPost.setHeader("Idempotency-Key", idempotencyKey);
         }
 
-        var requestEntity = new StringEntity(GraphQlUtils.getInstance().toJson(map));
+        var requestEntity = new StringEntity(GraphQlUtils.getInstance().toJson(map), StandardCharsets.UTF_8);
         httpPost.setEntity(requestEntity);
 
         return doRequest(client.execute(httpPost));
+    }
+
+    protected void setPreferredLanguage(String languageIsoName) throws Exception {
+        var response = executeUsingPost("""
+                mutation {
+                    setUserVisitPreferredLanguage(input: { languageIsoName: "%s" }) {
+                        commandResult { hasErrors }
+                    }
+                }
+                """.formatted(languageIsoName));
+        Assertions.assertFalse(getBoolean(response, "data.setUserVisitPreferredLanguage.commandResult.hasErrors"));
     }
 
     private Map<String, Object> doRequest(CloseableHttpResponse execute)
