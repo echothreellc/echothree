@@ -42,6 +42,7 @@ public enum ExecutionErrors {
     DuplicateContentWebAddressCorsPolicy,
     UnknownContentWebAddressCorsPolicy,
     DuplicateContentWebAddressServer,
+    UnknownContentWebAddressServer,
     DuplicateCurrencyDescription,
     DuplicateCurrencyIsoName,
     DuplicateCustomerTypeDescription,
