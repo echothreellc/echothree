@@ -17,11 +17,11 @@
 package com.echothree.control.user.core.common.form;
 
 import com.echothree.control.user.core.common.edit.ServerEdit;
-import com.echothree.control.user.core.common.spec.ServerSpec;
+import com.echothree.control.user.core.common.spec.ServerUniversalSpec;
 import com.echothree.util.common.form.BaseEditForm;
 
 public interface EditServerForm
-        extends BaseEditForm<ServerSpec, ServerEdit> {
+        extends BaseEditForm<ServerUniversalSpec, ServerEdit> {
     
     // Nothing additional beyond BaseEditForm
     

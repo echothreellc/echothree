@@ -18,14 +18,13 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.SetDefaultServerForm;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServerLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.message.ExecutionErrors;
+import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.server.control.BaseSimpleCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
@@ -50,14 +49,18 @@ public class SetDefaultServerCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ServerName", FieldType.HOST_NAME, true, null, null)
+                new FieldDefinition("ServerName", FieldType.HOST_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ServerLogic serverLogic;
+
     /** Creates a new instance of SetDefaultServerCommand */
     public SetDefaultServerCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -65,16 +68,15 @@ public class SetDefaultServerCommand
     
     @Override
     protected BaseResult execute() {
-        var serverName = form.getServerName();
-        var serverDetailValue = serverControl.getServerDetailValueByNameForUpdate(serverName);
-        
-        if(serverDetailValue != null) {
+        var server = serverLogic.getServerByUniversalSpecForUpdate(this, form);
+
+        if(server != null) {
+            var serverDetailValue = serverControl.getServerDetailValueForUpdate(server);
+
             serverDetailValue.setIsDefault(true);
             serverControl.updateServerFromValue(serverDetailValue, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownServerName.name(), serverName);
         }
-        
+
         return null;
     }
     
