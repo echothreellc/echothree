@@ -22,6 +22,7 @@ import com.echothree.control.user.core.server.command.GetProtocolCommand;
 import com.echothree.control.user.core.server.command.GetServerCommand;
 import com.echothree.control.user.core.server.command.GetServerServicesCommand;
 import com.echothree.control.user.core.server.command.GetServiceCommand;
+import com.echothree.control.user.scale.common.ScaleUtil;
 import com.echothree.control.user.test.common.graphql.GraphQlTestCase;
 import com.echothree.model.control.core.server.graphql.ServerObject;
 import com.echothree.model.control.core.server.graphql.ServerServiceObject;
@@ -170,6 +171,127 @@ public class ServerServiceTest
         form.setServerName(serverName);
         form.setServiceName(serviceName);
         assertThat(core.createServerService(userVisitPK, form).hasErrors()).isFalse();
+    }
+
+    private Map<String, Object> mutateMapping(String action, String serverName, String serviceName) throws Exception {
+        var mutation = action + "ServerService";
+        var clientMutationId = UUID.randomUUID().toString();
+        var response = executeUsingPost("""
+                mutation {
+                    %s(input: { serverName: "%s", serviceName: "%s", clientMutationId: "%s" }) {
+                        clientMutationId
+                        commandResult {
+                            hasErrors
+                            hasValidationErrors
+                            hasSecurityMessages
+                            executionErrors { key }
+                        }
+                    }
+                }
+                """.formatted(mutation, serverName, serviceName, clientMutationId));
+        assertThat(response).doesNotContainKey("errors");
+        assertThat(getString(response, "data." + mutation + ".clientMutationId")).isEqualTo(clientMutationId);
+        return getMap(response, "data." + mutation + ".commandResult");
+    }
+
+    private void assertExecutionError(Map<String, Object> result, ExecutionErrors error) throws Exception {
+        assertThat(getBoolean(result, "hasErrors")).isTrue();
+        assertThat(getList(result, "executionErrors")).extracting(message -> message.get("key"))
+                .containsExactly(error.name());
+    }
+
+    @Test
+    public void mutationsRejectAnonymousVisitors() throws Exception {
+        for(var action : List.of("create", "delete")) {
+            var result = mutateMapping(action, "localhost", "HTTPS");
+            assertThat(getBoolean(result, "hasErrors")).isTrue();
+            assertThat(getBoolean(result, "hasSecurityMessages")).isTrue();
+        }
+    }
+
+    @Test
+    public void mutationsValidateBothNamesAndRequireExistingParents() throws Exception {
+        login();
+        for(var action : List.of("create", "delete")) {
+            assertThat(getBoolean(mutateMapping(action, "bad host!", "HTTPS"), "hasValidationErrors")).isTrue();
+            assertThat(getBoolean(mutateMapping(action, "localhost", "bad service!"), "hasValidationErrors")).isTrue();
+            assertExecutionError(mutateMapping(action, "missing-2550.invalid", "HTTPS"), ExecutionErrors.UnknownServerName);
+            assertExecutionError(mutateMapping(action, "localhost", "MISSING2550"), ExecutionErrors.UnknownServiceName);
+        }
+    }
+
+    private Map<String, Object> getMutationState(String serverName) throws Exception {
+        var response = executeUsingGet("""
+                query {
+                    server(serverName: "%1$s") { id serverName }
+                    service(serviceName: "HTTPS") { id serviceName }
+                    target: serverService(serverName: "%1$s", serviceName: "HTTPS") { ...Mapping }
+                    unrelated: serverService(serverName: "%1$s", serviceName: "HTTP") { ...Mapping }
+                }
+                fragment Mapping on ServerService {
+                    server { id serverName }
+                    service { id serviceName }
+                }
+                """.formatted(serverName));
+        assertThat(response).doesNotContainKey("errors");
+        return getMap(response, "data");
+    }
+
+    @Test
+    public void mutationsPreserveParentsAndUnrelatedMappingsAndCascadeToScales() throws Exception {
+        login();
+        var core = CoreUtil.getHome();
+        var scale = ScaleUtil.getHome();
+        var authentication = AuthenticationUtil.getHome();
+        var userVisitPK = authentication.getDataLoaderUserVisit();
+        var suffix = UUID.randomUUID().toString().substring(0, 8);
+        var serverName = "mapping-" + suffix + ".example.com";
+        var scaleName = "TEST_SCALE_" + suffix.toUpperCase(Locale.ROOT);
+
+        try {
+            createServer(userVisitPK, serverName, "20");
+            try {
+                createMapping(userVisitPK, serverName, "HTTP");
+                var before = getMutationState(serverName);
+                assertThat(getString(before, "server.id")).isNotBlank();
+                assertThat(getString(before, "service.id")).isNotBlank();
+                assertThat(getMap(before, "unrelated")).isNotNull();
+                assertThat(getMap(before, "target")).isNull();
+                assertExecutionError(mutateMapping("delete", serverName, "HTTPS"), ExecutionErrors.UnknownServerService);
+
+                assertThat(getBoolean(mutateMapping("create", serverName, "HTTPS"), "hasErrors")).isFalse();
+                var created = getMutationState(serverName);
+                assertThat(getMap(created, "target.server")).isEqualTo(getMap(before, "server"));
+                assertThat(getMap(created, "target.service")).isEqualTo(getMap(before, "service"));
+                assertExecutionError(mutateMapping("create", serverName, "HTTPS"), ExecutionErrors.DuplicateServerService);
+
+                var createScale = scale.getCreateScaleForm();
+                createScale.setScaleName(scaleName);
+                createScale.setScaleTypeName("TEST");
+                createScale.setServerName(serverName);
+                createScale.setServiceName("HTTPS");
+                createScale.setIsDefault("false");
+                createScale.setSortOrder("20");
+                assertThat(scale.createScale(userVisitPK, createScale).hasErrors()).isFalse();
+                var getScale = scale.getGetScaleForm();
+                getScale.setScaleName(scaleName);
+                assertThat(scale.getScale(userVisitPK, getScale).hasErrors()).isFalse();
+
+                assertThat(getBoolean(mutateMapping("delete", serverName, "HTTPS"), "hasErrors")).isFalse();
+                assertThat(getMutationState(serverName)).isEqualTo(before);
+                assertThat(scale.getScale(userVisitPK, getScale)
+                        .containsExecutionError(ExecutionErrors.UnknownScaleName.name())).isTrue();
+
+                assertThat(getBoolean(mutateMapping("create", serverName, "HTTPS"), "hasErrors")).isFalse();
+                assertThat(getMutationState(serverName)).isEqualTo(created);
+            } finally {
+                var delete = core.getDeleteServerForm();
+                delete.setServerName(serverName);
+                assertThat(core.deleteServer(userVisitPK, delete).hasErrors()).isFalse();
+            }
+        } finally {
+            authentication.invalidateUserVisit(userVisitPK);
+        }
     }
 
     private Map<String, Object> page(boolean readOnly, String parentField, String parentName, String pagination) throws Exception {
