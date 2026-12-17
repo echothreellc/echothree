@@ -1624,7 +1624,7 @@ public class ServerControl
                 .orElse(0L);
     }
 
-    private ServerService getServerService(Server server, Service service, EntityPermission entityPermission) {
+    public ServerService getServerService(Server server, Service service, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(ServerServices.fields())
                 .from(ServerServices)
@@ -1720,8 +1720,7 @@ public class ServerControl
         return serverServiceTransferCache.getServerServiceTransfer(userVisit, serverService);
     }
 
-    public List<ServerServiceTransfer> getServerServiceTransfersByServer(UserVisit userVisit, Server server) {
-        var serverServices = getServerServicesByServer(server);
+    public List<ServerServiceTransfer> getServerServiceTransfers(UserVisit userVisit, Collection<ServerService> serverServices) {
         List<ServerServiceTransfer> serverServiceTransfers = new ArrayList<>(serverServices.size());
 
         serverServices.forEach((serverService) ->
@@ -1729,6 +1728,10 @@ public class ServerControl
         );
 
         return serverServiceTransfers;
+    }
+
+    public List<ServerServiceTransfer> getServerServiceTransfersByServer(UserVisit userVisit, Server server) {
+        return getServerServiceTransfers(userVisit, getServerServicesByServer(server));
     }
 
     public void deleteServerService(ServerService serverService, BasePK deletedBy) {

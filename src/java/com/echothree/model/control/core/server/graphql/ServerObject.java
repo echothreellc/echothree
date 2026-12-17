@@ -29,6 +29,7 @@ import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
 import com.echothree.model.data.content.common.ContentWebAddressServerConstants;
 import com.echothree.model.data.core.common.ServerDescriptionConstants;
+import com.echothree.model.data.core.common.ServerServiceConstants;
 import com.echothree.model.data.core.server.entity.Server;
 import com.echothree.model.data.core.server.entity.ServerDetail;
 import com.echothree.util.server.persistence.Session;
@@ -152,6 +153,30 @@ public class ServerObject
                         .toList();
 
                 result = new CountedObjects<>(objectLimiter, contentWebAddressServers);
+            }
+        }
+
+        return result;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("server services")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ServerServiceObject> getServerServices(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ServerServiceObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasServerServicesAccess(env)) {
+            var serverControl = Session.getModelController(ServerControl.class);
+            var totalCount = serverControl.countServerServicesByServer(server);
+
+            try(var objectLimiter = new ObjectLimiter(env, ServerServiceConstants.COMPONENT_VENDOR_NAME,
+                    ServerServiceConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var serverServices = serverControl.getServerServicesByServer(server).stream()
+                        .map(ServerServiceObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, serverServices);
             }
         }
 

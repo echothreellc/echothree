@@ -19,12 +19,12 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetServerServiceForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServerServiceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.ServerService;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSingleEntityCommand;
@@ -52,12 +52,15 @@ public class GetServerServiceCommand
         
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ServerName", FieldType.HOST_NAME, true, null, null),
-                new FieldDefinition("ServiceName", FieldType.HOST_NAME, true, null, null)
+                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, true, null, null)
         );
     }
 
     @Inject
     ServerControl serverControl;
+
+    @Inject
+    ServerServiceLogic serverServiceLogic;
     
     /** Creates a new instance of GetServerServiceCommand */
     public GetServerServiceCommand() {
@@ -66,28 +69,7 @@ public class GetServerServiceCommand
     
     @Override
     protected ServerService getEntity() {
-        var serverName = form.getServerName();
-        var server = serverControl.getServerByName(serverName);
-        ServerService serverService = null;
-
-        if(server != null) {
-            var serviceName = form.getServiceName();
-            var service = serverControl.getServiceByName(serviceName);
-
-            if(service != null) {
-                serverService = serverControl.getServerService(server, service);
-
-                if(serverService == null) {
-                    addExecutionError(ExecutionErrors.UnknownServerService.name(), serverName, serviceName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownServiceName.name(), serviceName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownServerName.name(), serverName);
-        }
-
-        return serverService;
+        return serverServiceLogic.getServerServiceByName(this, form.getServerName(), form.getServiceName());
     }
 
     @Override

@@ -34,6 +34,8 @@ import com.echothree.control.user.core.server.command.GetApplicationEditorsComma
 import com.echothree.control.user.core.server.command.GetEditorCommand;
 import com.echothree.control.user.core.server.command.GetEditorDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetEditorDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetServerServiceCommand;
+import com.echothree.control.user.core.server.command.GetServerServicesCommand;
 import com.echothree.control.user.core.server.command.GetServerCommand;
 import com.echothree.control.user.core.server.command.GetServerDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetServerDescriptionsCommand;
@@ -186,6 +188,14 @@ public interface CoreSecurityUtils {
 
     static boolean getHasServiceDescriptionsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServiceDescriptionsCommand.class);
+    }
+
+    static boolean getHasServerServiceAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServerServiceCommand.class);
+    }
+
+    static boolean getHasServerServicesAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServerServicesCommand.class);
     }
 
     static boolean getHasServerAccess(final DataFetchingEnvironment env) {

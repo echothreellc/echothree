@@ -19,11 +19,14 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetServerServicesForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServerLogic;
+import com.echothree.model.control.core.server.logic.ServiceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Server;
 import com.echothree.model.data.core.server.entity.ServerService;
+import com.echothree.model.data.core.server.entity.Service;
 import com.echothree.model.data.core.server.factory.ServerServiceFactory;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
@@ -54,59 +57,86 @@ public class GetServerServicesCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ServerName", FieldType.HOST_NAME, true, null, null)
+                new FieldDefinition("ServerName", FieldType.HOST_NAME, false, null, null),
+                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, false, null, null)
         );
     }
 
     @Inject
     ServerControl serverControl;
 
+    @Inject
+    ServerLogic serverLogic;
 
-    /** Creates a new instance of GetServerServicesCommand */
+    @Inject
+    ServiceLogic serviceLogic;
+
+    private Server server;
+    private Service service;
+
     public GetServerServicesCommand() {
-        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
+        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
     }
-    
-    Server server;
 
     @Override
     protected void handleForm() {
         var serverName = form.getServerName();
+        var serviceName = form.getServiceName();
 
-        server = serverControl.getServerByName(serverName);
-
-        if(server == null) {
-            addExecutionError(ExecutionErrors.UnknownServerName.name(), serverName);
+        if(serverName != null && serviceName == null) {
+            server = serverLogic.getServerByName(this, serverName);
+        } else if(serverName == null && serviceName != null) {
+            service = serviceLogic.getServiceByName(this, serviceName);
+        } else {
+            addExecutionError(ExecutionErrors.InvalidParameterCount.name());
         }
     }
 
     @Override
     protected Long getTotalEntities() {
-        return server == null ? null : serverControl.countServerServicesByServer(server);
+        Long totalEntities = null;
+
+        if(!hasExecutionErrors()) {
+            totalEntities = server == null ? serverControl.countServerServicesByService(service)
+                    : serverControl.countServerServicesByServer(server);
+        }
+
+        return totalEntities;
     }
 
     @Override
     protected Collection<ServerService> getEntities() {
-        return server == null ? null : serverControl.getServerServicesByServer(server);
+        Collection<ServerService> serverServices = null;
+
+        if(!hasExecutionErrors()) {
+            serverServices = server == null ? serverControl.getServerServicesByService(service)
+                    : serverControl.getServerServicesByServer(server);
+        }
+
+        return serverServices;
     }
 
     @Override
     protected BaseResult getResult(Collection<ServerService> entities) {
         var result = CoreResultFactory.getGetServerServicesResult();
-        
-        if(server != null) {
+
+        if(entities != null) {
             var userVisit = getUserVisit();
 
-            result.setServer(serverControl.getServerTransfer(userVisit, server));
+            if(server != null) {
+                result.setServer(serverControl.getServerTransfer(userVisit, server));
+            } else {
+                result.setService(serverControl.getServiceTransfer(userVisit, service));
+            }
 
             if(session.hasLimit(ServerServiceFactory.class)) {
                 result.setServerServicesCount(getTotalEntities());
             }
 
-            result.setServerServices(serverControl.getServerServiceTransfersByServer(userVisit, server));
+            result.setServerServices(serverControl.getServerServiceTransfers(userVisit, entities));
         }
-        
+
         return result;
     }
-    
+
 }
