@@ -31,3 +31,11 @@
 - Preserve unrelated changes. Pull with `--ff-only` before switching to the issue branch and run appropriate checks (`rtk ant compile` for Java/dependency changes and `rtk git diff --check`).
 - Keep remote calls focused and outputs small. Batch independent reads, use mutation responses for verification, and avoid repeated lookups. After a timeout or interruption, check whether a write succeeded before retrying it.
 - CLI details: set assignees with `-F 'assignee_ids=[<user-id>]'`; assign iterations with GraphQL `issueSetIteration`.
+
+# Postman GraphQL Examples
+
+- Add examples to the existing entity folder in the Echo Three collection. Use literal test names and values. For mappings identified by a pair, use the same literal pair in the Create and Delete examples.
+- Include separate **By Name** and **By ID** requests for Get, Edit, and Delete when the API supports both selectors. In rename examples, use distinct original and replacement names.
+- Only the Create mutation saves the returned ID. In its post-response script, check HTTP 200 and `commandResult.hasErrors === false` before saving a lower camel case variable such as `serverId` with `pm.environment.set`. By ID requests read that variable from the active environment. Avoid collection variables and pre-request scripts that generate names.
+- Omit `clientMutationId` from Postman mutation inputs and response selections. Keep Relay schema and test coverage for it.
+- Run the saved examples against local WildFly with isolated test records and clean up the records they create.
