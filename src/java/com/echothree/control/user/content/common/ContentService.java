@@ -327,6 +327,8 @@ public interface ContentService
 
     CommandResult<GetContentWebAddressServersResult> getContentWebAddressServers(UserVisitPK userVisitPK, GetContentWebAddressServersForm form);
 
+    CommandResult<VoidResult> deleteContentWebAddressServer(UserVisitPK userVisitPK, DeleteContentWebAddressServerForm form);
+
     // --------------------------------------------------------------------------------
     //   Content Web Address CORS Policies
     // --------------------------------------------------------------------------------
