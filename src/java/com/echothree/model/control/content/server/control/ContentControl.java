@@ -5177,6 +5177,17 @@ public class ContentControl
                 session.applyLimit(query, ContentWebAddressServerFactory.class));
     }
 
+    public List<ContentWebAddressServer> getContentWebAddressServersByServerForUpdate(Server server) {
+        var query = session.getDslContext()
+                .select(ContentWebAddressServers.fields())
+                .from(ContentWebAddressServers)
+                .where(ContentWebAddressServers.SERVER.eq(server.getPrimaryKey()),
+                        ContentWebAddressServers.THRU_TIME.eq(Session.MAX_TIME))
+                .forUpdate();
+
+        return contentWebAddressServerFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
+    }
+
     public long countContentWebAddressServersByServer(Server server) {
         return session.getDslContext()
                 .selectCount()
@@ -5213,6 +5224,11 @@ public class ContentControl
         getContentWebAddressServersByContentWebAddressForUpdate(contentWebAddress).forEach((contentWebAddressServer) -> {
             deleteContentWebAddressServer(contentWebAddressServer, deletedBy);
         });
+    }
+
+    public void deleteContentWebAddressServersByServer(Server server, BasePK deletedBy) {
+        getContentWebAddressServersByServerForUpdate(server).forEach(contentWebAddressServer ->
+                deleteContentWebAddressServer(contentWebAddressServer, deletedBy));
     }
 
     // --------------------------------------------------------------------------------

@@ -1529,6 +1529,16 @@ public class CommunicationControl
         return communicationEmailSource;
     }
     
+    public long countCommunicationEmailSourcesByServer(Server server) {
+        return session.getDslContext()
+                .selectCount()
+                .from(CommunicationEmailSources)
+                .where(CommunicationEmailSources.SERVER.eq(server.getPrimaryKey()),
+                        CommunicationEmailSources.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
     private CommunicationEmailSource getCommunicationEmailSource(CommunicationSource communicationSource, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(CommunicationEmailSources.fields())

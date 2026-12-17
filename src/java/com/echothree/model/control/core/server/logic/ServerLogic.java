@@ -17,13 +17,16 @@
 package com.echothree.model.control.core.server.logic;
 
 import com.echothree.control.user.core.common.spec.ServerUniversalSpec;
+import com.echothree.model.control.communication.server.control.CommunicationControl;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
+import com.echothree.model.control.core.common.exception.CannotDeleteServerInUseException;
 import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.UnknownServerNameException;
 import com.echothree.model.control.core.server.control.ServerControl;
 import com.echothree.model.data.core.server.entity.Server;
 import com.echothree.util.common.message.ExecutionErrors;
+import com.echothree.util.common.persistence.BasePK;
 import com.echothree.util.server.control.BaseLogic;
 import com.echothree.util.server.message.ExecutionErrorAccumulator;
 import com.echothree.util.server.persistence.EntityPermission;
@@ -39,6 +42,9 @@ public class ServerLogic
 
     @Inject
     protected EntityInstanceLogic entityInstanceLogic;
+
+    @Inject
+    protected CommunicationControl communicationControl;
 
     protected ServerLogic() {
         super();
@@ -98,4 +104,16 @@ public class ServerLogic
             final ServerUniversalSpec universalSpec) {
         return getServerByUniversalSpec(eea, universalSpec, EntityPermission.READ_WRITE);
     }
+
+    public void deleteServer(final ExecutionErrorAccumulator eea, final Server server, final BasePK deletedBy) {
+        var communicationEmailSourceCount = communicationControl.countCommunicationEmailSourcesByServer(server);
+
+        if(communicationEmailSourceCount == 0) {
+            serverControl.deleteServer(server, deletedBy);
+        } else {
+            handleExecutionError(CannotDeleteServerInUseException.class, eea, ExecutionErrors.CannotDeleteServerInUse.name(),
+                    server.getLastDetail().getServerName());
+        }
+    }
+
 }

@@ -17,7 +17,6 @@
 package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.DeleteServerForm;
-import com.echothree.model.control.core.server.control.ServerControl;
 import com.echothree.model.control.core.server.logic.ServerLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
@@ -57,9 +56,6 @@ public class DeleteServerCommand
     }
 
     @Inject
-    ServerControl serverControl;
-
-    @Inject
     ServerLogic serverLogic;
 
     /** Creates a new instance of DeleteServerCommand */
@@ -72,7 +68,7 @@ public class DeleteServerCommand
         var server = serverLogic.getServerByUniversalSpecForUpdate(this, form);
 
         if(server != null) {
-            serverControl.deleteServer(server, getPartyPK());
+            serverLogic.deleteServer(this, server, getPartyPK());
         }
 
         return null;
