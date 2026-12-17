@@ -18,6 +18,7 @@ package com.echothree.control.user.core.common.result;
 
 import com.echothree.model.control.core.common.transfer.ServerServiceTransfer;
 import com.echothree.model.control.core.common.transfer.ServerTransfer;
+import com.echothree.model.control.core.common.transfer.ServiceTransfer;
 import com.echothree.util.common.command.BaseResult;
 import java.util.List;
 
@@ -26,6 +27,9 @@ public interface GetServerServicesResult
     
     ServerTransfer getServer();
     void setServer(ServerTransfer server);
+
+    ServiceTransfer getService();
+    void setService(ServiceTransfer service);
 
     Long getServerServicesCount();
     void setServerServicesCount(Long serverServicesCount);
