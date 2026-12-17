@@ -1362,6 +1362,7 @@ public class ServerControl
         var serverDetail = server.getLastDetailForUpdate();
 
         deleteServerServicesByServer(server, deletedBy);
+        contentControl.deleteContentWebAddressServersByServer(server, deletedBy);
         deleteServerDescriptionsByServer(server, deletedBy);
 
         serverDetail.setThruTime(session.getStartTime());

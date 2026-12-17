@@ -1860,6 +1860,7 @@ public enum ExecutionErrors {
     UnknownServiceDescription,
     DuplicateServerService,
     UnknownServerService,
+    CannotDeleteServerInUse,
     MissingDefaultPartyPrinterGroup,
     MissingDefaultPartyScale,
     DuplicatePartyCarrier,
