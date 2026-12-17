@@ -78,6 +78,7 @@ import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVER_S
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVICES_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVICES_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVICE_DESCRIPTIONS_LANGUAGE_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.SERVICE_DESCRIPTIONS_SERVICE_FK;
 import static com.echothree.model.jooq.server.tables.core.ProtocolDescriptions.ProtocolDescriptions;
 import static com.echothree.model.jooq.server.tables.core.ProtocolDetails.ProtocolDetails;
 import static com.echothree.model.jooq.server.tables.core.Protocols.Protocols;
@@ -657,7 +658,7 @@ public class ServerControl
                 .orElse(0L);
     }
 
-    private Service getServiceByName(String serviceName, EntityPermission entityPermission) {
+    public Service getServiceByName(String serviceName, EntityPermission entityPermission) {
         var baseQuery = session.getDslContext()
                 .select(Services.fields())
                 .from(Services)
@@ -759,6 +760,16 @@ public class ServerControl
         };
 
         return serviceFactory.getEntitiesFromQuery(entityPermission, query);
+    }
+
+    public long countServicesByProtocol(Protocol protocol) {
+        return session.getDslContext()
+                .selectCount()
+                .from(Services)
+                .join(ServiceDetails).onKey(SERVICES_ACTIVE_DETAIL_FK)
+                .where(ServiceDetails.PROTOCOL.eq(protocol.getPrimaryKey()))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
     }
 
     public List<Service> getServicesByProtocol(Protocol protocol) {
@@ -997,36 +1008,75 @@ public class ServerControl
         return getServiceDescriptionsByService(service, EntityPermission.READ_WRITE);
     }
 
-    public String getBestServiceDescription(Service service, Language language) {
-        String description;
+    public long countServiceDescriptionsByService(Service service) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ServiceDescriptions)
+                .where(ServiceDescriptions.SERVICE.eq(service.getPrimaryKey()),
+                        ServiceDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ServiceDescription> getServiceDescriptionsByLanguage(Language language) {
+        var query = session.getDslContext()
+                .select(ServiceDescriptions.fields())
+                .from(ServiceDescriptions)
+                .join(Services).onKey(SERVICE_DESCRIPTIONS_SERVICE_FK)
+                .join(ServiceDetails).onKey(SERVICES_ACTIVE_DETAIL_FK)
+                .where(ServiceDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ServiceDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .orderBy(ServiceDetails.SORT_ORDER, ServiceDetails.SERVICE_NAME);
+
+        return serviceDescriptionFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY,
+                session.applyLimit(query, ServiceDescriptionFactory.class));
+    }
+
+    public long countServiceDescriptionsByLanguage(Language language) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ServiceDescriptions)
+                .join(Services).onKey(SERVICE_DESCRIPTIONS_SERVICE_FK)
+                .join(ServiceDetails).onKey(SERVICES_ACTIVE_DETAIL_FK)
+                .where(ServiceDescriptions.LANGUAGE.eq(language.getPrimaryKey()),
+                        ServiceDescriptions.THRU_TIME.eq(Session.MAX_TIME))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public ServiceDescription getBestServiceDescriptionEntity(Service service, Language language) {
         var serviceDescription = getServiceDescription(service, language);
 
         if(serviceDescription == null && !language.getIsDefault()) {
             serviceDescription = getServiceDescription(service, partyControl.getDefaultLanguage());
         }
 
-        if(serviceDescription == null) {
-            description = service.getLastDetail().getServiceName();
-        } else {
-            description = serviceDescription.getDescription();
-        }
+        return serviceDescription;
+    }
 
-        return description;
+    public String getBestServiceDescription(Service service, Language language) {
+        var serviceDescription = getBestServiceDescriptionEntity(service, language);
+
+        return serviceDescription == null ? service.getLastDetail().getServiceName() : serviceDescription.getDescription();
     }
 
     public ServiceDescriptionTransfer getServiceDescriptionTransfer(UserVisit userVisit, ServiceDescription serviceDescription) {
         return serviceDescriptionTransferCache.getServiceDescriptionTransfer(userVisit, serviceDescription);
     }
 
-    public List<ServiceDescriptionTransfer> getServiceDescriptionTransfersByService(UserVisit userVisit, Service service) {
-        var serviceDescriptions = getServiceDescriptionsByService(service);
+    public List<ServiceDescriptionTransfer> getServiceDescriptionTransfers(UserVisit userVisit,
+            Collection<ServiceDescription> serviceDescriptions) {
         List<ServiceDescriptionTransfer> serviceDescriptionTransfers = new ArrayList<>(serviceDescriptions.size());
 
         serviceDescriptions.forEach((serviceDescription) ->
-                serviceDescriptionTransfers.add(serviceDescriptionTransferCache.getServiceDescriptionTransfer(userVisit, serviceDescription))
+                serviceDescriptionTransfers.add(getServiceDescriptionTransfer(userVisit, serviceDescription))
         );
 
         return serviceDescriptionTransfers;
+    }
+
+    public List<ServiceDescriptionTransfer> getServiceDescriptionTransfersByService(UserVisit userVisit, Service service) {
+        return getServiceDescriptionTransfers(userVisit, getServiceDescriptionsByService(service));
     }
 
     public void updateServiceDescriptionFromValue(ServiceDescriptionValue serviceDescriptionValue, BasePK updatedBy) {

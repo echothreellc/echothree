@@ -21,15 +21,15 @@ import com.echothree.control.user.core.common.edit.ServiceEdit;
 import com.echothree.control.user.core.common.form.EditServiceForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.control.user.core.common.result.EditServiceResult;
-import com.echothree.control.user.core.common.spec.ServiceSpec;
+import com.echothree.control.user.core.common.spec.ServiceUniversalSpec;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServiceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Protocol;
 import com.echothree.model.data.core.server.entity.Service;
 import com.echothree.model.data.user.common.pk.UserVisitPK;
-import com.echothree.util.common.command.EditMode;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
@@ -43,7 +43,7 @@ import javax.inject.Inject;
 
 @Dependent
 public class EditServiceCommand
-        extends BaseEditCommand<ServiceSpec, ServiceEdit, EditServiceResult, Service, Service> {
+        extends BaseEditCommand<ServiceUniversalSpec, ServiceEdit, EditServiceResult, Service, Service> {
     
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> SPEC_FIELD_DEFINITIONS;
@@ -58,7 +58,9 @@ public class EditServiceCommand
         ));
         
         SPEC_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
         
         EDIT_FIELD_DEFINITIONS = List.of(
@@ -73,6 +75,9 @@ public class EditServiceCommand
 
     @Inject
     ServerControl serverControl;
+
+    @Inject
+    ServiceLogic serviceLogic;
 
     
     /** Creates a new instance of EditServiceCommand */
@@ -92,19 +97,10 @@ public class EditServiceCommand
 
     @Override
     public Service getEntity(EditServiceResult result) {
-        Service service;
-        var serviceName = spec.getServiceName();
-
-        if(editMode.equals(EditMode.LOCK) || editMode.equals(EditMode.ABANDON)) {
-            service = serverControl.getServiceByName(serviceName);
-        } else { // EditMode.UPDATE
-            service = serverControl.getServiceByNameForUpdate(serviceName);
-        }
+        var service = serviceLogic.getServiceByUniversalSpec(this, spec, editModeToEntityPermission(editMode));
 
         if(service != null) {
-            result.setService(serverControl.getServiceTransfer(getUserVisit(), service));
-        } else {
-            addExecutionError(ExecutionErrors.UnknownServiceName.name(), serviceName);
+            fillInResult(result, service);
         }
 
         return service;
