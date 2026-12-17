@@ -17,6 +17,7 @@
 package com.echothree.control.user.graphql.server.schema;
 
 import com.echothree.control.user.graphql.server.schema.util.GraphQlSchemaUtils;
+import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLTypeUtil;
 import java.util.List;
@@ -70,4 +71,30 @@ public class ContentWebAddressServerSchemaTest {
         }
     }
 
+
+    @Test
+    public void relayMutationsUseOnlyTheHostnamePairAndAreWritableOnly() {
+        var schemas = GraphQlSchemaUtils.getInstance();
+        assertNull(schemas.getReadOnlySchema().getMutationType());
+
+        var mutations = schemas.getSchema().getMutationType();
+        assertNull(mutations.getFieldDefinition("editContentWebAddressServer"));
+
+        for(var action : List.of("create", "delete")) {
+            var field = mutations.getFieldDefinition(action + "ContentWebAddressServer");
+            assertNotNull(field);
+            var input = (GraphQLInputObjectType)GraphQLTypeUtil.unwrapAll(field.getArgument("input").getType());
+            var payload = (GraphQLObjectType)GraphQLTypeUtil.unwrapAll(field.getType());
+
+            assertEquals(KEY.size() + 1, input.getFieldDefinitions().size());
+            for(var name : KEY) {
+                assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getFieldDefinition(name).getType()));
+            }
+            assertNotNull(input.getFieldDefinition("clientMutationId"));
+            assertNotNull(payload.getFieldDefinition("clientMutationId"));
+            assertNotNull(payload.getFieldDefinition("commandResult"));
+            assertNull(payload.getFieldDefinition("id"));
+            assertNull(payload.getFieldDefinition("entityInstance"));
+        }
+    }
 }

@@ -649,6 +649,11 @@ public class ContentBean
         return CDI.current().select(GetContentWebAddressServersCommand.class).get().run(userVisitPK, form);
     }
 
+    @Override
+    public CommandResult<VoidResult> deleteContentWebAddressServer(UserVisitPK userVisitPK, DeleteContentWebAddressServerForm form) {
+        return CDI.current().select(DeleteContentWebAddressServerCommand.class).get().run(userVisitPK, form);
+    }
+
     // --------------------------------------------------------------------------------
     //   Content Web Address CORS Policies
     // --------------------------------------------------------------------------------
