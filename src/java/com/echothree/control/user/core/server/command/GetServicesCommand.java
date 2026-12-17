@@ -19,6 +19,8 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetServicesForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ProtocolLogic;
+import com.echothree.model.data.core.server.entity.Protocol;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
@@ -26,6 +28,7 @@ import com.echothree.model.data.core.server.entity.Service;
 import com.echothree.model.data.core.server.factory.ServiceFactory;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.validation.FieldDefinition;
+import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BasePaginatedMultipleEntitiesCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
@@ -50,14 +53,19 @@ public class GetServicesCommand
                 ))
         ));
         
-        FORM_FIELD_DEFINITIONS = List.of();
+        FORM_FIELD_DEFINITIONS = List.of(
+                new FieldDefinition("ProtocolName", FieldType.ENTITY_NAME, false, null, null)
+        );
     }
 
     @Inject
     ServerControl serverControl;
 
+    @Inject
+    ProtocolLogic protocolLogic;
 
-    
+    private Protocol protocol;
+
     /** Creates a new instance of GetServicesCommand */
     public GetServicesCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
@@ -65,17 +73,21 @@ public class GetServicesCommand
 
     @Override
     protected void handleForm() {
-        // No form fields.
+        var protocolName = form.getProtocolName();
+
+        protocol = protocolName == null ? null : protocolLogic.getProtocolByName(this, protocolName);
     }
 
     @Override
     protected Long getTotalEntities() {
-        return serverControl.countServices();
+        return hasExecutionErrors() ? null : protocol == null
+                ? serverControl.countServices() : serverControl.countServicesByProtocol(protocol);
     }
 
     @Override
     protected Collection<Service> getEntities() {
-        return serverControl.getServices();
+        return hasExecutionErrors() ? null : protocol == null
+                ? serverControl.getServices() : serverControl.getServicesByProtocol(protocol);
     }
 
     @Override
@@ -83,11 +95,17 @@ public class GetServicesCommand
         var result = CoreResultFactory.getGetServicesResult();
 
         if(entities != null) {
+            var userVisit = getUserVisit();
+
+            if(protocol != null) {
+                result.setProtocol(serverControl.getProtocolTransfer(userVisit, protocol));
+            }
+
             if(session.hasLimit(ServiceFactory.class)) {
                 result.setServiceCount(getTotalEntities());
             }
 
-            result.setServices(serverControl.getServiceTransfers(getUserVisit(), entities));
+            result.setServices(serverControl.getServiceTransfers(userVisit, entities));
         }
 
         return result;

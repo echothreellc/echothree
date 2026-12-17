@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ServiceSpec;
+import com.echothree.control.user.core.common.spec.ServiceDescriptionSpec;
 
 public interface GetServiceDescriptionsForm
-        extends ServiceSpec {
-    
-    // Nothing additional beyond ServiceSpec
-    
+        extends ServiceDescriptionSpec {
+
+    // Nothing additional beyond ServiceDescriptionSpec
+
 }

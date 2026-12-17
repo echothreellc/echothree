@@ -19,16 +19,17 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.GetServiceDescriptionForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServiceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
-import com.echothree.model.control.party.server.control.PartyControl;
+import com.echothree.model.control.party.server.logic.LanguageLogic;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.data.core.server.entity.ServiceDescription;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
-import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.BaseSingleEntityCommand;
 import com.echothree.util.server.control.CommandSecurityDefinition;
 import com.echothree.util.server.control.PartyTypeDefinition;
 import com.echothree.util.server.control.SecurityRoleDefinition;
@@ -38,11 +39,11 @@ import javax.inject.Inject;
 
 @Dependent
 public class GetServiceDescriptionCommand
-        extends BaseSimpleCommand<GetServiceDescriptionForm> {
-    
+        extends BaseSingleEntityCommand<ServiceDescription, GetServiceDescriptionForm> {
+
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
-    
+
     static {
         COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
                 new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
@@ -50,7 +51,7 @@ public class GetServiceDescriptionCommand
                         new SecurityRoleDefinition(SecurityRoleGroups.Service.name(), SecurityRoles.Description.name())
                 ))
         ));
-        
+
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("LanguageIsoName", FieldType.ENTITY_NAME, true, null, null)
@@ -58,43 +59,47 @@ public class GetServiceDescriptionCommand
     }
 
     @Inject
-    PartyControl partyControl;
-
-    @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ServiceLogic serviceLogic;
+
+    @Inject
+    LanguageLogic languageLogic;
+
     /** Creates a new instance of GetServiceDescriptionCommand */
     public GetServiceDescriptionCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
-    
+
     @Override
-    protected BaseResult execute() {
-        var result = CoreResultFactory.getGetServiceDescriptionResult();
+    protected ServiceDescription getEntity() {
         var serviceName = form.getServiceName();
-        var service = serverControl.getServiceByName(serviceName);
+        var languageIsoName = form.getLanguageIsoName();
+        var service = serviceLogic.getServiceByName(this, serviceName);
+        var language = languageLogic.getLanguageByName(this, languageIsoName);
+        ServiceDescription serviceDescription = null;
 
-        if(service != null) {
-            var languageIsoName = form.getLanguageIsoName();
-            var language = partyControl.getLanguageByIsoName(languageIsoName);
+        if(!hasExecutionErrors()) {
+            serviceDescription = serverControl.getServiceDescription(service, language);
 
-            if(language != null) {
-                var serviceDescription = serverControl.getServiceDescription(service, language);
-
-                if(serviceDescription != null) {
-                    result.setServiceDescription(serverControl.getServiceDescriptionTransfer(getUserVisit(), serviceDescription));
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownServiceDescription.name());
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownLanguageIsoName.name(), languageIsoName);
+            if(serviceDescription == null) {
+                addExecutionError(ExecutionErrors.UnknownServiceDescription.name(), serviceName, languageIsoName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownServiceName.name(), serviceName);
+        }
+
+        return serviceDescription;
+    }
+
+    @Override
+    protected BaseResult getResult(ServiceDescription serviceDescription) {
+        var result = CoreResultFactory.getGetServiceDescriptionResult();
+
+        if(serviceDescription != null) {
+            result.setServiceDescription(serverControl.getServiceDescriptionTransfer(getUserVisit(), serviceDescription));
         }
 
         return result;
     }
-    
+
 }
