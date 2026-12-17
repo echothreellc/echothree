@@ -925,7 +925,7 @@ public class ServerControl
     }
 
     public void deleteServicesByProtocol(Protocol protocol, BasePK deletedBy) {
-        deleteServices(getServicesByProtocol(protocol), deletedBy);
+        deleteServices(getServicesByProtocolForUpdate(protocol), deletedBy);
     }
 
     // --------------------------------------------------------------------------------
