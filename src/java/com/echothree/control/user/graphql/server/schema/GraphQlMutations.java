@@ -7806,6 +7806,52 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createServerService(final DataFetchingEnvironment env,
+            @GraphQLName("serverName") @GraphQLNonNull final String serverName,
+            @GraphQLName("serviceName") @GraphQLNonNull final String serviceName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateServerServiceForm();
+
+            commandForm.setServerName(serverName);
+            commandForm.setServiceName(serviceName);
+
+            var commandResult = coreService.createServerService(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch(NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteServerService(final DataFetchingEnvironment env,
+            @GraphQLName("serverName") @GraphQLNonNull final String serverName,
+            @GraphQLName("serviceName") @GraphQLNonNull final String serviceName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteServerServiceForm();
+
+            commandForm.setServerName(serverName);
+            commandForm.setServiceName(serviceName);
+
+            var commandResult = coreService.deleteServerService(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch(NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createService(final DataFetchingEnvironment env,
             @GraphQLName("serviceName") @GraphQLNonNull final String serviceName,
             @GraphQLName("port") @GraphQLNonNull final String port,
