@@ -7380,6 +7380,219 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject createProtocol(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") @GraphQLNonNull final String protocolName,
+            @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
+            @GraphQLName("sortOrder") @GraphQLNonNull final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateProtocolForm();
+
+            commandForm.setProtocolName(protocolName);
+            commandForm.setIsDefault(isDefault);
+            commandForm.setSortOrder(sortOrder);
+            commandForm.setDescription(description);
+
+            var commandResult = coreService.createProtocol(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+
+                mutationResultObject.setEntityInstanceFromEntityRef(result.getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteProtocol(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") final String protocolName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteProtocolForm();
+
+            commandForm.setProtocolName(protocolName);
+            commandForm.setUuid(id);
+
+            var commandResult = coreService.deleteProtocol(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editProtocol(final DataFetchingEnvironment env,
+            @GraphQLName("originalProtocolName") final String originalProtocolName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("protocolName") final String protocolName,
+            @GraphQLName("isDefault") final String isDefault,
+            @GraphQLName("sortOrder") final String sortOrder,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getProtocolUniversalSpec();
+
+            spec.setProtocolName(originalProtocolName);
+            spec.setUuid(id);
+
+            var commandForm = coreService.getEditProtocolForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editProtocol(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getExecutionResult().getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                mutationResultObject.setEntityInstance(result.getProtocol().getEntityInstance());
+
+                if(arguments.containsKey("protocolName")) {
+                    edit.setProtocolName(protocolName);
+                }
+                if(arguments.containsKey("isDefault")) {
+                    edit.setIsDefault(isDefault);
+                }
+                if(arguments.containsKey("sortOrder")) {
+                    edit.setSortOrder(sortOrder);
+                }
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = coreService.editProtocol(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editProtocol(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject createProtocolDescription(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") @GraphQLNonNull final String protocolName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") @GraphQLNonNull final String description) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateProtocolDescriptionForm();
+
+            commandForm.setProtocolName(protocolName);
+            commandForm.setLanguageIsoName(languageIsoName);
+            commandForm.setDescription(description);
+
+            mutationResultObject.setCommandResult(coreService.createProtocolDescription(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editProtocolDescription(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") @GraphQLNonNull final String protocolName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName,
+            @GraphQLName("description") @GraphQLNonNull final String description) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getProtocolDescriptionSpec();
+
+            spec.setProtocolName(protocolName);
+            spec.setLanguageIsoName(languageIsoName);
+
+            var commandForm = coreService.getEditProtocolDescriptionForm();
+
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editProtocolDescription(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var edit = commandResult.getExecutionResult().getResult().getEdit();
+
+                edit.setDescription(description);
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+
+                commandResult = coreService.editProtocolDescription(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editProtocolDescription(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteProtocolDescription(final DataFetchingEnvironment env,
+            @GraphQLName("protocolName") @GraphQLNonNull final String protocolName,
+            @GraphQLName("languageIsoName") @GraphQLNonNull final String languageIsoName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteProtocolDescriptionForm();
+
+            commandForm.setProtocolName(protocolName);
+            commandForm.setLanguageIsoName(languageIsoName);
+
+            mutationResultObject.setCommandResult(coreService.deleteProtocolDescription(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createServer(final DataFetchingEnvironment env,
             @GraphQLName("serverName") @GraphQLNonNull final String serverName,
             @GraphQLName("isDefault") @GraphQLNonNull final String isDefault,
