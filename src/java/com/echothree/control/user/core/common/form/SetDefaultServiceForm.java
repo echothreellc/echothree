@@ -16,11 +16,11 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.control.user.core.common.spec.ServiceSpec;
+import com.echothree.control.user.core.common.spec.ServiceUniversalSpec;
 
 public interface SetDefaultServiceForm
-        extends ServiceSpec {
+        extends ServiceUniversalSpec {
     
-    // Nothing additional beyond ServiceSpec
+    // Nothing additional beyond ServiceUniversalSpec
     
 }

@@ -88,6 +88,9 @@ import com.echothree.control.user.core.server.command.GetProtocolCommand;
 import com.echothree.control.user.core.server.command.GetProtocolDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetProtocolDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetServiceCommand;
+import com.echothree.control.user.core.server.command.GetServiceDescriptionCommand;
+import com.echothree.control.user.core.server.command.GetServiceDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetServicesCommand;
 import com.echothree.model.control.graphql.server.util.BaseGraphQl;
 import graphql.schema.DataFetchingEnvironment;
 
@@ -167,6 +170,22 @@ public interface CoreSecurityUtils {
 
     static boolean getHasProtocolDescriptionsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetProtocolDescriptionsCommand.class);
+    }
+
+    static boolean getHasServiceAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServiceCommand.class);
+    }
+
+    static boolean getHasServicesAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServicesCommand.class);
+    }
+
+    static boolean getHasServiceDescriptionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServiceDescriptionCommand.class);
+    }
+
+    static boolean getHasServiceDescriptionsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServiceDescriptionsCommand.class);
     }
 
     static boolean getHasServerAccess(final DataFetchingEnvironment env) {
@@ -379,10 +398,6 @@ public interface CoreSecurityUtils {
 
     static boolean getHasLinkTypeTranslationsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetLinkTypeTranslationsCommand.class);
-    }
-
-    static boolean getHasServiceAccess(final DataFetchingEnvironment env) {
-        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetServiceCommand.class);
     }
 
 }

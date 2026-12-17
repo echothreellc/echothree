@@ -20,7 +20,7 @@ import com.echothree.control.user.core.common.CoreUtil;
 import com.echothree.control.user.core.common.edit.ServiceEdit;
 import com.echothree.control.user.core.common.form.EditServiceForm;
 import com.echothree.control.user.core.common.result.EditServiceResult;
-import com.echothree.control.user.core.common.spec.ServiceSpec;
+import com.echothree.control.user.core.common.spec.ServiceUniversalSpec;
 import com.echothree.ui.web.main.framework.AttributeConstants;
 import com.echothree.ui.web.main.framework.MainBaseEditAction;
 import com.echothree.ui.web.main.framework.ParameterConstants;
@@ -45,12 +45,12 @@ import javax.servlet.http.HttpServletRequest;
     }
 )
 public class EditAction
-        extends MainBaseEditAction<EditActionForm, ServiceSpec, ServiceEdit, EditServiceForm, EditServiceResult> {
+        extends MainBaseEditAction<EditActionForm, ServiceUniversalSpec, ServiceEdit, EditServiceForm, EditServiceResult> {
     
     @Override
-    protected ServiceSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
+    protected ServiceUniversalSpec getSpec(HttpServletRequest request, EditActionForm actionForm)
             throws NamingException {
-        var spec = CoreUtil.getHome().getServiceSpec();
+        var spec = CoreUtil.getHome().getServiceUniversalSpec();
         
         spec.setServiceName(findParameter(request, ParameterConstants.ORIGINAL_SERVICE_NAME, actionForm.getOriginalServiceName()));
         
@@ -79,7 +79,7 @@ public class EditAction
     }
     
     @Override
-    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditServiceResult result, ServiceSpec spec, ServiceEdit edit) {
+    protected void setupActionForm(HttpServletRequest request, EditActionForm actionForm, EditServiceResult result, ServiceUniversalSpec spec, ServiceEdit edit) {
         actionForm.setOriginalServiceName(spec.getServiceName());
         actionForm.setServiceName(edit.getServiceName());
         actionForm.setPort(edit.getPort());

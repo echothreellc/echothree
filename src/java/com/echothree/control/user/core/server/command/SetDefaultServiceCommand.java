@@ -18,12 +18,11 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.SetDefaultServiceForm;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServiceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -50,14 +49,18 @@ public class SetDefaultServiceCommand
         ));
         
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ServiceLogic serviceLogic;
+
     /** Creates a new instance of SetDefaultServiceCommand */
     public SetDefaultServiceCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -65,16 +68,15 @@ public class SetDefaultServiceCommand
     
     @Override
     protected BaseResult execute() {
-        var serviceName = form.getServiceName();
-        var serviceDetailValue = serverControl.getServiceDetailValueByNameForUpdate(serviceName);
-        
-        if(serviceDetailValue != null) {
+        var service = serviceLogic.getServiceByUniversalSpecForUpdate(this, form);
+
+        if(service != null) {
+            var serviceDetailValue = serverControl.getServiceDetailValueForUpdate(service);
+
             serviceDetailValue.setIsDefault(true);
             serverControl.updateServiceFromValue(serviceDetailValue, getPartyPK());
-        } else {
-            addExecutionError(ExecutionErrors.UnknownServiceName.name(), serviceName);
         }
-        
+
         return null;
     }
     

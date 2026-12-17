@@ -20,12 +20,12 @@ import com.echothree.control.user.core.common.form.GetServiceForm;
 import com.echothree.control.user.core.common.result.CoreResultFactory;
 import com.echothree.model.control.core.common.EventTypes;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServiceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.core.server.entity.Service;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSingleEntityCommand;
@@ -39,10 +39,10 @@ import javax.inject.Inject;
 @Dependent
 public class GetServiceCommand
         extends BaseSingleEntityCommand<Service, GetServiceForm> {
-    
+
     private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
-    
+
     static {
         COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
                 new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
@@ -50,28 +50,30 @@ public class GetServiceCommand
                         new SecurityRoleDefinition(SecurityRoleGroups.Service.name(), SecurityRoles.Review.name())
                 ))
         ));
-        
+
         FORM_FIELD_DEFINITIONS = List.of(
-                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, true, null, null)
+                new FieldDefinition("ServiceName", FieldType.ENTITY_NAME, false, null, null),
+                new FieldDefinition("EntityRef", FieldType.ENTITY_REF, false, null, null),
+                new FieldDefinition("Uuid", FieldType.UUID, false, null, null)
         );
     }
 
     @Inject
     ServerControl serverControl;
 
+    @Inject
+    ServiceLogic serviceLogic;
+
     /** Creates a new instance of GetServiceCommand */
     public GetServiceCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, true);
     }
-    
+
     @Override
     protected Service getEntity() {
-        var serviceName = form.getServiceName();
-        var service = serverControl.getServiceByName(serviceName);
+        var service = serviceLogic.getServiceByUniversalSpec(this, form);
 
-        if(service == null) {
-            addExecutionError(ExecutionErrors.UnknownServiceName.name(), serviceName);
-        } else {
+        if(service != null) {
             sendEvent(service.getPrimaryKey(), EventTypes.READ, null, null, getPartyPK());
         }
 
@@ -88,5 +90,5 @@ public class GetServiceCommand
 
         return result;
     }
-    
+
 }
