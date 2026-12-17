@@ -155,12 +155,14 @@ import com.echothree.control.user.core.server.command.GetEditorDescriptionComman
 import com.echothree.control.user.core.server.command.GetEditorDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetEditorsCommand;
 import com.echothree.control.user.core.server.command.GetServerCommand;
+import com.echothree.control.user.core.server.command.GetServerServiceCommand;
 import com.echothree.control.user.core.server.command.GetProtocolCommand;
 import com.echothree.control.user.core.server.command.GetServiceCommand;
 import com.echothree.control.user.core.server.command.GetServerDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetProtocolDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetServiceDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetServerDescriptionsCommand;
+import com.echothree.control.user.core.server.command.GetServerServicesCommand;
 import com.echothree.control.user.core.server.command.GetProtocolDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetServiceDescriptionsCommand;
 import com.echothree.control.user.core.server.command.GetServersCommand;
@@ -688,6 +690,7 @@ import com.echothree.model.control.core.server.graphql.ServerDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ProtocolDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ServiceDescriptionObject;
 import com.echothree.model.control.core.server.graphql.ServerObject;
+import com.echothree.model.control.core.server.graphql.ServerServiceObject;
 import com.echothree.model.control.core.server.graphql.ProtocolObject;
 import com.echothree.model.control.core.server.graphql.ServiceObject;
 import com.echothree.model.control.core.server.graphql.EntityAliasObject;
@@ -1052,6 +1055,7 @@ import com.echothree.model.data.core.common.ComponentVendorConstants;
 import com.echothree.model.data.core.common.EditorConstants;
 import com.echothree.model.data.core.common.EditorDescriptionConstants;
 import com.echothree.model.data.core.common.ServerConstants;
+import com.echothree.model.data.core.common.ServerServiceConstants;
 import com.echothree.model.data.core.common.ProtocolConstants;
 import com.echothree.model.data.core.common.ServiceConstants;
 import com.echothree.model.data.core.common.ServerDescriptionConstants;
@@ -1090,6 +1094,7 @@ import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.Editor;
 import com.echothree.model.data.core.server.entity.EditorDescription;
 import com.echothree.model.data.core.server.entity.Server;
+import com.echothree.model.data.core.server.entity.ServerService;
 import com.echothree.model.data.core.server.entity.Protocol;
 import com.echothree.model.data.core.server.entity.Service;
 import com.echothree.model.data.core.server.entity.ServerDescription;
@@ -6461,6 +6466,65 @@ public interface GraphQlQueries {
                             .toList();
 
                     data = new CountedObjects<>(objectLimiter, serviceDescriptions);
+                }
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return data;
+    }
+
+    @GraphQLField
+    @GraphQLName("serverService")
+    static ServerServiceObject serverService(final DataFetchingEnvironment env,
+            @GraphQLName("serverName") @GraphQLNonNull final String serverName,
+            @GraphQLName("serviceName") @GraphQLNonNull final String serviceName) {
+        ServerService serverService;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetServerServiceForm();
+
+            commandForm.setServerName(serverName);
+            commandForm.setServiceName(serviceName);
+
+            serverService = CDI.current().select(GetServerServiceCommand.class).get()
+                    .getEntityForGraphQl(getUserVisitPK(env), commandForm);
+        } catch(NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return serverService == null ? null : new ServerServiceObject(serverService);
+    }
+
+    @GraphQLField
+    @GraphQLName("serverServices")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    static CountingPaginatedData<ServerServiceObject> serverServices(final DataFetchingEnvironment env,
+            @GraphQLName("serverName") final String serverName,
+            @GraphQLName("serviceName") final String serviceName) {
+        CountingPaginatedData<ServerServiceObject> data;
+
+        try {
+            var commandForm = CoreUtil.getHome().getGetServerServicesForm();
+            var command = CDI.current().select(GetServerServicesCommand.class).get();
+            var userVisitPK = getUserVisitPK(env);
+
+            commandForm.setServerName(serverName);
+            commandForm.setServiceName(serviceName);
+
+            var totalEntities = command.getTotalEntitiesForGraphQl(userVisitPK, commandForm);
+            if(totalEntities == null || totalEntities == 0) {
+                data = Connections.emptyConnection();
+            } else {
+                try(var objectLimiter = new ObjectLimiter(env, ServerServiceConstants.COMPONENT_VENDOR_NAME,
+                        ServerServiceConstants.ENTITY_TYPE_NAME, totalEntities)) {
+                    var serverServices = command.getEntitiesForGraphQl(userVisitPK, commandForm).stream()
+                            .map(ServerServiceObject::new)
+                            .toList();
+
+                    data = new CountedObjects<>(objectLimiter, serverServices);
                 }
             }
         } catch (NamingException ex) {

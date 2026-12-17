@@ -18,12 +18,12 @@ package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.DeleteServerServiceForm;
 import com.echothree.model.control.core.server.control.ServerControl;
+import com.echothree.model.control.core.server.logic.ServerServiceLogic;
 import com.echothree.model.control.party.common.PartyTypes;
 import com.echothree.model.control.security.common.SecurityRoleGroups;
 import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.model.data.user.common.pk.UserVisitPK;
 import com.echothree.util.common.command.BaseResult;
-import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
@@ -58,7 +58,9 @@ public class DeleteServerServiceCommand
     @Inject
     ServerControl serverControl;
 
-    
+    @Inject
+    ServerServiceLogic serverServiceLogic;
+
     /** Creates a new instance of DeleteServerServiceCommand */
     public DeleteServerServiceCommand() {
         super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
@@ -66,28 +68,12 @@ public class DeleteServerServiceCommand
     
     @Override
     protected BaseResult execute() {
-        var serverName = form.getServerName();
-        var server = serverControl.getServerByName(serverName);
-        
-        if(server != null) {
-            var serviceName = form.getServiceName();
-            var service = serverControl.getServiceByName(serviceName);
-            
-            if(service != null) {
-                var serverService = serverControl.getServerServiceForUpdate(server, service);
-                
-                if(serverService != null) {
-                    serverControl.deleteServerService(serverService, getPartyPK());
-                } else {
-                    addExecutionError(ExecutionErrors.UnknownServerService.name(), serverName, serviceName);
-                }
-            } else {
-                addExecutionError(ExecutionErrors.UnknownServiceName.name(), serviceName);
-            }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownServerName.name(), serverName);
+        var serverService = serverServiceLogic.getServerServiceByNameForUpdate(this, form.getServerName(), form.getServiceName());
+
+        if(serverService != null) {
+            serverControl.deleteServerService(serverService, getPartyPK());
         }
-        
+
         return null;
     }
     
