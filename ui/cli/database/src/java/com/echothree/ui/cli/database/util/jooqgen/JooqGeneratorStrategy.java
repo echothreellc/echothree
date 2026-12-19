@@ -103,7 +103,7 @@ public class JooqGeneratorStrategy
 
     private String keyIdentifier(Definition definition) {
         if(definition instanceof ForeignKeyDefinition key) {
-            return keyTableName(key.getKeyTable()) + "_" + keyColumnNames(key.getKeyColumns()) + "_FK";
+            return keyTableName(key.getTable()) + "_" + keyColumnNames(key.getKeyColumns()) + "_FK";
         } else if(definition instanceof UniqueKeyDefinition key) {
             var tableName = keyTableName(key.getTable());
 
