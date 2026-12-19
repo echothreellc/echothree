@@ -39,13 +39,15 @@ public class PrimaryKeyJavaGenerator extends JavaGenerator {
         pw.println("");
         pw.println("import com.echothree.util.common.persistence.BasePK;");
         pw.println("");
+        pw.println("import org.jspecify.annotations.Nullable;");
+        pw.println("");
     }
     
     public void writePKConstructors(PrintWriter pw, Table theTable) {
         var pkClass = theTable.getPKClass();
         
         pw.println("    /** Creates a new instance of " + pkClass + " */");
-        pw.println("    public " + pkClass + "(Long entityId) {");
+        pw.println("    public " + pkClass + "(@Nullable Long entityId) {");
         pw.println("        super(" + theTable.getConstantsClass() + ".COMPONENT_VENDOR_NAME, " + theTable.getConstantsClass() + ".ENTITY_TYPE_NAME, entityId);");
         pw.println("    }");
         pw.println("    ");

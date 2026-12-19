@@ -17,21 +17,22 @@
 package com.echothree.util.common.persistence;
 
 import java.io.Serializable;
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class BasePK
         implements Serializable {
     
     private final String componentVendorName;
     private final String entityTypeName;
-    private final Long entityId;
+    private final @Nullable Long entityId;
     
-    private transient Integer _hashCode;
-    private transient String _entityRef;
-    private transient String _stringValue;
+    private transient @Nullable Integer _hashCode;
+    private transient @Nullable String _entityRef;
+    private transient @Nullable String _stringValue;
     
     /** Creates a new instance of BasePK */
-    public BasePK(final String componentVendorName, final String entityTypeName, final Long entityId) {
+    public BasePK(final String componentVendorName, final String entityTypeName, final @Nullable Long entityId) {
         this.componentVendorName = componentVendorName;
         this.entityTypeName = entityTypeName;
         this.entityId = entityId;
@@ -61,7 +62,7 @@ public class BasePK
      * Returns String representation of this PK in the form of "componentVendorName.entityTypeName.entityId".
      * @return String representation of this PK in the form of "componentVendorName.entityTypeName.entityId".
      */
-    @Nonnull
+    @NonNull
     public String getEntityRef() {
         if(_entityRef == null) {
             _entityRef = getComponentVendorName() + "." + getEntityTypeName() + "." + getEntityId();
@@ -75,7 +76,7 @@ public class BasePK
      * @return String representation of this PK in the form of "[componentVendorName.entityTypeName.entityId]".
      */
     @Override
-    @Nonnull
+    @NonNull
     public String toString() {
         if( _stringValue == null ) {
             _stringValue = "[" + getEntityRef() + ']';
@@ -88,7 +89,7 @@ public class BasePK
      * Returns the componentVendorName.
      * @return the componentVendorName
      */
-    @Nonnull
+    @NonNull
     public String getComponentVendorName() {
         return componentVendorName;
     }
@@ -97,16 +98,16 @@ public class BasePK
      * Returns the entityTypeName.
      * @return the entityTypeName
      */
-    @Nonnull
+    @NonNull
     public String getEntityTypeName() {
         return entityTypeName;
     }
     
     /**
      * Returns the entityId.
-     * @return the entityId
+     * @return the entityId, or null if the key was created before an identity was assigned
      */
-    @Nonnull
+    @Nullable
     public Long getEntityId() {
         return entityId;
     }

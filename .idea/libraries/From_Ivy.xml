@@ -276,6 +276,7 @@
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/jcl-over-slf4j-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/jooq-codegen-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/jooq-meta-javadoc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/build/lib-javadoc/jspecify-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/kafka-jca-api-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/logback-classic-javadoc.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-javadoc/logback-core-javadoc.jar!/" />
@@ -370,6 +371,7 @@
       <root url="jar://$PROJECT_DIR$/build/lib-sources/jakarta.xml.bind-api-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/jooq-codegen-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/jooq-meta-sources.jar!/" />
+      <root url="jar://$PROJECT_DIR$/build/lib-sources/jspecify-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/lucene-backward-codecs-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/junit-platform-launcher-sources.jar!/" />
       <root url="jar://$PROJECT_DIR$/build/lib-sources/cloudevents-api-sources.jar!/" />

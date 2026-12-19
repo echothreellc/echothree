@@ -145,6 +145,8 @@
             property="persistence.uptodate"
             targetfile="${dir.home}/generated/data/java/.flagfile">
             <srcfiles dir= "${dir.home}/ui/cli/database/src/xml" includes="**/*.xml" />
+            <srcfiles dir="${dir.home}/ui/cli/database/src/java" includes="**/*.java" />
+            <srcfiles dir="${dir.home}/ui/cli/database/src/metadata" includes="jooq-config.xml" />
         </uptodate>
     </target>
 
@@ -373,6 +375,7 @@
                 <include name="java-dataloader.jar"/>
                 <include name="java-uuid-generator.jar"/>
                 <include name="jooq.jar"/>
+                <include name="jspecify.jar"/>
                 <include name="juel-impl.jar"/>
                 <include name="lucene-analysis-common.jar" />
                 <include name="lucene-analysis-kuromoji.jar" />
