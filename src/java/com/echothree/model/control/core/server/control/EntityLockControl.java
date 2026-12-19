@@ -30,8 +30,9 @@ import com.echothree.util.server.cdi.CommandScope;
 import com.echothree.util.server.control.BaseModelControl;
 import com.echothree.util.server.persistence.BaseEntity;
 import com.echothree.util.server.persistence.BaseValue;
-import com.echothree.util.server.persistence.DslContextFactory;
+import java.sql.SQLException;
 import javax.inject.Inject;
+import org.jooq.SQLDialect;
 import org.jooq.exception.DataAccessException;
 
 @CommandScope
@@ -132,7 +133,8 @@ public class EntityLockControl
             var proposedExpirationTime = currentTime + getLockDuration(lockTargetEntityInstance);
             
             try {
-                var dslContext = DslContextFactory.getInstance().getNTDslContext();
+                // The target or owner EntityInstance may have been created by this command.
+                var dslContext = session.getDslContext();
                 // First, see if a lock is currently being held on the entity. If it is,
                 // then retrieve enough information so that we can tell if it should have
                 // already expired, and if so, grab control of it (that is the second step
@@ -176,17 +178,29 @@ public class EntityLockControl
                     lockExpirationTime = 0;
                 }
 
-                // Finally, if there was no lock already being held on it, and the lockExpirationTime
-                // is 0, then we need to attempt to insert a new lock. This code may generate
-                // an exception if someone else tries this between now and the time the SELECT
-                // statement was tried.
+                // A competing command may insert a lock after the SELECT.
                 if(currentLockedByEntityInstanceId == 0) {
-                    dslContext
+                    var insert = dslContext
                             .insertInto(EntityLocks)
                             .columns(EntityLocks.LOCK_TARGET_ENTITY_INSTANCE, EntityLocks.LOCKED_BY_ENTITY_INSTANCE, EntityLocks.LOCKED_TIME, EntityLocks.LOCK_EXPIRATION_TIME)
-                            .values(new EntityInstancePK(lockTargetEntityInstanceId), new EntityInstancePK(lockedByEntityInstanceId), currentTime, proposedExpirationTime)
-                            .execute();
-                    lockExpirationTime = proposedExpirationTime;
+                            .values(new EntityInstancePK(lockTargetEntityInstanceId), new EntityInstancePK(lockedByEntityInstanceId), currentTime, proposedExpirationTime);
+                    var dialect = dslContext.family();
+
+                    try {
+                        var rowCount = dialect == SQLDialect.POSTGRES
+                                ? insert.onConflict(EntityLocks.LOCK_TARGET_ENTITY_INSTANCE).doNothing().execute()
+                                : insert.execute();
+
+                        lockExpirationTime = rowCount == 0 ? 0 : proposedExpirationTime;
+                    } catch(DataAccessException ex) {
+                        var sqlException = ex.getCause(SQLException.class);
+
+                        // MySQL and MariaDB report a duplicate primary key without aborting the transaction.
+                        if((dialect != SQLDialect.MYSQL && dialect != SQLDialect.MARIADB)
+                                || sqlException == null || sqlException.getErrorCode() != 1062) {
+                            throw ex;
+                        }
+                    }
                 }
             } catch (DataAccessException se) {
                 throw new EntityLockException(se);
@@ -237,7 +251,7 @@ public class EntityLockControl
         
         if(lockTargetEntityInstanceId != 0 && lockedByEntityInstanceId != 0) {
             try {
-                var dslContext = DslContextFactory.getInstance().getNTDslContext();
+                var dslContext = session.getDslContext();
                 // First, we check to make sure that we do in fact have a lock on the
                 // entity. Also, enough information is retried so that we can use it
                 // in the next step to properly identify the lock.
@@ -326,7 +340,7 @@ public class EntityLockControl
         
         if(lockTargetEntityInstanceId != 0) {
             try {
-                var dslContext = DslContextFactory.getInstance().getNTDslContext();
+                var dslContext = session.getDslContext();
                 if(lockedBy == null) {
                     wasUnlocked = dslContext
                             .deleteFrom(EntityLocks)
@@ -403,7 +417,7 @@ public class EntityLockControl
         
         if(lockTargetEntityInstanceId != 0) {
             try {
-                var dslContext = DslContextFactory.getInstance().getNTDslContext();
+                var dslContext = session.getDslContext();
                 if(lockedBy == null) {
                     var lock = dslContext
                             .select(EntityLocks.LOCK_EXPIRATION_TIME)

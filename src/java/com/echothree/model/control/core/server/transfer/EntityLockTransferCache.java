@@ -24,9 +24,7 @@ import com.echothree.model.data.user.server.entity.UserVisit;
 import static com.echothree.model.jooq.server.tables.core.EntityLocks.EntityLocks;
 import com.echothree.util.common.exception.EntityLockException;
 import com.echothree.util.common.persistence.BasePK;
-import com.echothree.util.server.persistence.DslContextFactory;
 import com.echothree.util.server.persistence.EntityPermission;
-import com.echothree.util.server.persistence.PersistenceUtils;
 import java.sql.SQLException;
 import javax.enterprise.context.RequestScoped;
 import org.jooq.exception.DataAccessException;
@@ -41,28 +39,17 @@ public class EntityLockTransferCache
         super();
     }
     
-    @SuppressWarnings("Finally")
     public EntityLockTransfer getEntityLockTransfer(final UserVisit userVisit, BasePK lockTarget) {
-        var entityLockTransfer = (EntityLockTransfer)get(lockTarget);
-        
-        if(entityLockTransfer == null) {
-            var lockTargetEntityInstance = entityInstanceControl.getEntityInstanceByBasePK(lockTarget);
-            
-            entityLockTransfer = getEntityLockTransferByEntityInstance(userVisit, lockTargetEntityInstance, true);
-        }
-        
-        return entityLockTransfer;
+        var lockTargetEntityInstance = entityInstanceControl.getEntityInstanceByBasePK(lockTarget);
+
+        return getEntityLockTransferByEntityInstance(userVisit, lockTargetEntityInstance);
     }
     
     public EntityLockTransfer getEntityLockTransferByEntityInstance(final UserVisit userVisit, EntityInstance lockTargetEntityInstance) {
-        return getEntityLockTransferByEntityInstance(userVisit, lockTargetEntityInstance, false);
-    }
-    
-    private EntityLockTransfer getEntityLockTransferByEntityInstance(final UserVisit userVisit, EntityInstance lockTargetEntityInstance, boolean putInCache) {
         EntityLockTransfer entityLockTransfer = null;
         
         try {
-            var dslContext = DslContextFactory.getInstance().getNTDslContext();
+            var dslContext = session.getDslContext();
 
             if(CoreDebugFlags.LogEntityLocks) {
                 log.info(">>> getEntityLockTransfer(lockTargetEntityInstance=" + lockTargetEntityInstance.getPrimaryKey() + ")");
@@ -97,10 +84,6 @@ public class EntityLockTransferCache
                 var expirationTimeString = formatTypicalDateTime(userVisit, expirationTime);
 
                 entityLockTransfer = new EntityLockTransfer(lockTargetEntityInstanceTransfer, lockedByEntityInstanceTransfer, lockedTime, lockedTimeString, expirationTime, expirationTimeString);
-            }
-            
-            if(putInCache) {
-                transferCache.put(PersistenceUtils.getInstance().getBasePKFromEntityInstance(lockTargetEntityInstance), entityLockTransfer);
             }
         } catch (DataAccessException ex) {
             var sqlException = ex.getCause(SQLException.class);
