@@ -21,8 +21,10 @@ import com.echothree.model.control.core.common.transfer.ComponentStageTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentVendorResultTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentVendorTransfer;
+import com.echothree.model.control.core.common.transfer.ComponentVersionTransfer;
 import com.echothree.model.control.core.server.graphql.ComponentVendorObject;
 import com.echothree.model.control.core.server.transfer.ComponentVendorTransferCache;
+import com.echothree.model.control.core.server.transfer.ComponentVersionTransferCache;
 import com.echothree.model.control.search.common.SearchOptions;
 import com.echothree.model.control.search.server.control.SearchControl;
 import com.echothree.model.data.core.common.pk.ComponentPK;
@@ -48,6 +50,8 @@ import com.echothree.model.data.search.server.factory.CachedExecutedSearchResult
 import com.echothree.model.data.search.server.factory.SearchResultFactory;
 import com.echothree.model.data.user.server.entity.UserVisit;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENTS_ACTIVE_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENTS_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VERSIONS_COMPONENT_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_DETAILS_COMPONENT_VENDOR_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VENDORS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VENDORS_ACTIVE_DETAIL_FK;
@@ -501,22 +505,73 @@ public class ComponentControl
     @Inject
     protected ComponentVersionFactory componentVersionFactory;
 
-    public ComponentVersion createComponentVersion(Component component, Integer majorRevision, Integer minorRevision,
-            ComponentStage componentStage, Integer buildNumber,
-            BasePK createdBy) {
+    @Inject
+    ComponentVersionTransferCache componentVersionTransferCache;
 
+    public ComponentVersion createComponentVersion(Component component, Integer majorRevision, Integer minorRevision,
+            ComponentStage componentStage, Integer buildNumber, BasePK createdBy) {
         return componentVersionFactory.create(component, majorRevision, minorRevision, componentStage,
                 buildNumber, session.getStartTime(), Session.MAX_TIME);
     }
 
-    public ComponentVersion getComponentVersion(Component component) {
-        var query = session.getDslContext()
+    public ComponentVersion getComponentVersion(Component component, EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
                 .select(ComponentVersions.fields())
                 .from(ComponentVersions)
                 .where(ComponentVersions.COMPONENT.eq(component.getPrimaryKey()),
                         ComponentVersions.THRU_TIME.eq(Session.MAX_TIME));
 
-        return componentVersionFactory.getEntityFromQuery(EntityPermission.READ_ONLY, query);
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return componentVersionFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public ComponentVersion getComponentVersion(Component component) {
+        return getComponentVersion(component, EntityPermission.READ_ONLY);
+    }
+
+    public ComponentVersion getComponentVersionForUpdate(Component component) {
+        return getComponentVersion(component, EntityPermission.READ_WRITE);
+    }
+
+    public long countComponentVersions(ComponentStage componentStage) {
+        return session.getDslContext()
+                .selectCount()
+                .from(ComponentVersions)
+                .where(ComponentVersions.THRU_TIME.eq(Session.MAX_TIME),
+                        componentStage == null ? noCondition() : ComponentVersions.COMPONENT_STAGE.eq(componentStage.getPrimaryKey()))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ComponentVersion> getComponentVersions(ComponentStage componentStage) {
+        var baseQuery = session.getDslContext()
+                .select(ComponentVersions.fields())
+                .from(ComponentVersions)
+                .join(Components).onKey(COMPONENT_VERSIONS_COMPONENT_FK)
+                .join(ComponentDetails).onKey(COMPONENTS_LAST_DETAIL_FK)
+                .join(ComponentVendors).onKey(COMPONENT_DETAILS_COMPONENT_VENDOR_FK)
+                .join(ComponentVendorDetails).onKey(COMPONENT_VENDORS_LAST_DETAIL_FK)
+                .where(ComponentVersions.THRU_TIME.eq(Session.MAX_TIME),
+                        componentStage == null ? noCondition() : ComponentVersions.COMPONENT_STAGE.eq(componentStage.getPrimaryKey()))
+                .orderBy(ComponentVendorDetails.COMPONENT_VENDOR_NAME, ComponentDetails.COMPONENT_NAME);
+
+        var query = session.applyLimit(baseQuery, ComponentVersionFactory.class);
+
+        return componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+    }
+
+    public ComponentVersionTransfer getComponentVersionTransfer(UserVisit userVisit, ComponentVersion componentVersion) {
+        return componentVersionTransferCache.getComponentVersionTransfer(userVisit, componentVersion);
+    }
+
+    public List<ComponentVersionTransfer> getComponentVersionTransfers(UserVisit userVisit, Collection<ComponentVersion> componentVersions) {
+        return componentVersions.stream()
+                .map(componentVersion -> getComponentVersionTransfer(userVisit, componentVersion))
+                .toList();
     }
 
 }

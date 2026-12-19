@@ -281,6 +281,10 @@ public interface CoreService
     
     CommandResult<VoidResult> createComponentVersion(UserVisitPK userVisitPK, CreateComponentVersionForm form);
 
+    CommandResult<GetComponentVersionResult> getComponentVersion(UserVisitPK userVisitPK, GetComponentVersionForm form);
+
+    CommandResult<GetComponentVersionsResult> getComponentVersions(UserVisitPK userVisitPK, GetComponentVersionsForm form);
+
     // -------------------------------------------------------------------------
     //   Entity Alias Types
     // -------------------------------------------------------------------------

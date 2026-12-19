@@ -16,12 +16,22 @@
 
 package com.echothree.model.control.core.server.graphql;
 
+import com.echothree.model.control.core.server.control.ComponentControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
+import com.echothree.model.control.graphql.server.graphql.count.Connections;
+import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
+import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
+import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
+import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.data.core.common.ComponentVersionConstants;
 import com.echothree.model.data.core.server.entity.ComponentStage;
+import com.echothree.util.server.persistence.Session;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import graphql.annotations.connection.GraphQLConnection;
+import graphql.schema.DataFetchingEnvironment;
 
 @GraphQLDescription("component stage object")
 @GraphQLName("ComponentStage")
@@ -55,6 +65,30 @@ public class ComponentStageObject
     @GraphQLNonNull
     public int getRelativeAge() {
         return componentStage.getRelativeAge();
+    }
+
+    @GraphQLField
+    @GraphQLDescription("current component versions by stage")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ComponentVersionObject> getComponentVersions(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ComponentVersionObject> data = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasComponentVersionsAccess(env)) {
+            var componentControl = Session.getModelController(ComponentControl.class);
+            var totalCount = componentControl.countComponentVersions(componentStage);
+
+            try(var objectLimiter = new ObjectLimiter(env, ComponentVersionConstants.COMPONENT_VENDOR_NAME,
+                    ComponentVersionConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var componentVersions = componentControl.getComponentVersions(componentStage).stream()
+                        .map(ComponentVersionObject::new)
+                        .toList();
+
+                data = new CountedObjects<>(objectLimiter, componentVersions);
+            }
+        }
+
+        return data;
     }
 
 }
