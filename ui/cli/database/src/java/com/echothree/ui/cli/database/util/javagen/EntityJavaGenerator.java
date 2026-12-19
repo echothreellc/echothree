@@ -154,8 +154,8 @@ public class EntityJavaGenerator extends JavaGenerator {
         pw.println("");
         pw.println("import java.io.Serializable;");
         pw.println("");
-        pw.println("import javax.annotation.Nonnull;");
-        pw.println("import javax.annotation.Nullable;");
+        pw.println("import org.jspecify.annotations.NonNull;");
+        pw.println("import org.jspecify.annotations.Nullable;");
         pw.println("");
     }
     
@@ -190,7 +190,7 @@ public class EntityJavaGenerator extends JavaGenerator {
         var valueClass = theTable.getValueClass();
 
         pw.println("    @Override");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public " + factoryClass + " getBaseFactoryInstance() {");
         pw.println("        return " + factoryClass + ".getInstance();");
         pw.println("    }");
@@ -206,7 +206,7 @@ public class EntityJavaGenerator extends JavaGenerator {
         pw.println("    }");
         pw.println("    ");
         pw.println("    @Override");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public String toString() {");
         pw.println("        return _pk.toString();");
         pw.println("    }");
@@ -236,19 +236,19 @@ public class EntityJavaGenerator extends JavaGenerator {
         pw.println("        getBaseFactoryInstance().remove(this);");
         pw.println("    }");
         pw.println("    ");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public " + valueClass + " get" + valueClass + "() {");
         pw.println("        return _value;");
         pw.println("    }");
         pw.println("    ");
-        pw.println("    public void set" + valueClass + "(@Nonnull " + valueClass + " value)");
+        pw.println("    public void set" + valueClass + "(@NonNull " + valueClass + " value)");
         pw.println("            throws PersistenceReadOnlyException {");
         pw.println("        checkReadWrite();");
         pw.println("        _value = value;");
         pw.println("    }");
         pw.println("    ");
         pw.println("    @Override");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public " + theTable.getPKClass() + " getPrimaryKey() {");
         pw.println("        return _pk;");
         pw.println("    }");
@@ -264,7 +264,7 @@ public class EntityJavaGenerator extends JavaGenerator {
                 var setFunctionName = column.getSetFunctionName();
                 var variableName = column.getVariableName();
                 var javaType = column.getTypeAsJavaType();
-                var nullAnnotation = column.getNullAllowed() ? "@Nullable" : "@Nonnull";
+                var nullAnnotation = column.getNullAllowed() ? "@Nullable" : "@NonNull";
                 String fkEntityClass = null;
 
                 pw.println("    " + nullAnnotation);
@@ -279,7 +279,8 @@ public class EntityJavaGenerator extends JavaGenerator {
                     
                     fkEntityClass = column.getFKEntityClass();
 
-                    pw.println("    " + nullAnnotation);
+                    // The lookup can miss even when the foreign key is required.
+                    pw.println("    @Nullable");
                     pw.println("    public " + fkEntityClass + " " + getEntityFunctionName + "(EntityPermission entityPermission) {");
                     if(column.getNullAllowed()) {
                         pw.println("        " + javaType + " pk = " + getFunctionName + "();");
@@ -291,12 +292,12 @@ public class EntityJavaGenerator extends JavaGenerator {
                     }
                     pw.println("    }");
                     pw.println("    ");
-                    pw.println("    " + nullAnnotation);
+                    pw.println("    @Nullable");
                     pw.println("    public " + fkEntityClass + " " + getEntityFunctionName + "() {");
                     pw.println("        return " + getEntityFunctionName + "(EntityPermission.READ_ONLY);");
                     pw.println("    }");
                     pw.println("    ");
-                    pw.println("    " + nullAnnotation);
+                    pw.println("    @Nullable");
                     pw.println("    public " + fkEntityClass + " " + getEntityFunctionName + "ForUpdate() {");
                     pw.println("        return " + getEntityFunctionName + "(EntityPermission.READ_WRITE);");
                     pw.println("    }");

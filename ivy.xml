@@ -100,6 +100,7 @@
         <dependency org="org.jooq" name="jooq" rev="3.21.10" conf="sources->sources" />
         <dependency org="org.jooq" name="jooq-codegen" rev="3.21.10" conf="sources->sources" />
         <dependency org="org.jooq" name="jooq-meta" rev="3.21.10" conf="sources->sources" />
+        <dependency org="org.jspecify" name="jspecify" rev="1.0.1" conf="sources->sources" />
         <dependency org="org.osgi" name="org.osgi.service.component.annotations" rev="1.4.0" conf="sources->sources" />
         <dependency org="org.slf4j" name="jcl-over-slf4j" rev="2.0.19" conf="sources->sources" />
         <dependency org="org.slf4j" name="slf4j-api" rev="2.0.19" conf="sources->sources" />
@@ -200,6 +201,7 @@
         <dependency org="org.jooq" name="jooq" rev="3.21.10" conf="javadoc->javadoc" />
         <dependency org="org.jooq" name="jooq-codegen" rev="3.21.10" conf="javadoc->javadoc" />
         <dependency org="org.jooq" name="jooq-meta" rev="3.21.10" conf="javadoc->javadoc" />
+        <dependency org="org.jspecify" name="jspecify" rev="1.0.1" conf="javadoc->javadoc" />
         <dependency org="org.osgi" name="org.osgi.service.component.annotations" rev="1.4.0" conf="javadoc->javadoc" />
         <dependency org="org.slf4j" name="jcl-over-slf4j" rev="2.0.19" conf="javadoc->javadoc" />
         <dependency org="org.slf4j" name="slf4j-api" rev="2.0.19" conf="javadoc->javadoc" />
@@ -308,6 +310,7 @@
         <dependency org="org.jooq" name="jooq" rev="3.21.10" conf="binaries->default" />
         <dependency org="org.jooq" name="jooq-codegen" rev="3.21.10" conf="binaries->default" />
         <dependency org="org.jooq" name="jooq-meta" rev="3.21.10" conf="binaries->default" />
+        <dependency org="org.jspecify" name="jspecify" rev="1.0.1" conf="binaries->default" />
         <dependency org="org.osgi" name="org.osgi.service.component.annotations" rev="1.4.0" conf="binaries->default" />
         <dependency org="org.slf4j" name="jcl-over-slf4j" rev="2.0.19" conf="binaries->default" />
         <dependency org="org.slf4j" name="slf4j-api" rev="2.0.19" conf="binaries->default" />

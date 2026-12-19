@@ -18,13 +18,13 @@ package com.echothree.util.server.persistence;
 
 import com.echothree.util.common.exception.PersistenceNotNullException;
 import com.echothree.util.common.persistence.BasePK;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BaseValue<PK extends BasePK> {
     
-    protected Long entityId;
-    protected PK _primaryKey;
+    protected @Nullable Long entityId;
+    protected @Nullable PK _primaryKey;
     
     /** Creates a new instance of BaseValue */
     protected BaseValue(PK basePK) {
@@ -38,22 +38,22 @@ public abstract class BaseValue<PK extends BasePK> {
         _primaryKey = null;
     }
 
-    @Nonnull
+    @NonNull
     public abstract BaseFactory getBaseFactoryInstance();
     
     protected boolean hasIdentity() {
         return entityId != null;
     }
 
-    @Nonnull
+    @NonNull
     public abstract PK getPrimaryKey();
 
-    @Nonnull
+    @Nullable
     public Long getEntityId() {
         return entityId;
     }
     
-    public void setEntityId(@Nonnull Long entityId) {
+    public void setEntityId(@NonNull Long entityId) {
         this.entityId = entityId;
         _primaryKey = null;
     }

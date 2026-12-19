@@ -62,6 +62,12 @@
             <!-- Inbound paths collide with outbound MySQL foreign-key names for
                  self-references and tables having two keys to the same target. -->
             <implicitJoinPathsToMany>false</implicitJoinPathsToMany>
+
+            <!-- Records and outer joins can yield null even for NOT NULL columns. -->
+            <nonnullAnnotation>false</nonnullAnnotation>
+            <nullableAnnotation>true</nullableAnnotation>
+            <nullableAnnotationType>org.jspecify.annotations.Nullable</nullableAnnotationType>
+            <nullableAnnotationOnWriteOnlyNullableTypes>true</nullableAnnotationOnWriteOnlyNullableTypes>
         </generate>
 
         <target>

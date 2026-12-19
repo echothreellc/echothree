@@ -69,8 +69,8 @@ public class ValueJavaGenerator extends JavaGenerator {
         pw.println("");
         pw.println("import java.io.Serializable;");
         pw.println("");
-        pw.println("import javax.annotation.Nonnull;");
-        pw.println("import javax.annotation.Nullable;");
+        pw.println("import org.jspecify.annotations.NonNull;");
+        pw.println("import org.jspecify.annotations.Nullable;");
         pw.println("");
         if(theTable.hasBlob()) {
             pw.println("import com.echothree.util.common.persistence.type.ByteArray;");
@@ -85,8 +85,9 @@ public class ValueJavaGenerator extends JavaGenerator {
         for(var column: theColumns) {
             if(column.getType() != ColumnDataType.EID) {
                 var variableName = column.getVariableName();
+                var nullAnnotation = column.getNullAllowed() ? "@Nullable " : "";
                 
-                pw.println("    private " + column.getTypeAsJavaType() + " " + variableName + ";");
+                pw.println("    private " + nullAnnotation + column.getTypeAsJavaType() + " " + variableName + ";");
                 pw.println("    private boolean " + variableName + "HasBeenModified = false;");
                 wroteColumnVariable = true;
             }
@@ -95,8 +96,8 @@ public class ValueJavaGenerator extends JavaGenerator {
         if(wroteColumnVariable)
             pw.println("    ");
         
-        pw.println("    private transient Integer _hashCode = null;");
-        pw.println("    private transient String _stringValue = null;");
+        pw.println("    private transient @Nullable Integer _hashCode = null;");
+        pw.println("    private transient @Nullable String _stringValue = null;");
         pw.println("    ");
         pw.print("    private void constructFields(");
         
@@ -198,7 +199,7 @@ public class ValueJavaGenerator extends JavaGenerator {
         var factoryClass = theTable.getFactoryClass();
 
         pw.println("    @Override");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public " + factoryClass + " getBaseFactoryInstance() {");
         pw.println("        return " + factoryClass + ".getInstance();");
         pw.println("    }");
@@ -209,7 +210,7 @@ public class ValueJavaGenerator extends JavaGenerator {
         var pkClass = theTable.getPKClass();
         
         pw.println("    @Override");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public " + pkClass + " getPrimaryKey() {");
         pw.println("        if(_primaryKey == null) {");
         pw.println("            _primaryKey = new " + pkClass + "(entityId);");
@@ -255,7 +256,7 @@ public class ValueJavaGenerator extends JavaGenerator {
         pw.println("    }");
         pw.println("    ");
         pw.println("    @Override");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public String toString() {");
         pw.println("        if(_stringValue == null) {");
         pw.println("            _stringValue = \"{\" + ");
@@ -387,7 +388,7 @@ public class ValueJavaGenerator extends JavaGenerator {
             var getFunctionName = column.getGetFunctionName();
             var variableName = column.getVariableName();
             var javaType = column.getTypeAsJavaType();
-            var nullAnnotation = column.getNullAllowed() ? "@Nullable" : "@Nonnull";
+            var nullAnnotation = column.getNullAllowed() ? "@Nullable" : "@NonNull";
 
             pw.println("    " + nullAnnotation);
             pw.println("    public " + javaType + " " + getFunctionName + "() {");
@@ -434,7 +435,7 @@ public class ValueJavaGenerator extends JavaGenerator {
         var valueClass = theTable.getValueClass();
         
         pw.println("    @Override");
-        pw.println("    @Nonnull");
+        pw.println("    @NonNull");
         pw.println("    public " + valueClass + " clone() {");
         pw.println("        Object result;");
         pw.println("        ");

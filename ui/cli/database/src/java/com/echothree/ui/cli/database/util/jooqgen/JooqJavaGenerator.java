@@ -22,6 +22,10 @@ import com.echothree.ui.cli.database.util.definition.Database;
 import com.echothree.ui.cli.database.util.definition.DatabasePhysicalNames;
 import com.echothree.ui.cli.database.util.definition.Databases;
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,12 +40,16 @@ import org.jooq.codegen.JavaWriter;
 import org.jooq.meta.ConstraintDefinition;
 import org.jooq.meta.ForeignKeyDefinition;
 import org.jooq.meta.SchemaDefinition;
+import org.jooq.meta.TableDefinition;
 import org.jooq.meta.UniqueKeyDefinition;
 import org.jooq.meta.jaxb.ForcedType;
 import org.jooq.meta.jaxb.LambdaConverter;
 
 public class JooqJavaGenerator
         extends JavaGenerator {
+
+    private static final Pattern NULLABLE_BYTE_ARRAY_GETTER =
+            Pattern.compile("(?m)^([ \\t]*)@Nullable\\R\\1public byte\\[\\]");
 
     private final Map<String, String> componentNames = new LinkedHashMap<>();
     private final Database definitionDatabase;
@@ -121,6 +129,29 @@ public class JooqJavaGenerator
         forcedTypes.addAll(primaryKeyForcedTypes());
         database.setConfiguredForcedTypes(forcedTypes);
         super.generate(database);
+    }
+
+    @Override
+    protected void generateRecord(TableDefinition table) {
+        super.generateRecord(table);
+
+        var recordFile = getFile(table, Mode.RECORD).toPath();
+        var encoding = Charset.forName(getTargetEncoding());
+
+        try {
+            var source = Files.readString(recordFile, encoding);
+            if(source.contains("import org.jspecify.annotations.Nullable;")) {
+                // jOOQ prefixes array types, but JSpecify needs the annotation on the array dimension.
+                var correctedSource = NULLABLE_BYTE_ARRAY_GETTER.matcher(source)
+                        .replaceAll("$1public byte @Nullable []")
+                        .replace("@Nullable byte[]", "byte @Nullable []");
+                if(!correctedSource.equals(source)) {
+                    Files.writeString(recordFile, correctedSource, encoding);
+                }
+            }
+        } catch(IOException e) {
+            throw new UncheckedIOException("Unable to update nullness annotations in " + recordFile, e);
+        }
     }
 
     private <T> Map<String, List<T>> componentLists() {
