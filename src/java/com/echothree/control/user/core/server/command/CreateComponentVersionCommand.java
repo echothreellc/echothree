@@ -17,7 +17,7 @@
 package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateComponentVersionForm;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.model.control.core.server.logic.ComponentStageLogic;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -45,6 +45,9 @@ public class CreateComponentVersionCommand
     }
 
     
+    @Inject
+    ComponentStageLogic componentStageLogic;
+
     /** Creates a new instance of CreateComponentVersionCommand */
     public CreateComponentVersionCommand() {
         super(null, FORM_FIELD_DEFINITIONS, false);
@@ -64,7 +67,7 @@ public class CreateComponentVersionCommand
                 
                 if(componentVersion == null) {
                     var componentStageName = form.getComponentStageName();
-                    var componentStage = componentControl.getComponentStageByName(componentStageName);
+                    var componentStage = componentStageLogic.getComponentStageByName(this, componentStageName);
                     
                     if(componentStage != null) {
                         var majorRevision = Integer.valueOf(form.getMajorRevision());
@@ -72,8 +75,6 @@ public class CreateComponentVersionCommand
                         var buildNumber = Integer.valueOf(form.getBuildNumber());
                         
                         componentControl.createComponentVersion(component, majorRevision, minorRevision, componentStage, buildNumber, getPartyPK());
-                    } else {
-                        addExecutionError(ExecutionErrors.UnknownComponentStageName.name(), componentStageName);
                     }
                 } else {
                     addExecutionError(ExecutionErrors.DuplicateComponentVersion.name());

@@ -56,7 +56,7 @@ public class CreateComponentStageCommand
             var description = form.getDescription();
             var relativeAge = Integer.valueOf(form.getRelativeAge());
             
-            componentControl.createComponentStage(componentStageName, description, relativeAge);
+            componentControl.createComponentStage(componentStageName, description, relativeAge, getPartyPK());
         } else {
             addExecutionError(ExecutionErrors.DuplicateComponentStageName.name(), componentStageName);
         }
