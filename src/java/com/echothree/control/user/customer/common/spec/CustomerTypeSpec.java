@@ -22,6 +22,6 @@ public interface CustomerTypeSpec
         extends BaseSpec {
     
     String getCustomerTypeName();
-    void setCustomerTypeName(String unitOfMeasureKindName);
+    void setCustomerTypeName(String customerTypeName);
     
 }

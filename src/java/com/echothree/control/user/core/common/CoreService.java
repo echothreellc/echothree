@@ -270,6 +270,10 @@ public interface CoreService
     // -------------------------------------------------------------------------
     
     CommandResult<VoidResult> createComponentStage(UserVisitPK userVisitPK, CreateComponentStageForm form);
+
+    CommandResult<GetComponentStageResult> getComponentStage(UserVisitPK userVisitPK, GetComponentStageForm form);
+
+    CommandResult<GetComponentStagesResult> getComponentStages(UserVisitPK userVisitPK, GetComponentStagesForm form);
     
     // -------------------------------------------------------------------------
     //   Component Versions

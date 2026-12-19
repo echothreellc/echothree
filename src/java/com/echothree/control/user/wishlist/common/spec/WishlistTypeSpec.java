@@ -22,6 +22,6 @@ public interface WishlistTypeSpec
         extends BaseSpec {
     
     String getWishlistTypeName();
-    void setWishlistTypeName(String unitOfMeasureKindName);
+    void setWishlistTypeName(String wishlistTypeName);
     
 }

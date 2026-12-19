@@ -15,12 +15,6 @@
 <!-- limitations under the License.                                                   -->
 <!--                                                                                  -->
 <initialData>
-    <componentStages>
-        <componentStage componentStageName="DEVELOPMENT" description="Development" relativeAge="1" />
-        <componentStage componentStageName="ALPHA" description="Alpha" relativeAge="2" />
-        <componentStage componentStageName="BETA" description="Beta" relativeAge="3" />
-        <componentStage componentStageName="RELEASE" description="Release" relativeAge="4" />
-    </componentStages>
     <entityAttributeTypes>
         <entityAttributeType entityAttributeTypeName="NAME">
             <entityAttributeTypeDescription languageIsoName="en" description="Name" />
@@ -240,6 +234,9 @@
             </entityType>
             <entityType entityTypeName="Component" keepAllHistory="false" isExtensible="true" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Component" />
+            </entityType>
+            <entityType entityTypeName="ComponentStage" keepAllHistory="false" isExtensible="true" sortOrder="1">
+                <entityTypeTranslation languageIsoName="en" description="Component Stage" />
             </entityType>
             <entityType entityTypeName="ComponentVendor" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Component Vendor" />
@@ -2725,6 +2722,16 @@
             <entityType entityTypeName="PaymentProcessorResultCodeDescription" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Payment Processor Result Code Description" />
             </entityType>
+        </componentVendor>
+    </componentVendors>
+    <componentStages>
+        <componentStage componentStageName="DEVELOPMENT" description="Development" relativeAge="1" />
+        <componentStage componentStageName="ALPHA" description="Alpha" relativeAge="2" />
+        <componentStage componentStageName="BETA" description="Beta" relativeAge="3" />
+        <componentStage componentStageName="RELEASE" description="Release" relativeAge="4" />
+    </componentStages>
+    <componentVendors>
+        <componentVendor componentVendorName="ECHO_THREE" commandAction="none">
             <component componentName="InitialDataFromXML" description="Initial Data From XML">
                 <componentVersion majorRevision="1" minorRevision="0" componentStageName="DEVELOPMENT" buildNumber="1" />
             </component>

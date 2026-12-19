@@ -519,6 +519,16 @@ public class CoreBean
     public CommandResult<VoidResult> createComponentStage(UserVisitPK userVisitPK, CreateComponentStageForm form) {
         return CDI.current().select(CreateComponentStageCommand.class).get().run(userVisitPK, form);
     }
+
+    @Override
+    public CommandResult<GetComponentStageResult> getComponentStage(UserVisitPK userVisitPK, GetComponentStageForm form) {
+        return CDI.current().select(GetComponentStageCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<GetComponentStagesResult> getComponentStages(UserVisitPK userVisitPK, GetComponentStagesForm form) {
+        return CDI.current().select(GetComponentStagesCommand.class).get().run(userVisitPK, form);
+    }
     
     // -------------------------------------------------------------------------
     //   Component Versions

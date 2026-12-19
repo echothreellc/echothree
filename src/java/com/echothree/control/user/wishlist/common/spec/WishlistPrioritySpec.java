@@ -20,6 +20,6 @@ public interface WishlistPrioritySpec
         extends WishlistTypeSpec {
     
     String getWishlistPriorityName();
-    void setWishlistPriorityName(String unitOfMeasureKindName);
+    void setWishlistPriorityName(String wishlistPriorityName);
     
 }

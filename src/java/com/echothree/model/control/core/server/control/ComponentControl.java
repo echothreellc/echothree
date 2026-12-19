@@ -17,6 +17,7 @@
 package com.echothree.model.control.core.server.control;
 
 import com.echothree.model.control.core.common.EventTypes;
+import com.echothree.model.control.core.common.transfer.ComponentStageTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentVendorResultTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentVendorTransfer;
@@ -25,6 +26,7 @@ import com.echothree.model.control.core.server.transfer.ComponentVendorTransferC
 import com.echothree.model.control.search.common.SearchOptions;
 import com.echothree.model.control.search.server.control.SearchControl;
 import com.echothree.model.data.core.common.pk.ComponentPK;
+import com.echothree.model.data.core.common.pk.ComponentStagePK;
 import com.echothree.model.data.core.common.pk.ComponentVendorPK;
 import com.echothree.model.data.core.server.entity.Component;
 import com.echothree.model.data.core.server.entity.ComponentStage;
@@ -428,19 +430,68 @@ public class ComponentControl
     @Inject
     protected ComponentStageFactory componentStageFactory;
 
-    public ComponentStage createComponentStage(String componentStageName, String description, Integer relativeAge) {
+    public ComponentStage createComponentStage(String componentStageName, String description, Integer relativeAge, BasePK createdBy) {
         var componentStage = componentStageFactory.create(componentStageName, description, relativeAge);
+
+        sendEvent(componentStage.getPrimaryKey(), EventTypes.CREATE, null, null, createdBy);
 
         return componentStage;
     }
 
-    public ComponentStage getComponentStageByName(String componentStageName) {
-        var query = session.getDslContext()
+    public ComponentStage getComponentStageByName(String componentStageName, EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
                 .select(ComponentStages.fields())
                 .from(ComponentStages)
                 .where(ComponentStages.COMPONENT_STAGE_NAME.eq(componentStageName));
 
-        return componentStageFactory.getEntityFromQuery(EntityPermission.READ_ONLY, query);
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return componentStageFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public ComponentStage getComponentStageByName(String componentStageName) {
+        return getComponentStageByName(componentStageName, EntityPermission.READ_ONLY);
+    }
+
+    public ComponentStage getComponentStageByNameForUpdate(String componentStageName) {
+        return getComponentStageByName(componentStageName, EntityPermission.READ_WRITE);
+    }
+
+    /** The EntityInstance must have type ECHO_THREE.ComponentStage. */
+    public ComponentStage getComponentStageByEntityInstance(EntityInstance entityInstance, EntityPermission entityPermission) {
+        var componentStagePK = new ComponentStagePK(entityInstance.getEntityUniqueId());
+
+        return componentStageFactory.getEntityFromPK(entityPermission, componentStagePK);
+    }
+
+    public long countComponentStages() {
+        return session.getDslContext()
+                .selectCount()
+                .from(ComponentStages)
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<ComponentStage> getComponentStages() {
+        var baseQuery = session.getDslContext()
+                .select(ComponentStages.fields())
+                .from(ComponentStages)
+                .orderBy(ComponentStages.RELATIVE_AGE, ComponentStages.COMPONENT_STAGE_NAME);
+
+        var query = session.applyLimit(baseQuery, ComponentStageFactory.class);
+
+        return componentStageFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+    }
+
+    public ComponentStageTransfer getComponentStageTransfer(UserVisit userVisit, ComponentStage componentStage) {
+        var componentStageTransfer = new ComponentStageTransfer(componentStage.getComponentStageName(), componentStage.getDescription(),
+                componentStage.getRelativeAge());
+        componentStageTransfer.setEntityInstance(entityInstanceControl.getEntityInstanceTransfer(userVisit, componentStage, false, false, false, true));
+
+        return componentStageTransfer;
     }
 
     // --------------------------------------------------------------------------------
