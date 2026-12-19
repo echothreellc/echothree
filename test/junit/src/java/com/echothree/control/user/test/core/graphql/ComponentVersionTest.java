@@ -84,6 +84,38 @@ public class ComponentVersionTest
         }
     }
 
+    @Test
+    public void coreCreateDistinguishesUnknownComponentsFromDuplicateVersions()
+            throws Exception {
+        var coreService = CoreUtil.getHome();
+        var authenticationService = AuthenticationUtil.getHome();
+        var userVisitPK = authenticationService.getDataLoaderUserVisit();
+
+        try {
+            var form = coreService.getCreateComponentVersionForm();
+            form.setComponentVendorName("MISSING2557");
+            form.setComponentName("CoreService");
+            form.setMajorRevision("1");
+            form.setMinorRevision("0");
+            form.setComponentStageName("DEVELOPMENT");
+            form.setBuildNumber("1");
+
+            assertThat(coreService.createComponentVersion(userVisitPK, form)
+                    .containsExecutionError(ExecutionErrors.UnknownComponentVendorName.name())).isTrue();
+
+            form.setComponentVendorName("ECHO_THREE");
+            form.setComponentName("MISSING2557");
+            assertThat(coreService.createComponentVersion(userVisitPK, form)
+                    .containsExecutionError(ExecutionErrors.UnknownComponentName.name())).isTrue();
+
+            form.setComponentName("CoreService");
+            assertThat(coreService.createComponentVersion(userVisitPK, form)
+                    .containsExecutionError(ExecutionErrors.DuplicateComponentVersion.name())).isTrue();
+        } finally {
+            authenticationService.invalidateUserVisit(userVisitPK);
+        }
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     public void anonymousVersionReadsReturnNullAndEmptyConnection(boolean readOnly)
