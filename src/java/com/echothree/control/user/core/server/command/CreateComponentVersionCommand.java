@@ -17,7 +17,9 @@
 package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateComponentVersionForm;
+import com.echothree.model.control.core.server.logic.ComponentLogic;
 import com.echothree.model.control.core.server.logic.ComponentStageLogic;
+import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
@@ -44,7 +46,12 @@ public class CreateComponentVersionCommand
         );
     }
 
-    
+    @Inject
+    ComponentVendorLogic componentVendorLogic;
+
+    @Inject
+    ComponentLogic componentLogic;
+
     @Inject
     ComponentStageLogic componentStageLogic;
 
@@ -56,11 +63,11 @@ public class CreateComponentVersionCommand
     @Override
     protected BaseResult execute() {
         var componentVendorName = form.getComponentVendorName();
-        var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
+        var componentVendor = componentVendorLogic.getComponentVendorByName(this, componentVendorName);
         
         if(componentVendor != null) {
             var componentName = form.getComponentName();
-            var component = componentControl.getComponentByName(componentVendor, componentName);
+            var component = componentLogic.getComponentByName(this, componentVendor, componentName);
             
             if(component != null) {
                 var componentVersion = componentControl.getComponentVersion(component);
@@ -77,13 +84,9 @@ public class CreateComponentVersionCommand
                         componentControl.createComponentVersion(component, majorRevision, minorRevision, componentStage, buildNumber, getPartyPK());
                     }
                 } else {
-                    addExecutionError(ExecutionErrors.DuplicateComponentVersion.name());
+                    addExecutionError(ExecutionErrors.DuplicateComponentVersion.name(), componentVendorName, componentName);
                 }
-            } else {
-                addExecutionError(ExecutionErrors.DuplicateComponentName.name(), componentVendorName, componentName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.DuplicateComponentVendorName.name(), componentVendorName);
         }
         
         return null;

@@ -71,6 +71,7 @@ public enum SecurityRoleGroups {
     Component,
     ComponentStage,
     ComponentVendor,
+    ComponentVersion,
     ContactList,
     ContactListFrequency,
     ContactListGroup,

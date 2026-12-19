@@ -14,6 +14,7 @@
 - Use title case for GitLab work item titles. Preserve standard acronyms such as `XML`.
 - The work item workflow is Open → To Do → Doing → Done.
 - Record each workflow transition separately using `Workflow::To Do`, `Workflow::Doing`, and `Workflow::Done`. These scoped labels replace one another.
+- When asked to mark a work item Done, apply `Workflow::Done` and keep the work item open. Close the GitLab work item only when the user explicitly requests closure of the work item itself.
 - Create work items in Open, unassigned, and without an iteration.
 - When a work item moves to To Do, assign it to the current iteration.
 - When a work item moves to Doing, assign it to the authenticated GitLab user and create a related draft merge request. Accept the source branch name GitLab suggests for the draft merge request, even if it omits the issue number. Use the default target branch and let GitLab generate the closing issue reference.
