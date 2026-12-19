@@ -21,6 +21,7 @@ import com.echothree.ui.cli.database.util.definition.DatabaseDefinitionParser;
 import com.echothree.ui.cli.database.util.definition.Databases;
 import com.google.common.base.CaseFormat;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -94,8 +95,8 @@ public class JooqGeneratorStrategy
         return upperUnderscore(tableNames.get(table.getInputName()));
     }
 
-    private String keyColumnNames(Iterable<ColumnDefinition> columns) {
-        return java.util.stream.StreamSupport.stream(columns.spliterator(), false)
+    private String keyColumnNames(List<ColumnDefinition> columns) {
+        return columns.stream()
                 .map(this::javaName)
                 .map(this::upperUnderscore)
                 .collect(Collectors.joining("_AND_"));
