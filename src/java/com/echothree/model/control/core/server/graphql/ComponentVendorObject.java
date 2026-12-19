@@ -16,6 +16,7 @@
 
 package com.echothree.model.control.core.server.graphql;
 
+import com.echothree.model.control.core.server.control.ComponentControl;
 import com.echothree.model.control.core.server.control.EntityTypeControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
 import com.echothree.model.control.graphql.server.graphql.count.Connections;
@@ -23,6 +24,7 @@ import com.echothree.model.control.graphql.server.graphql.count.CountedObjects;
 import com.echothree.model.control.graphql.server.graphql.count.CountingDataConnectionFetcher;
 import com.echothree.model.control.graphql.server.graphql.count.CountingPaginatedData;
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
+import com.echothree.model.data.core.common.ComponentConstants;
 import com.echothree.model.data.core.common.EntityTypeConstants;
 import com.echothree.model.data.core.server.entity.ComponentVendor;
 import com.echothree.model.data.core.server.entity.ComponentVendorDetail;
@@ -85,6 +87,30 @@ public class ComponentVendorObject
     @GraphQLDescription("guidance for choosing this component vendor")
     public String getGuidance() {
         return getComponentVendorDetail().getGuidance();
+    }
+
+    @GraphQLField
+    @GraphQLDescription("components")
+    @GraphQLNonNull
+    @GraphQLConnection(connectionFetcher = CountingDataConnectionFetcher.class)
+    public CountingPaginatedData<ComponentObject> getComponents(final DataFetchingEnvironment env) {
+        CountingPaginatedData<ComponentObject> result = Connections.emptyConnection();
+
+        if(CoreSecurityUtils.getHasComponentsAccess(env)) {
+            var componentControl = Session.getModelController(ComponentControl.class);
+            var totalCount = componentControl.countComponents(componentVendor);
+
+            try(var objectLimiter = new ObjectLimiter(env, ComponentConstants.COMPONENT_VENDOR_NAME,
+                    ComponentConstants.ENTITY_TYPE_NAME, totalCount)) {
+                var components = componentControl.getComponents(componentVendor).stream()
+                        .map(ComponentObject::new)
+                        .toList();
+
+                result = new CountedObjects<>(objectLimiter, components);
+            }
+        }
+
+        return result;
     }
 
     @GraphQLField
