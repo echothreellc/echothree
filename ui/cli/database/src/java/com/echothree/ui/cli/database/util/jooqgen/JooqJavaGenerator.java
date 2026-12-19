@@ -49,7 +49,7 @@ public class JooqJavaGenerator
         extends JavaGenerator {
 
     private static final Pattern NULLABLE_BYTE_ARRAY_GETTER =
-            Pattern.compile("(?m)^([ \\t]*)@Nullable\\R\\1public byte\\[\\]");
+            Pattern.compile("(?m)^([ \\t]*)@Nullable\\R\\1public byte\\[]");
 
     private final Map<String, String> componentNames = new LinkedHashMap<>();
     private final Database definitionDatabase;
@@ -215,7 +215,7 @@ public class JooqJavaGenerator
             var key = keys.get(i);
 
             if(distribute) {
-                var keyType = out.ref(getStrategy().getFullJavaClassName(key.getKeyTable(), Mode.RECORD));
+                var keyType = out.ref(getStrategy().getFullJavaClassName(key.getTable(), Mode.RECORD));
                 var referencedType = out.ref(getStrategy().getFullJavaClassName(key.getReferencedTable(), Mode.RECORD));
                 var keyId = getStrategy().getJavaIdentifier(key);
                 var block = i / maxMembersPerInitialiser();
@@ -258,8 +258,7 @@ public class JooqJavaGenerator
             out.println("public interface %s {", className);
         } else {
             out.println("public class %s implements %s {", className,
-                    componentInterfaces.stream()
-                            .collect(java.util.stream.Collectors.joining(", ")));
+                    String.join(", ", componentInterfaces));
         }
 
         printUniqueKeys(out, uniqueKeys);
@@ -280,7 +279,7 @@ public class JooqJavaGenerator
         }
 
         for(var key : schema.getDatabase().getForeignKeys(schema)) {
-            foreignKeys.get(componentNames.get(key.getKeyTable().getInputName())).add(key);
+            foreignKeys.get(componentNames.get(key.getTable().getInputName())).add(key);
         }
 
         var componentInterfaces = new ArrayList<String>();

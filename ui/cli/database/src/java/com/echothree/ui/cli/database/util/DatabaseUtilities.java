@@ -435,12 +435,12 @@ public abstract class DatabaseUtilities {
 
         var createSQL = new StringBuilder(getCreateTableBeginning(tableNameLC));
         
-        List theColumns = theTable.getColumns();
+        var theColumns = theTable.getColumns();
         var columnCount = theColumns.size();
         for(var i = 0; i < columnCount; i++) {
             if(i != 0)
                 createSQL.append(", ");
-            createSQL.append(getColumnDefinition(theTable, columnPrefix, (Column)theColumns.get(i)));
+            createSQL.append(getColumnDefinition(theTable, columnPrefix, theColumns.get(i)));
         }
         
         createSQL.append(getCreateTableHiddenColumns(columnPrefix, tableNameLC));
