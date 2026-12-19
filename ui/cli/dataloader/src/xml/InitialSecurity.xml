@@ -5855,6 +5855,15 @@
                 <securityRoleDescription languageIsoName="en" description="Entity Tag Review" />
             </securityRole>
         </securityRoleGroup>
+        <securityRoleGroup securityRoleGroupName="Component" parentSecurityRoleGroupName="CoreComponent" isDefault="false" sortOrder="1">
+            <securityRoleGroupDescription languageIsoName="en" description="Component" />
+            <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component List" />
+            </securityRole>
+            <securityRole securityRoleName="Review" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Review" />
+            </securityRole>
+        </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="ComponentVendor" parentSecurityRoleGroupName="CoreComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Component Vendor" />
             <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
@@ -10171,6 +10180,8 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityTag" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityTag" securityRoleName="Search" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityTag" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="List" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVendor" securityRoleName="Create" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVendor" securityRoleName="Edit" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVendor" securityRoleName="Delete" />

@@ -68,6 +68,7 @@ public enum SecurityRoleGroups {
     CommandMessage,
     CommandMessageType,
     Company,
+    Component,
     ComponentVendor,
     ContactList,
     ContactListFrequency,

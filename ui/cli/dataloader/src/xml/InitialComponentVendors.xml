@@ -70,7 +70,7 @@
     </entityAttributeTypes>
     <componentVendors>
         <componentVendor componentVendorName="ECHO_THREE" description="Echo Three">
-            <entityType entityTypeName="Party" keepAllHistory="false" isExtensible="false" sortOrder="1">
+            <entityType entityTypeName="Party" keepAllHistory="false" isExtensible="true" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Party" />
             </entityType>
             <entityType entityTypeName="EventType" keepAllHistory="false" isExtensible="false" sortOrder="1">
@@ -237,6 +237,9 @@
             </entityType>
             <entityType entityTypeName="EntityMultipleListItemAttribute" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Entity Multiple List Item Attribute" />
+            </entityType>
+            <entityType entityTypeName="Component" keepAllHistory="false" isExtensible="true" sortOrder="1">
+                <entityTypeTranslation languageIsoName="en" description="Component" />
             </entityType>
             <entityType entityTypeName="ComponentVendor" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Component Vendor" />

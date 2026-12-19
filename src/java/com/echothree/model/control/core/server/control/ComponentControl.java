@@ -17,12 +17,14 @@
 package com.echothree.model.control.core.server.control;
 
 import com.echothree.model.control.core.common.EventTypes;
+import com.echothree.model.control.core.common.transfer.ComponentTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentVendorResultTransfer;
 import com.echothree.model.control.core.common.transfer.ComponentVendorTransfer;
 import com.echothree.model.control.core.server.graphql.ComponentVendorObject;
 import com.echothree.model.control.core.server.transfer.ComponentVendorTransferCache;
 import com.echothree.model.control.search.common.SearchOptions;
 import com.echothree.model.control.search.server.control.SearchControl;
+import com.echothree.model.data.core.common.pk.ComponentPK;
 import com.echothree.model.data.core.common.pk.ComponentVendorPK;
 import com.echothree.model.data.core.server.entity.Component;
 import com.echothree.model.data.core.server.entity.ComponentStage;
@@ -43,7 +45,9 @@ import com.echothree.model.data.search.server.entity.UserVisitSearch;
 import com.echothree.model.data.search.server.factory.CachedExecutedSearchResultFactory;
 import com.echothree.model.data.search.server.factory.SearchResultFactory;
 import com.echothree.model.data.user.server.entity.UserVisit;
-import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_DETAILS_COMPONENT_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENTS_ACTIVE_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_DETAILS_COMPONENT_VENDOR_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VENDORS_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VENDORS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.search.SearchForeignKeys.CACHED_EXECUTED_SEARCH_RESULTS_ENTITY_INSTANCE_FK;
 import static com.echothree.model.jooq.server.keys.search.SearchForeignKeys.SEARCH_RESULTS_ENTITY_INSTANCE_FK;
@@ -68,6 +72,7 @@ import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
 import org.jooq.Select;
+import static org.jooq.impl.DSL.noCondition;
 
 @CommandScope
 public class ComponentControl
@@ -337,19 +342,83 @@ public class ComponentControl
         component.setLastDetail(componentDetail);
         component.store();
 
+        sendEvent(component.getPrimaryKey(), EventTypes.CREATE, null, null, createdBy);
+
         return component;
     }
 
-    public Component getComponentByName(ComponentVendor componentVendor, String componentName) {
-        var query = session.getDslContext()
+    public Component getComponentByName(ComponentVendor componentVendor, String componentName, EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
                 .select(Components.fields())
                 .from(Components)
-                .join(ComponentDetails).onKey(COMPONENT_DETAILS_COMPONENT_FK)
+                .join(ComponentDetails).onKey(COMPONENTS_ACTIVE_DETAIL_FK)
                 .where(ComponentDetails.COMPONENT_VENDOR.eq(componentVendor.getPrimaryKey()),
-                        ComponentDetails.COMPONENT_NAME.eq(componentName),
-                        ComponentDetails.THRU_TIME.eq(Session.MAX_TIME));
+                        ComponentDetails.COMPONENT_NAME.eq(componentName));
 
-        return componentFactory.getEntityFromQuery(EntityPermission.READ_ONLY, query);
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return componentFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public Component getComponentByName(ComponentVendor componentVendor, String componentName) {
+        return getComponentByName(componentVendor, componentName, EntityPermission.READ_ONLY);
+    }
+
+    public Component getComponentByNameForUpdate(ComponentVendor componentVendor, String componentName) {
+        return getComponentByName(componentVendor, componentName, EntityPermission.READ_WRITE);
+    }
+
+    /** The EntityInstance must have type ECHO_THREE.Component. */
+    public Component getComponentByEntityInstance(EntityInstance entityInstance, EntityPermission entityPermission) {
+        var baseQuery = session.getDslContext()
+                .select(Components.fields())
+                .from(Components)
+                .where(Components.COMPONENT.eq(new ComponentPK(entityInstance.getEntityUniqueId())),
+                        Components.ACTIVE_DETAIL.isNotNull());
+
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return componentFactory.getEntityFromQuery(entityPermission, query);
+    }
+
+    public long countComponents(ComponentVendor componentVendor) {
+        return session.getDslContext()
+                .selectCount()
+                .from(Components)
+                .join(ComponentDetails).onKey(COMPONENTS_ACTIVE_DETAIL_FK)
+                .where(componentVendor == null ? noCondition() : ComponentDetails.COMPONENT_VENDOR.eq(componentVendor.getPrimaryKey()))
+                .fetchOptional(0, Long.class)
+                .orElse(0L);
+    }
+
+    public List<Component> getComponents(ComponentVendor componentVendor) {
+        var baseQuery = session.getDslContext()
+                .select(Components.fields())
+                .from(Components)
+                .join(ComponentDetails).onKey(COMPONENTS_ACTIVE_DETAIL_FK)
+                .join(ComponentVendors).onKey(COMPONENT_DETAILS_COMPONENT_VENDOR_FK)
+                .join(ComponentVendorDetails).onKey(COMPONENT_VENDORS_LAST_DETAIL_FK)
+                .where(componentVendor == null ? noCondition() : ComponentDetails.COMPONENT_VENDOR.eq(componentVendor.getPrimaryKey()))
+                .orderBy(ComponentVendorDetails.COMPONENT_VENDOR_NAME, ComponentDetails.COMPONENT_NAME);
+
+        var query = session.applyLimit(baseQuery, ComponentFactory.class);
+
+        return componentFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
+    }
+
+    public ComponentTransfer getComponentTransfer(UserVisit userVisit, Component component) {
+        var componentDetail = component.getActiveDetail();
+        var componentTransfer = new ComponentTransfer(getComponentVendorTransfer(userVisit, componentDetail.getComponentVendor()),
+                componentDetail.getComponentName(), componentDetail.getDescription());
+        componentTransfer.setEntityInstance(entityInstanceControl.getEntityInstanceTransfer(userVisit, component, false, false, false, true));
+
+        return componentTransfer;
     }
 
     // --------------------------------------------------------------------------------
