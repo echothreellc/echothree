@@ -862,6 +862,7 @@ public enum ExecutionErrors {
     DuplicateComponentStageName,
     DuplicateComponentVendorName,
     DuplicateComponentVersion,
+    UnknownComponentVersion,
     UnknownComponentStageName,
     DuplicateServerName,
     DuplicateServiceName,

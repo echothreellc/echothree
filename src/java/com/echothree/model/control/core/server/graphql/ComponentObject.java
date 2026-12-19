@@ -16,9 +16,11 @@
 
 package com.echothree.model.control.core.server.graphql;
 
+import com.echothree.model.control.core.server.control.ComponentControl;
 import com.echothree.model.control.graphql.server.graphql.BaseEntityInstanceObject;
 import com.echothree.model.data.core.server.entity.Component;
 import com.echothree.model.data.core.server.entity.ComponentDetail;
+import com.echothree.util.server.persistence.Session;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
@@ -30,11 +32,13 @@ import graphql.schema.DataFetchingEnvironment;
 public class ComponentObject
         extends BaseEntityInstanceObject {
 
+    private final Component component;
     private final ComponentDetail componentDetail;
 
     public ComponentObject(Component component) {
         super(component.getPrimaryKey());
 
+        this.component = component;
         componentDetail = component.getActiveDetail();
     }
 
@@ -57,6 +61,23 @@ public class ComponentObject
     public ComponentVendorObject getComponentVendor(final DataFetchingEnvironment env) {
         return CoreSecurityUtils.getHasComponentVendorAccess(env)
                 ? new ComponentVendorObject(componentDetail.getComponentVendor()) : null;
+    }
+
+    @GraphQLField
+    @GraphQLDescription("current component version")
+    public ComponentVersionObject getComponentVersion(final DataFetchingEnvironment env) {
+        ComponentVersionObject result = null;
+
+        if(CoreSecurityUtils.getHasComponentVersionAccess(env)) {
+            var componentControl = Session.getModelController(ComponentControl.class);
+            var componentVersion = componentControl.getComponentVersion(component);
+
+            if(componentVersion != null) {
+                result = new ComponentVersionObject(componentVersion);
+            }
+        }
+
+        return result;
     }
 
 }

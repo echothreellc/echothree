@@ -31,8 +31,12 @@ import com.echothree.control.user.core.server.command.GetApplicationViewDescript
 import com.echothree.control.user.core.server.command.GetApplicationEditorUsesCommand;
 import com.echothree.control.user.core.server.command.GetApplicationViewsCommand;
 import com.echothree.control.user.core.server.command.GetApplicationEditorsCommand;
+import com.echothree.control.user.core.server.command.GetComponentCommand;
+import com.echothree.control.user.core.server.command.GetComponentStageCommand;
 import com.echothree.control.user.core.server.command.GetComponentsCommand;
 import com.echothree.control.user.core.server.command.GetComponentVendorCommand;
+import com.echothree.control.user.core.server.command.GetComponentVersionCommand;
+import com.echothree.control.user.core.server.command.GetComponentVersionsCommand;
 import com.echothree.control.user.core.server.command.GetEditorCommand;
 import com.echothree.control.user.core.server.command.GetEditorDescriptionCommand;
 import com.echothree.control.user.core.server.command.GetEditorDescriptionsCommand;
@@ -164,12 +168,28 @@ public interface CoreSecurityUtils {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetEditorDescriptionsCommand.class);
     }
 
+    static boolean getHasComponentAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetComponentCommand.class);
+    }
+
     static boolean getHasComponentsAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetComponentsCommand.class);
     }
 
+    static boolean getHasComponentStageAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetComponentStageCommand.class);
+    }
+
     static boolean getHasComponentVendorAccess(final DataFetchingEnvironment env) {
         return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetComponentVendorCommand.class);
+    }
+
+    static boolean getHasComponentVersionAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetComponentVersionCommand.class);
+    }
+
+    static boolean getHasComponentVersionsAccess(final DataFetchingEnvironment env) {
+        return BaseGraphQl.getGraphQlExecutionContext(env).hasAccess(GetComponentVersionsCommand.class);
     }
 
     static boolean getHasProtocolAccess(final DataFetchingEnvironment env) {
