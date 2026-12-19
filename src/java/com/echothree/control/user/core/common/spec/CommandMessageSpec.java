@@ -20,6 +20,6 @@ public interface CommandMessageSpec
         extends CommandMessageTypeSpec {
     
     String getCommandMessageKey();
-    void setCommandMessageKey(String entityTypeKey);
+    void setCommandMessageKey(String commandMessageKey);
     
 }

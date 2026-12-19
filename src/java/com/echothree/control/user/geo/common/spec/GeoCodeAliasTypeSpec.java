@@ -20,6 +20,6 @@ public interface GeoCodeAliasTypeSpec
         extends GeoCodeTypeSpec {
     
     String getGeoCodeAliasTypeName();
-    void setGeoCodeAliasTypeName(String geoAliasTypeName);
+    void setGeoCodeAliasTypeName(String geoCodeAliasTypeName);
     
 }
