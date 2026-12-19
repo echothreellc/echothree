@@ -35,6 +35,7 @@
 # Postman GraphQL Examples
 
 - Add examples to the existing entity folder in the Echo Three collection. Use literal test names and values. For mappings identified by a pair, use the same literal pair in the Create and Delete examples.
+- Format saved GraphQL request bodies with four-space indentation. Put each selected field on its own line, including fields in nested selection sets. Put each argument on its own indented line between the opening and closing parentheses, even when there is only one argument. Format object input fields one per line as well.
 - Include separate **By Name** and **By ID** requests for Get, Edit, and Delete when the API supports both selectors. In rename examples, use distinct original and replacement names.
 - Only the Create mutation saves the returned ID. In its post-response script, check HTTP 200 and `commandResult.hasErrors === false` before saving a lower camel case variable such as `serverId` with `pm.environment.set`. By ID requests read that variable from the active environment. Avoid collection variables and pre-request scripts that generate names.
 - Omit `clientMutationId` from Postman mutation inputs and response selections. Keep Relay schema and test coverage for it.
