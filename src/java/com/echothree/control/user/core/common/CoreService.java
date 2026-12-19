@@ -260,6 +260,10 @@ public interface CoreService
     // -------------------------------------------------------------------------
     
     CommandResult<VoidResult> createComponent(UserVisitPK userVisitPK, CreateComponentForm form);
+
+    CommandResult<GetComponentResult> getComponent(UserVisitPK userVisitPK, GetComponentForm form);
+
+    CommandResult<GetComponentsResult> getComponents(UserVisitPK userVisitPK, GetComponentsForm form);
     
     // -------------------------------------------------------------------------
     //   Component Stages

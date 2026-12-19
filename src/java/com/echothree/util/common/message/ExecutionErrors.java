@@ -236,6 +236,7 @@ public enum ExecutionErrors {
     UnknownDefaultCompany,
     UnknownCompanyName,
     UnknownComponentVendorName,
+    UnknownComponentName,
     UnknownContactMechanismPurposeName,
     UnknownContactMechanismTypeName,
     UnknownContactMechanismType,
