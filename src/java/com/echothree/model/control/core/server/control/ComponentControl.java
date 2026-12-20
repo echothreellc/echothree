@@ -44,6 +44,7 @@ import com.echothree.model.data.core.server.factory.ComponentVendorDetailFactory
 import com.echothree.model.data.core.server.factory.ComponentVendorFactory;
 import com.echothree.model.data.core.server.factory.ComponentVersionFactory;
 import com.echothree.model.data.core.server.value.ComponentDetailValue;
+import com.echothree.model.data.core.server.value.ComponentStageDetailValue;
 import com.echothree.model.data.core.server.value.ComponentVendorDetailValue;
 import com.echothree.model.data.search.common.CachedExecutedSearchResultConstants;
 import com.echothree.model.data.search.common.SearchResultConstants;
@@ -581,6 +582,35 @@ public class ComponentControl
         return componentStageTransfer;
     }
 
+    public void updateComponentStageFromValue(ComponentStageDetailValue componentStageDetailValue, BasePK updatedBy) {
+        if(componentStageDetailValue.hasBeenModified()) {
+            var componentStagePK = componentStageDetailValue.getComponentStagePK();
+            var componentStage = componentStageFactory.getEntityFromPK(EntityPermission.READ_WRITE, componentStagePK);
+            var componentStageDetail = componentStage.getActiveDetailForUpdate();
+
+            componentStageDetail.setThruTime(session.getStartTime());
+            componentStageDetail.store();
+
+            componentStageDetail = componentStageDetailFactory.create(componentStagePK, componentStageDetailValue.getComponentStageName(),
+                    componentStageDetailValue.getDescription(), componentStageDetailValue.getRelativeAge(), session.getStartTime(), Session.MAX_TIME);
+            componentStage.setActiveDetail(componentStageDetail);
+            componentStage.setLastDetail(componentStageDetail);
+
+            sendEvent(componentStagePK, EventTypes.MODIFY, null, null, updatedBy);
+        }
+    }
+
+    public void deleteComponentStage(ComponentStage componentStage, BasePK deletedBy) {
+        deleteComponentVersionsByComponentStage(componentStage);
+
+        var componentStageDetail = componentStage.getLastDetailForUpdate();
+        componentStageDetail.setThruTime(session.getStartTime());
+        componentStage.setActiveDetail(null);
+        componentStage.store();
+
+        sendEvent(componentStage.getPrimaryKey(), EventTypes.DELETE, null, null, deletedBy);
+    }
+
     // --------------------------------------------------------------------------------
     //   Component Versions
     // --------------------------------------------------------------------------------
@@ -629,6 +659,20 @@ public class ComponentControl
 
         componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query)
                 .forEach(ComponentVersion::remove);
+    }
+
+    public List<ComponentVersion> getComponentVersionsByComponentStageForUpdate(ComponentStage componentStage) {
+        var query = session.getDslContext()
+                .select(ComponentVersions.fields())
+                .from(ComponentVersions)
+                .where(ComponentVersions.COMPONENT_STAGE.eq(componentStage.getPrimaryKey()))
+                .forUpdate();
+
+        return componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
+    }
+
+    public void deleteComponentVersionsByComponentStage(ComponentStage componentStage) {
+        getComponentVersionsByComponentStageForUpdate(componentStage).forEach(ComponentVersion::remove);
     }
 
     public long countComponentVersions(ComponentStage componentStage) {

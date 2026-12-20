@@ -273,11 +273,15 @@ public interface CoreService
     //   Component Stages
     // -------------------------------------------------------------------------
     
-    CommandResult<VoidResult> createComponentStage(UserVisitPK userVisitPK, CreateComponentStageForm form);
+    CommandResult<CreateComponentStageResult> createComponentStage(UserVisitPK userVisitPK, CreateComponentStageForm form);
 
     CommandResult<GetComponentStageResult> getComponentStage(UserVisitPK userVisitPK, GetComponentStageForm form);
 
     CommandResult<GetComponentStagesResult> getComponentStages(UserVisitPK userVisitPK, GetComponentStagesForm form);
+
+    CommandResult<EditComponentStageResult> editComponentStage(UserVisitPK userVisitPK, EditComponentStageForm form);
+
+    CommandResult<VoidResult> deleteComponentStage(UserVisitPK userVisitPK, DeleteComponentStageForm form);
     
     // -------------------------------------------------------------------------
     //   Component Versions
