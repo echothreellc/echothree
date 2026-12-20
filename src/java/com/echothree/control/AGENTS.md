@@ -19,6 +19,29 @@
 - Do not request redundant names. For example, an `Item` supplies its `UnitOfMeasureKind`, so a single `PartyBucket` lookup requires only `UnitOfMeasureTypeName`.
 - When a Command permits alternative identifiers, such as `PartyName`, `CompanyName`, or `WarehouseName`, expose all alternatives in GraphQL and leave them nullable so Command validation can enforce valid combinations
 
+### Control Entity Sections
+
+Use this order by default when organizing an entity type's section in a Control class. Include only groups the entity needs. When extending an existing section, follow its established layout. For example, `ColorControl` places choices after transfers, and `ServerControl` keeps some foreign-key counts next to their corresponding getters.
+
+1. The entity type's section comment.
+2. Injected factories and other dependencies specific to the section, in the established injection order.
+3. Create methods.
+4. Entity-instance methods.
+5. Count methods, including counts filtered by foreign key.
+6. Entity getters. Keep each lookup's overloads together, with the `EntityPermission` implementation first, then the `READ_ONLY` convenience method, then the `ForUpdate` convenience method for `READ_WRITE`. The convenience methods delegate to the permission-aware implementation.
+7. The `get…Choices` method.
+8. Transfer methods for an individual entity, a supplied collection, and then each required foreign-key variation.
+9. Update methods, such as `update…FromValue`.
+10. Delete methods for an individual entity, a supplied collection, and then each required relationship or foreign-key variation.
+
+Place sections for related relationship entities after the owning entity's section and use the same ordering where applicable.
+
+### Event Ownership
+
+- For an entity that owns Active and Last Detail records, generally use the owning entity's PK as the primary target of `sendEvent`.
+- For a dependent entity without that Detail pattern, generally send `MODIFY` on the primary entity it belongs to. Pass the dependent entity's PK as the related target and use `CREATE`, `MODIFY`, or `DELETE` as the related event type. When an edit creates a replacement row, use that row's PK for the related `MODIFY`. For example, `ColorControl` sends `MODIFY` on `Color` with `ColorDescription` as the related target.
+- Follow established event ownership and event types when an entity has a specific convention.
+
 ### Forms, Results, Specs, and Edits Generation
 
 - Forms, Results, Specs, and Edits are defined as interfaces in `...common.form`, `...common.result`, `...common.spec`, and `...common.edit` packages

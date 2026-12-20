@@ -395,7 +395,8 @@ public class EntityTypeControl
     @Inject
     EntityTypeTranslationTransferCache entityTypeTranslationTransferCache;
 
-    public EntityTypeTranslation createEntityTypeTranslation(EntityType entityType, Language language, String description, MimeType guidanceMimeType, String guidance, BasePK createdBy) {
+    public EntityTypeTranslation createEntityTypeTranslation(EntityType entityType, Language language, String description,
+            MimeType guidanceMimeType, String guidance, BasePK createdBy) {
         var entityTypeTranslation = entityTypeTranslationFactory.create(entityType, language, description, guidanceMimeType, guidance,
                 session.getStartTime(), Session.MAX_TIME);
 

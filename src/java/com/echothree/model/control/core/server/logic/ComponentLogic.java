@@ -16,6 +16,7 @@
 
 package com.echothree.model.control.core.server.logic;
 
+import com.echothree.control.user.core.common.spec.ComponentSpec;
 import com.echothree.control.user.core.common.spec.ComponentUniversalSpec;
 import com.echothree.model.control.core.common.ComponentVendors;
 import com.echothree.model.control.core.common.EntityTypes;
@@ -70,6 +71,29 @@ public class ComponentLogic
     public Component getComponentByNameForUpdate(final ExecutionErrorAccumulator eea, final ComponentVendor componentVendor,
             final String componentName) {
         return getComponentByName(eea, componentVendor, componentName, EntityPermission.READ_WRITE);
+    }
+
+    public Component getComponentBySpec(final ExecutionErrorAccumulator eea, final ComponentSpec componentSpec,
+            final EntityPermission entityPermission) {
+        Component component = null;
+        var componentVendorName = componentSpec.getComponentVendorName();
+        var componentName = componentSpec.getComponentName();
+
+        if(componentVendorName != null && componentName != null) {
+            var componentVendor = componentVendorLogic.getComponentVendorByName(eea, componentVendorName);
+
+            if(componentVendor != null) {
+                component = getComponentByName(eea, componentVendor, componentName, entityPermission);
+            }
+        } else {
+            handleExecutionError(InvalidParameterCountException.class, eea, ExecutionErrors.InvalidParameterCount.name());
+        }
+
+        return component;
+    }
+
+    public Component getComponentBySpecForUpdate(final ExecutionErrorAccumulator eea, final ComponentSpec componentSpec) {
+        return getComponentBySpec(eea, componentSpec, EntityPermission.READ_WRITE);
     }
 
     public Component getComponentByUniversalSpec(final ExecutionErrorAccumulator eea,
