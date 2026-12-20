@@ -29,6 +29,7 @@
 
 ### GraphQL Conventions
 
+- In GraphQL `*Object` classes, load versioned entity details on demand through a private getter. Cache the detail in a nullable field marked `// Optional, use get<Entity>Detail()`, and have resolvers call that getter. Preserve the entity's existing choice of `getActiveDetail()` or `getLastDetail()`. Keep detail lookups out of constructors and field initializers so queries that select only fields such as `id` skip the lookup. Follow `EntityTypeObject` for the pattern.
 - GraphQL query parameters must match the corresponding Command's complete parameter set except `EntityRef`, which must never be exposed as a GraphQL query argument or mutation input field. Map `Uuid` to `id` with `@GraphQLID`.
 - Apply `@GraphQLNonNull` when the Command field definition marks the parameter as required.
 - Exception for alternative identifiers: when a Command requires an identifier but permits alternatives, and GraphQL exposes only one of those alternatives, mark the remaining GraphQL identifier `@GraphQLNonNull` even if its individual Command field is optional. For example, `sourceId` and `targetId` are required for `link`, `createLink`, and `deleteLink` because GraphQL omits their EntityRef alternatives. Identifiers used as optional list filters remain nullable.
