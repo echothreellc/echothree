@@ -526,7 +526,7 @@ public class CoreBean
     // -------------------------------------------------------------------------
     
     @Override
-    public CommandResult<VoidResult> createComponentStage(UserVisitPK userVisitPK, CreateComponentStageForm form) {
+    public CommandResult<CreateComponentStageResult> createComponentStage(UserVisitPK userVisitPK, CreateComponentStageForm form) {
         return CDI.current().select(CreateComponentStageCommand.class).get().run(userVisitPK, form);
     }
 
@@ -538,6 +538,16 @@ public class CoreBean
     @Override
     public CommandResult<GetComponentStagesResult> getComponentStages(UserVisitPK userVisitPK, GetComponentStagesForm form) {
         return CDI.current().select(GetComponentStagesCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<EditComponentStageResult> editComponentStage(UserVisitPK userVisitPK, EditComponentStageForm form) {
+        return CDI.current().select(EditComponentStageCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deleteComponentStage(UserVisitPK userVisitPK, DeleteComponentStageForm form) {
+        return CDI.current().select(DeleteComponentStageCommand.class).get().run(userVisitPK, form);
     }
     
     // -------------------------------------------------------------------------

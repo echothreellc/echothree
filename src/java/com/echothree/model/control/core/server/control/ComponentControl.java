@@ -38,11 +38,13 @@ import com.echothree.model.data.core.server.entity.EntityInstance;
 import com.echothree.model.data.core.server.entity.MimeType;
 import com.echothree.model.data.core.server.factory.ComponentDetailFactory;
 import com.echothree.model.data.core.server.factory.ComponentFactory;
+import com.echothree.model.data.core.server.factory.ComponentStageDetailFactory;
 import com.echothree.model.data.core.server.factory.ComponentStageFactory;
 import com.echothree.model.data.core.server.factory.ComponentVendorDetailFactory;
 import com.echothree.model.data.core.server.factory.ComponentVendorFactory;
 import com.echothree.model.data.core.server.factory.ComponentVersionFactory;
 import com.echothree.model.data.core.server.value.ComponentDetailValue;
+import com.echothree.model.data.core.server.value.ComponentStageDetailValue;
 import com.echothree.model.data.core.server.value.ComponentVendorDetailValue;
 import com.echothree.model.data.search.common.CachedExecutedSearchResultConstants;
 import com.echothree.model.data.search.common.SearchResultConstants;
@@ -52,6 +54,7 @@ import com.echothree.model.data.search.server.factory.SearchResultFactory;
 import com.echothree.model.data.user.server.entity.UserVisit;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENTS_ACTIVE_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENTS_LAST_DETAIL_FK;
+import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_STAGES_LAST_DETAIL_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VERSIONS_COMPONENT_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_DETAILS_COMPONENT_VENDOR_FK;
 import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONENT_VENDORS_LAST_DETAIL_FK;
@@ -59,6 +62,7 @@ import static com.echothree.model.jooq.server.keys.core.CoreForeignKeys.COMPONEN
 import static com.echothree.model.jooq.server.keys.search.SearchForeignKeys.CACHED_EXECUTED_SEARCH_RESULTS_ENTITY_INSTANCE_FK;
 import static com.echothree.model.jooq.server.keys.search.SearchForeignKeys.SEARCH_RESULTS_ENTITY_INSTANCE_FK;
 import static com.echothree.model.jooq.server.tables.core.ComponentDetails.ComponentDetails;
+import static com.echothree.model.jooq.server.tables.core.ComponentStageDetails.ComponentStageDetails;
 import static com.echothree.model.jooq.server.tables.core.ComponentStages.ComponentStages;
 import static com.echothree.model.jooq.server.tables.core.ComponentVendorDetails.ComponentVendorDetails;
 import static com.echothree.model.jooq.server.tables.core.ComponentVendors.ComponentVendors;
@@ -486,10 +490,20 @@ public class ComponentControl
     // --------------------------------------------------------------------------------
 
     @Inject
+    protected ComponentStageDetailFactory componentStageDetailFactory;
+
+    @Inject
     protected ComponentStageFactory componentStageFactory;
 
     public ComponentStage createComponentStage(String componentStageName, String description, Integer relativeAge, BasePK createdBy) {
-        var componentStage = componentStageFactory.create(componentStageName, description, relativeAge);
+        var componentStage = componentStageFactory.create();
+        var componentStageDetail = componentStageDetailFactory.create(componentStage, componentStageName, description,
+                relativeAge, session.getStartTime(), Session.MAX_TIME);
+
+        componentStage = componentStageFactory.getEntityFromPK(EntityPermission.READ_WRITE, componentStage.getPrimaryKey());
+        componentStage.setActiveDetail(componentStageDetail);
+        componentStage.setLastDetail(componentStageDetail);
+        componentStage.store();
 
         sendEvent(componentStage.getPrimaryKey(), EventTypes.CREATE, null, null, createdBy);
 
@@ -500,7 +514,9 @@ public class ComponentControl
         var baseQuery = session.getDslContext()
                 .select(ComponentStages.fields())
                 .from(ComponentStages)
-                .where(ComponentStages.COMPONENT_STAGE_NAME.eq(componentStageName));
+                .join(ComponentStageDetails).onKey(COMPONENT_STAGES_LAST_DETAIL_FK)
+                .where(ComponentStages.ACTIVE_DETAIL.isNotNull(),
+                        ComponentStageDetails.COMPONENT_STAGE_NAME.eq(componentStageName));
 
         var query = switch(entityPermission) {
             case READ_ONLY -> baseQuery;
@@ -521,14 +537,25 @@ public class ComponentControl
     /** The EntityInstance must have type ECHO_THREE.ComponentStage. */
     public ComponentStage getComponentStageByEntityInstance(EntityInstance entityInstance, EntityPermission entityPermission) {
         var componentStagePK = new ComponentStagePK(entityInstance.getEntityUniqueId());
+        var baseQuery = session.getDslContext()
+                .select(ComponentStages.fields())
+                .from(ComponentStages)
+                .where(ComponentStages.COMPONENT_STAGE.eq(componentStagePK),
+                        ComponentStages.ACTIVE_DETAIL.isNotNull());
 
-        return componentStageFactory.getEntityFromPK(entityPermission, componentStagePK);
+        var query = switch(entityPermission) {
+            case READ_ONLY -> baseQuery;
+            case READ_WRITE -> baseQuery.forUpdate();
+        };
+
+        return componentStageFactory.getEntityFromQuery(entityPermission, query);
     }
 
     public long countComponentStages() {
         return session.getDslContext()
                 .selectCount()
                 .from(ComponentStages)
+                .where(ComponentStages.ACTIVE_DETAIL.isNotNull())
                 .fetchOptional(0, Long.class)
                 .orElse(0L);
     }
@@ -537,7 +564,9 @@ public class ComponentControl
         var baseQuery = session.getDslContext()
                 .select(ComponentStages.fields())
                 .from(ComponentStages)
-                .orderBy(ComponentStages.RELATIVE_AGE, ComponentStages.COMPONENT_STAGE_NAME);
+                .join(ComponentStageDetails).onKey(COMPONENT_STAGES_LAST_DETAIL_FK)
+                .where(ComponentStages.ACTIVE_DETAIL.isNotNull())
+                .orderBy(ComponentStageDetails.RELATIVE_AGE, ComponentStageDetails.COMPONENT_STAGE_NAME);
 
         var query = session.applyLimit(baseQuery, ComponentStageFactory.class);
 
@@ -545,11 +574,41 @@ public class ComponentControl
     }
 
     public ComponentStageTransfer getComponentStageTransfer(UserVisit userVisit, ComponentStage componentStage) {
-        var componentStageTransfer = new ComponentStageTransfer(componentStage.getComponentStageName(), componentStage.getDescription(),
-                componentStage.getRelativeAge());
+        var componentStageDetail = componentStage.getLastDetail();
+        var componentStageTransfer = new ComponentStageTransfer(componentStageDetail.getComponentStageName(),
+                componentStageDetail.getDescription(), componentStageDetail.getRelativeAge());
         componentStageTransfer.setEntityInstance(entityInstanceControl.getEntityInstanceTransfer(userVisit, componentStage, false, false, false, true));
 
         return componentStageTransfer;
+    }
+
+    public void updateComponentStageFromValue(ComponentStageDetailValue componentStageDetailValue, BasePK updatedBy) {
+        if(componentStageDetailValue.hasBeenModified()) {
+            var componentStagePK = componentStageDetailValue.getComponentStagePK();
+            var componentStage = componentStageFactory.getEntityFromPK(EntityPermission.READ_WRITE, componentStagePK);
+            var componentStageDetail = componentStage.getActiveDetailForUpdate();
+
+            componentStageDetail.setThruTime(session.getStartTime());
+            componentStageDetail.store();
+
+            componentStageDetail = componentStageDetailFactory.create(componentStagePK, componentStageDetailValue.getComponentStageName(),
+                    componentStageDetailValue.getDescription(), componentStageDetailValue.getRelativeAge(), session.getStartTime(), Session.MAX_TIME);
+            componentStage.setActiveDetail(componentStageDetail);
+            componentStage.setLastDetail(componentStageDetail);
+
+            sendEvent(componentStagePK, EventTypes.MODIFY, null, null, updatedBy);
+        }
+    }
+
+    public void deleteComponentStage(ComponentStage componentStage, BasePK deletedBy) {
+        deleteComponentVersionsByComponentStage(componentStage);
+
+        var componentStageDetail = componentStage.getLastDetailForUpdate();
+        componentStageDetail.setThruTime(session.getStartTime());
+        componentStage.setActiveDetail(null);
+        componentStage.store();
+
+        sendEvent(componentStage.getPrimaryKey(), EventTypes.DELETE, null, null, deletedBy);
     }
 
     // --------------------------------------------------------------------------------
@@ -600,6 +659,20 @@ public class ComponentControl
 
         componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query)
                 .forEach(ComponentVersion::remove);
+    }
+
+    public List<ComponentVersion> getComponentVersionsByComponentStageForUpdate(ComponentStage componentStage) {
+        var query = session.getDslContext()
+                .select(ComponentVersions.fields())
+                .from(ComponentVersions)
+                .where(ComponentVersions.COMPONENT_STAGE.eq(componentStage.getPrimaryKey()))
+                .forUpdate();
+
+        return componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
+    }
+
+    public void deleteComponentVersionsByComponentStage(ComponentStage componentStage) {
+        getComponentVersionsByComponentStageForUpdate(componentStage).forEach(ComponentVersion::remove);
     }
 
     public long countComponentVersions(ComponentStage componentStage) {
