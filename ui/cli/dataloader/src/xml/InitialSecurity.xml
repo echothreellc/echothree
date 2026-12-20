@@ -5914,6 +5914,15 @@
         </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="ComponentVersion" parentSecurityRoleGroupName="CoreComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Component Version" />
+            <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Version Create" />
+            </securityRole>
+            <securityRole securityRoleName="Edit" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Version Edit" />
+            </securityRole>
+            <securityRole securityRoleName="Delete" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Version Delete" />
+            </securityRole>
             <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Component Version List" />
             </securityRole>
@@ -10232,6 +10241,9 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVendor" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVendor" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVendor" securityRoleName="Search" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVersion" securityRoleName="Create" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVersion" securityRoleName="Edit" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVersion" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVersion" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVersion" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityType" securityRoleName="Create" />

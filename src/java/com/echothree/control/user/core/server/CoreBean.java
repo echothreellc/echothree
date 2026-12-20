@@ -569,6 +569,16 @@ public class CoreBean
         return CDI.current().select(GetComponentVersionsCommand.class).get().run(userVisitPK, form);
     }
 
+    @Override
+    public CommandResult<EditComponentVersionResult> editComponentVersion(UserVisitPK userVisitPK, EditComponentVersionForm form) {
+        return CDI.current().select(EditComponentVersionCommand.class).get().run(userVisitPK, form);
+    }
+
+    @Override
+    public CommandResult<VoidResult> deleteComponentVersion(UserVisitPK userVisitPK, DeleteComponentVersionForm form) {
+        return CDI.current().select(DeleteComponentVersionCommand.class).get().run(userVisitPK, form);
+    }
+
     // -------------------------------------------------------------------------
     //   Entity Alias Types
     // -------------------------------------------------------------------------

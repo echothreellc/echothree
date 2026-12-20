@@ -8300,6 +8300,119 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultObject createComponentVersion(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("componentName") @GraphQLNonNull final String componentName,
+            @GraphQLName("majorRevision") @GraphQLNonNull final String majorRevision,
+            @GraphQLName("minorRevision") @GraphQLNonNull final String minorRevision,
+            @GraphQLName("componentStageName") @GraphQLNonNull final String componentStageName,
+            @GraphQLName("buildNumber") @GraphQLNonNull final String buildNumber) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateComponentVersionForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setComponentName(componentName);
+            commandForm.setMajorRevision(majorRevision);
+            commandForm.setMinorRevision(minorRevision);
+            commandForm.setComponentStageName(componentStageName);
+            commandForm.setBuildNumber(buildNumber);
+
+            mutationResultObject.setCommandResult(coreService.createComponentVersion(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject editComponentVersion(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("componentName") @GraphQLNonNull final String componentName,
+            @GraphQLName("majorRevision") final String majorRevision,
+            @GraphQLName("minorRevision") final String minorRevision,
+            @GraphQLName("componentStageName") final String componentStageName,
+            @GraphQLName("buildNumber") final String buildNumber) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getComponentSpec();
+
+            spec.setComponentVendorName(componentVendorName);
+            spec.setComponentName(componentName);
+
+            var commandForm = coreService.getEditComponentVersionForm();
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editComponentVersion(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var edit = commandResult.getResult().getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                if(arguments.containsKey("majorRevision")) {
+                    edit.setMajorRevision(majorRevision);
+                }
+                if(arguments.containsKey("minorRevision")) {
+                    edit.setMinorRevision(minorRevision);
+                }
+                if(arguments.containsKey("componentStageName")) {
+                    edit.setComponentStageName(componentStageName);
+                }
+                if(arguments.containsKey("buildNumber")) {
+                    edit.setBuildNumber(buildNumber);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+                commandResult = coreService.editComponentVersion(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEdit(null);
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editComponentVersion(userVisitPK, commandForm);
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteComponentVersion(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("componentName") @GraphQLNonNull final String componentName) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteComponentVersionForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setComponentName(componentName);
+
+            mutationResultObject.setCommandResult(coreService.deleteComponentVersion(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createComponentVendor(final DataFetchingEnvironment env,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
             @GraphQLName("description") final String description,
