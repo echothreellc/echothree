@@ -33,34 +33,42 @@ public class ComponentObject
         extends BaseEntityInstanceObject {
 
     private final Component component;
-    private final ComponentDetail componentDetail;
 
     public ComponentObject(Component component) {
         super(component.getPrimaryKey());
 
         this.component = component;
-        componentDetail = component.getActiveDetail();
+    }
+
+    private ComponentDetail componentDetail; // Optional, use getComponentDetail()
+
+    private ComponentDetail getComponentDetail() {
+        if(componentDetail == null) {
+            componentDetail = component.getActiveDetail();
+        }
+
+        return componentDetail;
     }
 
     @GraphQLField
     @GraphQLDescription("component name")
     @GraphQLNonNull
     public String getComponentName() {
-        return componentDetail.getComponentName();
+        return getComponentDetail().getComponentName();
     }
 
     @GraphQLField
     @GraphQLDescription("description")
     @GraphQLNonNull
     public String getDescription() {
-        return componentDetail.getDescription();
+        return getComponentDetail().getDescription();
     }
 
     @GraphQLField
     @GraphQLDescription("component vendor")
     public ComponentVendorObject getComponentVendor(final DataFetchingEnvironment env) {
         return CoreSecurityUtils.getHasComponentVendorAccess(env)
-                ? new ComponentVendorObject(componentDetail.getComponentVendor()) : null;
+                ? new ComponentVendorObject(getComponentDetail().getComponentVendor()) : null;
     }
 
     @GraphQLField

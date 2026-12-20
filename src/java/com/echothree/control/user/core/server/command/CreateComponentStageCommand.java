@@ -17,20 +17,32 @@
 package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateComponentStageForm;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.control.user.core.common.result.CoreResultFactory;
+import com.echothree.model.control.party.common.PartyTypes;
+import com.echothree.model.control.security.common.SecurityRoleGroups;
+import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.CommandSecurityDefinition;
+import com.echothree.util.server.control.PartyTypeDefinition;
+import com.echothree.util.server.control.SecurityRoleDefinition;
 import java.util.List;
 import javax.enterprise.context.Dependent;
-import javax.inject.Inject;
 
 @Dependent
 public class CreateComponentStageCommand
         extends BaseSimpleCommand<CreateComponentStageForm> {
     
+    private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
+            new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
+            new PartyTypeDefinition(PartyTypes.EMPLOYEE.name(), List.of(
+                    new SecurityRoleDefinition(SecurityRoleGroups.ComponentStage.name(), SecurityRoles.Create.name())
+            ))
+    ));
+
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
     
     static {
@@ -44,11 +56,12 @@ public class CreateComponentStageCommand
     
     /** Creates a new instance of CreateComponentStageCommand */
     public CreateComponentStageCommand() {
-        super(null, FORM_FIELD_DEFINITIONS, false);
+        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
     
     @Override
     protected BaseResult execute() {
+        var result = CoreResultFactory.getCreateComponentStageResult();
         var componentStageName = form.getComponentStageName();
         var componentStage = componentControl.getComponentStageByName(componentStageName);
         
@@ -56,12 +69,20 @@ public class CreateComponentStageCommand
             var description = form.getDescription();
             var relativeAge = Integer.valueOf(form.getRelativeAge());
             
-            componentControl.createComponentStage(componentStageName, description, relativeAge, getPartyPK());
+            componentStage = componentControl.createComponentStage(componentStageName, description, relativeAge, getPartyPK());
         } else {
             addExecutionError(ExecutionErrors.DuplicateComponentStageName.name(), componentStageName);
         }
-        
-        return null;
+
+        if(componentStage != null) {
+            var basePK = componentStage.getPrimaryKey();
+            var componentStageDetail = componentStage.getLastDetail();
+
+            result.setComponentStageName(componentStageDetail.getComponentStageName());
+            result.setEntityRef(basePK.getEntityRef());
+        }
+
+        return result;
     }
     
 }

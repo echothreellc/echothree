@@ -116,16 +116,42 @@
                 <table namePlural="ComponentStages" nameSingular="ComponentStage" columnPrefix="cstg">
                     <columns>
                         <column name="ComponentStageId" type="EID" nullAllowed="false" />
-                        <column name="ComponentStageName" type="Name" nullAllowed="false" />
-                        <column name="Description" type="Description" nullAllowed="false" />
-                        <column name="RelativeAge" type="Integer" nullAllowed="false" />
+                        <column name="ActiveDetailId" type="ForeignKey" nullAllowed="true" onParentDelete="delete" destinationTable="ComponentStageDetails" destinationColumn="ComponentStageDetailId" />
+                        <column name="LastDetailId" type="ForeignKey" nullAllowed="true" onParentDelete="delete" destinationTable="ComponentStageDetails" destinationColumn="ComponentStageDetailId" />
                     </columns>
                     <indexes>
                         <index type="PrimaryKey">
                             <indexColumn name="ComponentStageId" />
                         </index>
                         <index type="Unique">
+                            <indexColumn name="ActiveDetailId" />
+                        </index>
+                        <index type="Unique">
+                            <indexColumn name="LastDetailId" />
+                        </index>
+                    </indexes>
+                </table>
+                <table namePlural="ComponentStageDetails" nameSingular="ComponentStageDetail" columnPrefix="cstgdt">
+                    <columns>
+                        <column name="ComponentStageDetailId" type="EID" nullAllowed="false" />
+                        <column name="ComponentStageId" type="ForeignKey" nullAllowed="false" onParentDelete="delete" destinationTable="ComponentStages" destinationColumn="ComponentStageId" />
+                        <column name="ComponentStageName" type="Name" nullAllowed="false" />
+                        <column name="Description" type="Description" nullAllowed="false" />
+                        <column name="RelativeAge" type="Integer" nullAllowed="false" />
+                        <column name="FromTime" type="Time" nullAllowed="false" />
+                        <column name="ThruTime" type="Time" nullAllowed="false" />
+                    </columns>
+                    <indexes>
+                        <index type="PrimaryKey">
+                            <indexColumn name="ComponentStageDetailId" />
+                        </index>
+                        <index type="Unique" name="Index1">
+                            <indexColumn name="ComponentStageId" />
+                            <indexColumn name="ThruTime" />
+                        </index>
+                        <index type="Unique" name="Index2">
                             <indexColumn name="ComponentStageName" />
+                            <indexColumn name="ThruTime" />
                         </index>
                     </indexes>
                 </table>

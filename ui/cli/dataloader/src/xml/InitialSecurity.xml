@@ -5875,6 +5875,15 @@
         </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="ComponentStage" parentSecurityRoleGroupName="CoreComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Component Stage" />
+            <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Stage Create" />
+            </securityRole>
+            <securityRole securityRoleName="Edit" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Stage Edit" />
+            </securityRole>
+            <securityRole securityRoleName="Delete" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Stage Delete" />
+            </securityRole>
             <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Component Stage List" />
             </securityRole>
@@ -10212,6 +10221,9 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ComponentStage" securityRoleName="Create" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ComponentStage" securityRoleName="Edit" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="ComponentStage" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentStage" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentStage" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentVendor" securityRoleName="Create" />
