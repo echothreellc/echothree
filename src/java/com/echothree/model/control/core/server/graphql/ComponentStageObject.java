@@ -40,34 +40,42 @@ public class ComponentStageObject
         extends BaseEntityInstanceObject {
 
     private final ComponentStage componentStage;
-    private final ComponentStageDetail componentStageDetail;
 
     public ComponentStageObject(ComponentStage componentStage) {
         super(componentStage.getPrimaryKey());
 
         this.componentStage = componentStage;
-        componentStageDetail = componentStage.getLastDetail();
+    }
+
+    private ComponentStageDetail componentStageDetail; // Optional, use getComponentStageDetail()
+
+    private ComponentStageDetail getComponentStageDetail() {
+        if(componentStageDetail == null) {
+            componentStageDetail = componentStage.getLastDetail();
+        }
+
+        return componentStageDetail;
     }
 
     @GraphQLField
     @GraphQLDescription("component stage name")
     @GraphQLNonNull
     public String getComponentStageName() {
-        return componentStageDetail.getComponentStageName();
+        return getComponentStageDetail().getComponentStageName();
     }
 
     @GraphQLField
     @GraphQLDescription("description")
     @GraphQLNonNull
     public String getDescription() {
-        return componentStageDetail.getDescription();
+        return getComponentStageDetail().getDescription();
     }
 
     @GraphQLField
     @GraphQLDescription("relative age")
     @GraphQLNonNull
     public int getRelativeAge() {
-        return componentStageDetail.getRelativeAge();
+        return getComponentStageDetail().getRelativeAge();
     }
 
     @GraphQLField
