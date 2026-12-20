@@ -42,6 +42,7 @@ import com.echothree.model.data.core.server.factory.ComponentStageFactory;
 import com.echothree.model.data.core.server.factory.ComponentVendorDetailFactory;
 import com.echothree.model.data.core.server.factory.ComponentVendorFactory;
 import com.echothree.model.data.core.server.factory.ComponentVersionFactory;
+import com.echothree.model.data.core.server.value.ComponentDetailValue;
 import com.echothree.model.data.core.server.value.ComponentVendorDetailValue;
 import com.echothree.model.data.search.common.CachedExecutedSearchResultConstants;
 import com.echothree.model.data.search.common.SearchResultConstants;
@@ -252,6 +253,7 @@ public class ComponentControl
     }
 
     public void deleteComponentVendor(ComponentVendor componentVendor, BasePK deletedBy) {
+        deleteComponentsByComponentVendor(componentVendor, deletedBy);
         entityTypeControl.deleteEntityTypesByComponentVendor(componentVendor, deletedBy);
 
         var componentVendorDetail = componentVendor.getLastDetailForUpdate();
@@ -418,6 +420,18 @@ public class ComponentControl
         return componentFactory.getEntitiesFromQuery(EntityPermission.READ_ONLY, query);
     }
 
+    public List<Component> getComponentsByComponentVendorForUpdate(ComponentVendor componentVendor) {
+        var query = session.getDslContext()
+                .select(Components.fields())
+                .from(Components)
+                .join(ComponentDetails).onKey(COMPONENTS_ACTIVE_DETAIL_FK)
+                .where(ComponentDetails.COMPONENT_VENDOR.eq(componentVendor.getPrimaryKey()))
+                .orderBy(Components.COMPONENT)
+                .forUpdate();
+
+        return componentFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
+    }
+
     public ComponentTransfer getComponentTransfer(UserVisit userVisit, Component component) {
         var componentDetail = component.getActiveDetail();
         var componentTransfer = new ComponentTransfer(getComponentVendorTransfer(userVisit, componentDetail.getComponentVendor()),
@@ -425,6 +439,40 @@ public class ComponentControl
         componentTransfer.setEntityInstance(entityInstanceControl.getEntityInstanceTransfer(userVisit, component, false, false, false, true));
 
         return componentTransfer;
+    }
+
+    public void updateComponentFromValue(ComponentDetailValue componentDetailValue, BasePK updatedBy) {
+        if(componentDetailValue.hasBeenModified()) {
+            var componentPK = componentDetailValue.getComponentPK();
+            var component = componentFactory.getEntityFromPK(EntityPermission.READ_WRITE, componentPK);
+            var componentDetail = component.getActiveDetailForUpdate();
+
+            componentDetail.setThruTime(session.getStartTime());
+            componentDetail.store();
+
+            componentDetail = componentDetailFactory.create(componentDetail.getComponentVendorPK(), componentPK,
+                    componentDetailValue.getComponentName(), componentDetailValue.getDescription(), session.getStartTime(), Session.MAX_TIME);
+            component.setActiveDetail(componentDetail);
+            component.setLastDetail(componentDetail);
+
+            sendEvent(componentPK, EventTypes.MODIFY, null, null, updatedBy);
+        }
+    }
+
+    public void deleteComponent(Component component, BasePK deletedBy) {
+        deleteComponentVersionsByComponent(component);
+
+        var componentDetail = component.getLastDetailForUpdate();
+        componentDetail.setThruTime(session.getStartTime());
+        component.setActiveDetail(null);
+        component.store();
+
+        sendEvent(component.getPrimaryKey(), EventTypes.DELETE, null, null, deletedBy);
+    }
+
+    public void deleteComponentsByComponentVendor(ComponentVendor componentVendor, BasePK deletedBy) {
+        getComponentsByComponentVendorForUpdate(componentVendor)
+                .forEach(component -> deleteComponent(component, deletedBy));
     }
 
     // --------------------------------------------------------------------------------
@@ -535,6 +583,17 @@ public class ComponentControl
 
     public ComponentVersion getComponentVersionForUpdate(Component component) {
         return getComponentVersion(component, EntityPermission.READ_WRITE);
+    }
+
+    public void deleteComponentVersionsByComponent(Component component) {
+        var query = session.getDslContext()
+                .select(ComponentVersions.fields())
+                .from(ComponentVersions)
+                .where(ComponentVersions.COMPONENT.eq(component.getPrimaryKey()))
+                .forUpdate();
+
+        componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query)
+                .forEach(ComponentVersion::remove);
     }
 
     public long countComponentVersions(ComponentStage componentStage) {

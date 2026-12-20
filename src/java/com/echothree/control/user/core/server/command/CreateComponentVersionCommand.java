@@ -67,14 +67,14 @@ public class CreateComponentVersionCommand
         
         if(componentVendor != null) {
             var componentName = form.getComponentName();
-            var component = componentLogic.getComponentByName(this, componentVendor, componentName);
+            var component = componentLogic.getComponentByNameForUpdate(this, componentVendor, componentName);
             
             if(component != null) {
                 var componentVersion = componentControl.getComponentVersion(component);
                 
                 if(componentVersion == null) {
                     var componentStageName = form.getComponentStageName();
-                    var componentStage = componentStageLogic.getComponentStageByName(this, componentStageName);
+                    var componentStage = componentStageLogic.getComponentStageByNameForUpdate(this, componentStageName);
                     
                     if(componentStage != null) {
                         var majorRevision = Integer.valueOf(form.getMajorRevision());

@@ -17,12 +17,19 @@
 package com.echothree.control.user.core.server.command;
 
 import com.echothree.control.user.core.common.form.CreateComponentForm;
-import com.echothree.model.data.user.common.pk.UserVisitPK;
+import com.echothree.control.user.core.common.result.CoreResultFactory;
+import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
+import com.echothree.model.control.party.common.PartyTypes;
+import com.echothree.model.control.security.common.SecurityRoleGroups;
+import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.CommandSecurityDefinition;
+import com.echothree.util.server.control.PartyTypeDefinition;
+import com.echothree.util.server.control.SecurityRoleDefinition;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
@@ -30,9 +37,16 @@ import javax.inject.Inject;
 @Dependent
 public class CreateComponentCommand
         extends BaseSimpleCommand<CreateComponentForm> {
-    
+
+    private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
+            new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
+            new PartyTypeDefinition(PartyTypes.EMPLOYEE.name(), List.of(
+                    new SecurityRoleDefinition(SecurityRoleGroups.Component.name(), SecurityRoles.Create.name())
+            ))
+    ));
+
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
-    
+
     static {
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
@@ -41,33 +55,35 @@ public class CreateComponentCommand
         );
     }
 
-    
-    /** Creates a new instance of CreateComponentCommand */
+
+    @Inject
+    ComponentVendorLogic componentVendorLogic;
+
     public CreateComponentCommand() {
-        super(null, FORM_FIELD_DEFINITIONS, false);
+        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
-    
+
     @Override
     protected BaseResult execute() {
+        var result = CoreResultFactory.getCreateComponentResult();
         var componentVendorName = form.getComponentVendorName();
-        var componentVendor = componentControl.getComponentVendorByName(componentVendorName);
-        
+        var componentVendor = componentVendorLogic.getComponentVendorByNameForUpdate(this, componentVendorName);
+
         if(componentVendor != null) {
             var componentName = form.getComponentName();
             var component = componentControl.getComponentByName(componentVendor, componentName);
-            
+
             if(component == null) {
-                var description = form.getDescription();
-                
-                componentControl.createComponent(componentVendor, componentName, description, getPartyPK());
+                component = componentControl.createComponent(componentVendor, componentName, form.getDescription(), getPartyPK());
+                result.setEntityRef(component.getPrimaryKey().getEntityRef());
+                result.setComponentVendorName(componentVendorName);
+                result.setComponentName(componentName);
             } else {
                 addExecutionError(ExecutionErrors.DuplicateComponentName.name(), componentVendorName, componentName);
             }
-        } else {
-            addExecutionError(ExecutionErrors.UnknownComponentVendorName.name(), componentVendorName);
         }
-        
-        return null;
+
+        return result;
     }
-    
+
 }
