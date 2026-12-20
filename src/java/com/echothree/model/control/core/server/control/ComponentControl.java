@@ -441,6 +441,12 @@ public class ComponentControl
         return componentTransfer;
     }
 
+    public List<ComponentTransfer> getComponentTransfers(UserVisit userVisit, Collection<Component> components) {
+        return components.stream()
+                .map(component -> getComponentTransfer(userVisit, component))
+                .toList();
+    }
+
     public void updateComponentFromValue(ComponentDetailValue componentDetailValue, BasePK updatedBy) {
         if(componentDetailValue.hasBeenModified()) {
             var componentPK = componentDetailValue.getComponentPK();
