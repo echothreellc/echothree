@@ -25,6 +25,7 @@ import com.echothree.model.control.graphql.server.graphql.count.CountingPaginate
 import com.echothree.model.control.graphql.server.util.count.ObjectLimiter;
 import com.echothree.model.data.core.common.ComponentVersionConstants;
 import com.echothree.model.data.core.server.entity.ComponentStage;
+import com.echothree.model.data.core.server.entity.ComponentStageDetail;
 import com.echothree.util.server.persistence.Session;
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
@@ -39,32 +40,34 @@ public class ComponentStageObject
         extends BaseEntityInstanceObject {
 
     private final ComponentStage componentStage;
+    private final ComponentStageDetail componentStageDetail;
 
     public ComponentStageObject(ComponentStage componentStage) {
         super(componentStage.getPrimaryKey());
 
         this.componentStage = componentStage;
+        componentStageDetail = componentStage.getLastDetail();
     }
 
     @GraphQLField
     @GraphQLDescription("component stage name")
     @GraphQLNonNull
     public String getComponentStageName() {
-        return componentStage.getComponentStageName();
+        return componentStageDetail.getComponentStageName();
     }
 
     @GraphQLField
     @GraphQLDescription("description")
     @GraphQLNonNull
     public String getDescription() {
-        return componentStage.getDescription();
+        return componentStageDetail.getDescription();
     }
 
     @GraphQLField
     @GraphQLDescription("relative age")
     @GraphQLNonNull
     public int getRelativeAge() {
-        return componentStage.getRelativeAge();
+        return componentStageDetail.getRelativeAge();
     }
 
     @GraphQLField

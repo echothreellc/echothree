@@ -17,6 +17,7 @@
 package com.echothree.model.control.core.server.control;
 
 import com.echothree.model.data.core.common.pk.ComponentPK;
+import com.echothree.model.data.core.common.pk.ComponentStageDetailPK;
 import com.echothree.model.data.core.common.pk.ComponentStagePK;
 import com.echothree.model.data.core.server.entity.Component;
 import com.echothree.model.data.core.server.entity.ComponentStage;
@@ -141,7 +142,8 @@ public class ComponentVersionQueryTest {
             result.add(DSL.using(SQLDialect.MYSQL).newRecord(countField).values(5L));
             return new MockResult[] { new MockResult(1, result) };
         });
-        var stage = new ComponentStage(new ComponentStageValue(new ComponentStagePK(41L), "ALPHA", "Alpha", 2),
+        var stageDetailPK = new ComponentStageDetailPK(41L);
+        var stage = new ComponentStage(new ComponentStageValue(new ComponentStagePK(41L), stageDetailPK, stageDetailPK),
                 EntityPermission.READ_ONLY);
         var factory = new CaptureFactory();
         var control = new QueryControl(session(DSL.using(mockConnection, SQLDialect.MYSQL)), factory);
