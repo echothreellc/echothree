@@ -16,25 +16,17 @@
 
 package com.echothree.control.user.core.common.form;
 
-import com.echothree.util.common.form.BaseForm;
+import com.echothree.control.user.core.common.spec.ComponentSpec;
+import com.echothree.control.user.core.common.spec.ComponentStageSpec;
 
 public interface CreateComponentVersionForm
-        extends BaseForm {
-    
-    String getComponentVendorName();
-    void setComponentVendorName(String componentVendorName);
-    
-    String getComponentName();
-    void setComponentName(String componentName);
+        extends ComponentSpec, ComponentStageSpec {
     
     String getMajorRevision();
     void setMajorRevision(String majorRevision);
     
     String getMinorRevision();
     void setMinorRevision(String minorRevision);
-    
-    String getComponentStageName();
-    void setComponentStageName(String componentStageName);
     
     String getBuildNumber();
     void setBuildNumber(String buildNumber);

@@ -19,12 +19,17 @@ package com.echothree.control.user.core.server.command;
 import com.echothree.control.user.core.common.form.CreateComponentVersionForm;
 import com.echothree.model.control.core.server.logic.ComponentLogic;
 import com.echothree.model.control.core.server.logic.ComponentStageLogic;
-import com.echothree.model.control.core.server.logic.ComponentVendorLogic;
+import com.echothree.model.control.party.common.PartyTypes;
+import com.echothree.model.control.security.common.SecurityRoleGroups;
+import com.echothree.model.control.security.common.SecurityRoles;
 import com.echothree.util.common.command.BaseResult;
 import com.echothree.util.common.message.ExecutionErrors;
 import com.echothree.util.common.validation.FieldDefinition;
 import com.echothree.util.common.validation.FieldType;
 import com.echothree.util.server.control.BaseSimpleCommand;
+import com.echothree.util.server.control.CommandSecurityDefinition;
+import com.echothree.util.server.control.PartyTypeDefinition;
+import com.echothree.util.server.control.SecurityRoleDefinition;
 import java.util.List;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
@@ -32,10 +37,18 @@ import javax.inject.Inject;
 @Dependent
 public class CreateComponentVersionCommand
         extends BaseSimpleCommand<CreateComponentVersionForm> {
-    
+
+    private final static CommandSecurityDefinition COMMAND_SECURITY_DEFINITION;
     private final static List<FieldDefinition> FORM_FIELD_DEFINITIONS;
     
     static {
+        COMMAND_SECURITY_DEFINITION = new CommandSecurityDefinition(List.of(
+                new PartyTypeDefinition(PartyTypes.UTILITY.name(), null),
+                new PartyTypeDefinition(PartyTypes.EMPLOYEE.name(), List.of(
+                        new SecurityRoleDefinition(SecurityRoleGroups.ComponentVersion.name(), SecurityRoles.Create.name())
+                ))
+        ));
+
         FORM_FIELD_DEFINITIONS = List.of(
                 new FieldDefinition("ComponentVendorName", FieldType.ENTITY_NAME, true, null, null),
                 new FieldDefinition("ComponentName", FieldType.ENTITY_NAME, true, null, null),
@@ -47,9 +60,6 @@ public class CreateComponentVersionCommand
     }
 
     @Inject
-    ComponentVendorLogic componentVendorLogic;
-
-    @Inject
     ComponentLogic componentLogic;
 
     @Inject
@@ -57,38 +67,31 @@ public class CreateComponentVersionCommand
 
     /** Creates a new instance of CreateComponentVersionCommand */
     public CreateComponentVersionCommand() {
-        super(null, FORM_FIELD_DEFINITIONS, false);
+        super(COMMAND_SECURITY_DEFINITION, FORM_FIELD_DEFINITIONS, false);
     }
     
     @Override
     protected BaseResult execute() {
-        var componentVendorName = form.getComponentVendorName();
-        var componentVendor = componentVendorLogic.getComponentVendorByName(this, componentVendorName);
-        
-        if(componentVendor != null) {
-            var componentName = form.getComponentName();
-            var component = componentLogic.getComponentByNameForUpdate(this, componentVendor, componentName);
-            
-            if(component != null) {
-                var componentVersion = componentControl.getComponentVersion(component);
-                
-                if(componentVersion == null) {
-                    var componentStageName = form.getComponentStageName();
-                    var componentStage = componentStageLogic.getComponentStageByNameForUpdate(this, componentStageName);
-                    
-                    if(componentStage != null) {
-                        var majorRevision = Integer.valueOf(form.getMajorRevision());
-                        var minorRevision = Integer.valueOf(form.getMinorRevision());
-                        var buildNumber = Integer.valueOf(form.getBuildNumber());
-                        
-                        componentControl.createComponentVersion(component, majorRevision, minorRevision, componentStage, buildNumber, getPartyPK());
-                    }
-                } else {
-                    addExecutionError(ExecutionErrors.DuplicateComponentVersion.name(), componentVendorName, componentName);
+        var component = componentLogic.getComponentBySpecForUpdate(this, form);
+
+        if(component != null) {
+            var componentVersion = componentControl.getComponentVersion(component);
+
+            if(componentVersion == null) {
+                var componentStage = componentStageLogic.getComponentStageByNameForUpdate(this, form.getComponentStageName());
+
+                if(componentStage != null) {
+                    var majorRevision = Integer.valueOf(form.getMajorRevision());
+                    var minorRevision = Integer.valueOf(form.getMinorRevision());
+                    var buildNumber = Integer.valueOf(form.getBuildNumber());
+
+                    componentControl.createComponentVersion(component, majorRevision, minorRevision, componentStage, buildNumber, getPartyPK());
                 }
+            } else {
+                addExecutionError(ExecutionErrors.DuplicateComponentVersion.name(), form.getComponentVendorName(), form.getComponentName());
             }
         }
-        
+
         return null;
     }
     

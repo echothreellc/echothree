@@ -17,7 +17,6 @@
 package com.echothree.model.control.core.server.logic;
 
 import com.echothree.control.user.core.common.spec.ComponentSpec;
-import com.echothree.model.control.core.common.exception.InvalidParameterCountException;
 import com.echothree.model.control.core.common.exception.UnknownComponentVersionException;
 import com.echothree.model.control.core.server.control.ComponentControl;
 import com.echothree.model.data.core.server.entity.Component;
@@ -38,9 +37,6 @@ public class ComponentVersionLogic
 
     @Inject
     protected ComponentLogic componentLogic;
-
-    @Inject
-    protected ComponentVendorLogic componentVendorLogic;
 
     protected ComponentVersionLogic() {
         super();
@@ -70,21 +66,10 @@ public class ComponentVersionLogic
     public ComponentVersion getComponentVersionBySpec(final ExecutionErrorAccumulator eea, final ComponentSpec componentSpec,
             final EntityPermission entityPermission) {
         ComponentVersion componentVersion = null;
-        var componentVendorName = componentSpec.getComponentVendorName();
-        var componentName = componentSpec.getComponentName();
+        var component = componentLogic.getComponentBySpec(eea, componentSpec, entityPermission);
 
-        if(componentVendorName != null && componentName != null) {
-            var componentVendor = componentVendorLogic.getComponentVendorByName(eea, componentVendorName);
-
-            if(componentVendor != null) {
-                var component = componentLogic.getComponentByName(eea, componentVendor, componentName);
-
-                if(component != null) {
-                    componentVersion = getComponentVersion(eea, component, entityPermission);
-                }
-            }
-        } else {
-            handleExecutionError(InvalidParameterCountException.class, eea, ExecutionErrors.InvalidParameterCount.name());
+        if(component != null) {
+            componentVersion = getComponentVersion(eea, component, entityPermission);
         }
 
         return componentVersion;
@@ -92,6 +77,10 @@ public class ComponentVersionLogic
 
     public ComponentVersion getComponentVersionBySpec(final ExecutionErrorAccumulator eea, final ComponentSpec componentSpec) {
         return getComponentVersionBySpec(eea, componentSpec, EntityPermission.READ_ONLY);
+    }
+
+    public ComponentVersion getComponentVersionBySpecForUpdate(final ExecutionErrorAccumulator eea, final ComponentSpec componentSpec) {
+        return getComponentVersionBySpec(eea, componentSpec, EntityPermission.READ_WRITE);
     }
 
 }

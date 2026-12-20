@@ -293,6 +293,10 @@ public interface CoreService
 
     CommandResult<GetComponentVersionsResult> getComponentVersions(UserVisitPK userVisitPK, GetComponentVersionsForm form);
 
+    CommandResult<EditComponentVersionResult> editComponentVersion(UserVisitPK userVisitPK, EditComponentVersionForm form);
+
+    CommandResult<VoidResult> deleteComponentVersion(UserVisitPK userVisitPK, DeleteComponentVersionForm form);
+
     // -------------------------------------------------------------------------
     //   Entity Alias Types
     // -------------------------------------------------------------------------

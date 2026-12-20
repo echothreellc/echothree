@@ -45,6 +45,7 @@ import com.echothree.model.data.core.server.factory.ComponentVendorFactory;
 import com.echothree.model.data.core.server.factory.ComponentVersionFactory;
 import com.echothree.model.data.core.server.value.ComponentDetailValue;
 import com.echothree.model.data.core.server.value.ComponentStageDetailValue;
+import com.echothree.model.data.core.server.value.ComponentVersionValue;
 import com.echothree.model.data.core.server.value.ComponentVendorDetailValue;
 import com.echothree.model.data.search.common.CachedExecutedSearchResultConstants;
 import com.echothree.model.data.search.common.SearchResultConstants;
@@ -623,8 +624,12 @@ public class ComponentControl
 
     public ComponentVersion createComponentVersion(Component component, Integer majorRevision, Integer minorRevision,
             ComponentStage componentStage, Integer buildNumber, BasePK createdBy) {
-        return componentVersionFactory.create(component, majorRevision, minorRevision, componentStage,
+        var componentVersion = componentVersionFactory.create(component, majorRevision, minorRevision, componentStage,
                 buildNumber, session.getStartTime(), Session.MAX_TIME);
+
+        sendEvent(component.getPrimaryKey(), EventTypes.MODIFY, componentVersion.getPrimaryKey(), EventTypes.CREATE, createdBy);
+
+        return componentVersion;
     }
 
     public ComponentVersion getComponentVersion(Component component, EntityPermission entityPermission) {
@@ -650,15 +655,40 @@ public class ComponentControl
         return getComponentVersion(component, EntityPermission.READ_WRITE);
     }
 
-    public void deleteComponentVersionsByComponent(Component component) {
+    public void updateComponentVersionFromValue(ComponentVersionValue componentVersionValue, BasePK updatedBy) {
+        if(componentVersionValue.hasBeenModified()) {
+            var componentVersion = componentVersionFactory.getEntityFromValue(EntityPermission.READ_WRITE, componentVersionValue);
+            var componentPK = componentVersion.getComponentPK();
+
+            componentVersion.setThruTime(session.getStartTime());
+            componentVersion.store();
+
+            componentVersion = componentVersionFactory.create(componentPK, componentVersionValue.getMajorRevision(),
+                    componentVersionValue.getMinorRevision(), componentVersionValue.getComponentStagePK(),
+                    componentVersionValue.getBuildNumber(), session.getStartTime(), Session.MAX_TIME);
+
+            sendEvent(componentPK, EventTypes.MODIFY, componentVersion.getPrimaryKey(), EventTypes.MODIFY, updatedBy);
+        }
+    }
+
+    public void deleteComponentVersion(ComponentVersion componentVersion, BasePK deletedBy) {
+        componentVersion.setThruTime(session.getStartTime());
+
+        sendEvent(componentVersion.getComponentPK(), EventTypes.MODIFY, componentVersion.getPrimaryKey(), EventTypes.DELETE, deletedBy);
+    }
+
+    public List<ComponentVersion> getComponentVersionsByComponentForUpdate(Component component) {
         var query = session.getDslContext()
                 .select(ComponentVersions.fields())
                 .from(ComponentVersions)
                 .where(ComponentVersions.COMPONENT.eq(component.getPrimaryKey()))
                 .forUpdate();
 
-        componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query)
-                .forEach(ComponentVersion::remove);
+        return componentVersionFactory.getEntitiesFromQuery(EntityPermission.READ_WRITE, query);
+    }
+
+    public void deleteComponentVersionsByComponent(Component component) {
+        getComponentVersionsByComponentForUpdate(component).forEach(ComponentVersion::remove);
     }
 
     public List<ComponentVersion> getComponentVersionsByComponentStageForUpdate(ComponentStage componentStage) {

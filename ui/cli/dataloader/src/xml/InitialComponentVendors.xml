@@ -241,6 +241,9 @@
             <entityType entityTypeName="ComponentVendor" keepAllHistory="false" isExtensible="false" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Component Vendor" />
             </entityType>
+            <entityType entityTypeName="ComponentVersion" keepAllHistory="false" isExtensible="false" sortOrder="1">
+                <entityTypeTranslation languageIsoName="en" description="Component Version" />
+            </entityType>
             <entityType entityTypeName="CarrierType" keepAllHistory="false" isExtensible="true" sortOrder="1">
                 <entityTypeTranslation languageIsoName="en" description="Carrier Type" />
             </entityType>
