@@ -101,9 +101,7 @@ public class GetComponentsCommand
                 result.setComponentCount(getTotalEntities());
             }
 
-            result.setComponents(entities.stream()
-                    .map(component -> componentControl.getComponentTransfer(userVisit, component))
-                    .toList());
+            result.setComponents(componentControl.getComponentTransfers(userVisit, entities));
         }
 
         return result;

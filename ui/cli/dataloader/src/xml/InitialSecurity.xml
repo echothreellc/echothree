@@ -5857,6 +5857,15 @@
         </securityRoleGroup>
         <securityRoleGroup securityRoleGroupName="Component" parentSecurityRoleGroupName="CoreComponent" isDefault="false" sortOrder="1">
             <securityRoleGroupDescription languageIsoName="en" description="Component" />
+            <securityRole securityRoleName="Create" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Create" />
+            </securityRole>
+            <securityRole securityRoleName="Edit" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Edit" />
+            </securityRole>
+            <securityRole securityRoleName="Delete" isDefault="false" sortOrder="1">
+                <securityRoleDescription languageIsoName="en" description="Component Delete" />
+            </securityRole>
             <securityRole securityRoleName="List" isDefault="true" sortOrder="1">
                 <securityRoleDescription languageIsoName="en" description="Component List" />
             </securityRole>
@@ -10198,6 +10207,9 @@
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityTag" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityTag" securityRoleName="Search" />
             <partySecurityRoleTemplateRole securityRoleGroupName="EntityTag" securityRoleName="Review" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="Create" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="Edit" />
+            <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="Delete" />
             <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="List" />
             <partySecurityRoleTemplateRole securityRoleGroupName="Component" securityRoleName="Review" />
             <partySecurityRoleTemplateRole securityRoleGroupName="ComponentStage" securityRoleName="List" />

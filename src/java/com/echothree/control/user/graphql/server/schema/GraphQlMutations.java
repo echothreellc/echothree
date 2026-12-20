@@ -8077,6 +8077,117 @@ public interface GraphQlMutations {
 
     @GraphQLField
     @GraphQLRelayMutation
+    static MutationResultWithIdObject createComponent(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
+            @GraphQLName("componentName") @GraphQLNonNull final String componentName,
+            @GraphQLName("description") @GraphQLNonNull final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getCreateComponentForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setComponentName(componentName);
+            commandForm.setDescription(description);
+
+            var commandResult = coreService.createComponent(BaseGraphQl.getUserVisitPK(env), commandForm);
+            mutationResultObject.setCommandResult(commandResult);
+
+            if(!commandResult.hasErrors()) {
+                mutationResultObject.setEntityInstanceFromEntityRef(commandResult.getResult().getEntityRef());
+            }
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultWithIdObject editComponent(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("originalComponentName") final String originalComponentName,
+            @GraphQLName("id") @GraphQLID final String id,
+            @GraphQLName("componentName") final String componentName,
+            @GraphQLName("description") final String description) {
+        var mutationResultObject = new MutationResultWithIdObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var userVisitPK = BaseGraphQl.getUserVisitPK(env);
+            var spec = coreService.getComponentUniversalSpec();
+
+            spec.setComponentVendorName(componentVendorName);
+            spec.setComponentName(originalComponentName);
+            spec.setUuid(id);
+
+            var commandForm = coreService.getEditComponentForm();
+            commandForm.setSpec(spec);
+            commandForm.setEditMode(EditMode.LOCK);
+
+            var commandResult = coreService.editComponent(userVisitPK, commandForm);
+
+            if(!commandResult.hasErrors()) {
+                var result = commandResult.getResult();
+                var edit = result.getEdit();
+                Map<String, Object> arguments = env.getArgument("input");
+
+                if(arguments.containsKey("componentName")) {
+                    edit.setComponentName(componentName);
+                }
+                if(arguments.containsKey("description")) {
+                    edit.setDescription(description);
+                }
+
+                commandForm.setEdit(edit);
+                commandForm.setEditMode(EditMode.UPDATE);
+                commandResult = coreService.editComponent(userVisitPK, commandForm);
+
+                if(commandResult.hasErrors()) {
+                    commandForm.setEdit(null);
+                    commandForm.setEditMode(EditMode.ABANDON);
+                    coreService.editComponent(userVisitPK, commandForm);
+                } else {
+                    mutationResultObject.setEntityInstance(result.getComponent().getEntityInstance());
+                }
+            }
+
+            mutationResultObject.setCommandResult(commandResult);
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
+    static MutationResultObject deleteComponent(final DataFetchingEnvironment env,
+            @GraphQLName("componentVendorName") final String componentVendorName,
+            @GraphQLName("componentName") final String componentName,
+            @GraphQLName("id") @GraphQLID final String id) {
+        var mutationResultObject = new MutationResultObject();
+
+        try {
+            var coreService = CoreUtil.getHome();
+            var commandForm = coreService.getDeleteComponentForm();
+
+            commandForm.setComponentVendorName(componentVendorName);
+            commandForm.setComponentName(componentName);
+            commandForm.setUuid(id);
+
+            mutationResultObject.setCommandResult(coreService.deleteComponent(BaseGraphQl.getUserVisitPK(env), commandForm));
+        } catch (NamingException ex) {
+            throw new RuntimeException(ex);
+        }
+
+        return mutationResultObject;
+    }
+
+    @GraphQLField
+    @GraphQLRelayMutation
     static MutationResultWithIdObject createComponentVendor(final DataFetchingEnvironment env,
             @GraphQLName("componentVendorName") @GraphQLNonNull final String componentVendorName,
             @GraphQLName("description") final String description,
